@@ -1647,7 +1647,7 @@ function caption(txt){const e=document.createElement('div');e.className='capb';e
 function startCine(type){
   if(state!=='play')return;state='cine';clearDlg();$('obj').hidden=true;$('comp').hidden=true;LOCK.style.opacity=0;SENSE.style.opacity=0;CBW.classList.remove('on');H.fin=null;WPM.visible=false;CINE.choice=null;CINE.type=type;CINE.t=0;CINE.ev={};CINE.lie=null;CINE.ang=null;CINE.look=null;$('cap').innerHTML='';
   try{document.exitPointerLock()}catch(_){}
-  for(const k in K)K[k]=false;for(const k in MB)MB[k]=false;H.lunge=false;
+  for(const k in K)K[k]=false;for(const k in MB)MB[k]=false;H.lunge=false;H.tumble=0;if(H.tumR){H.b.inner.rotation.x=0;H.tumR=0}
   firing=false;BEAM.forEach(m=>m.visible=false);beamHand.visible=beamHit.visible=false;hum(0);
   $('hud').hidden=true;document.body.classList.add('cine');
   CINE.st=CINE.stats=`Tempo de luta: ${Math.floor(time/60)}:${String(Math.floor(time%60)).padStart(2,'0')}`;
@@ -3231,8 +3231,7 @@ const W4=edGroup(4);const W4P={camp:new V(84,0,84),gate:new V(0,0,60),arena:new 
       B.count=Hh.count=n;B.frustumCulled=Hh.frustumCulled=false;W4.add(B,Hh)}
     const gl=new THREE.PointLight(0xffd8a0,2.2,170,1.4);gl.position.set(C.x,TOP+20,C.z);W4.add(gl);
     /* colisão: muro do pódio e degraus (caixas pequenas em volta do anel) */
-    for(let i=0;i<64;i++){const a=ts+(i+.5)/64*tl;edBox(4,C.x+Math.cos(a)*(RA+2.4),C.z+Math.sin(a)*(RA+2.4),4.4,4.4,5.6)}
-    for(let t=0;t<TN;t+=2)for(let i=0;i<48;i++){const a=ts+(i+.5)/48*tl,r=RA+5+t*TD+TD;edBox(4,C.x+Math.cos(a)*r,C.z+Math.sin(a)*r,TD*2,TD*2,5+(t+2)*TH)}
+
   }
 
 }
@@ -4257,7 +4256,7 @@ EDS[6].boss='void';EDS[6].winD='A sombra voltou para dentro de Robert. Osborn so
     for(const G of list){G.updateMatrixWorld(true);
       G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||!solid(o))return;let a=o;while(a&&a!==G){if(skip.has(a)||a.userData.noCol)return;a=a.parent}
         bb.setFromObject(o);bb.getCenter(c);bb.getSize(sz);
-        if(sz.x>26||sz.z>26||sz.y<.9||(sz.x<.8&&sz.z<.8))return;
+        if(sz.x>26||sz.z>26||sz.y<.9||(sz.x<.8&&sz.z<.8))return;if(ed===4&&Math.hypot(c.x-W4P.arena.x,c.z-W4P.arena.z)<104)return;
         const gy=WORLD_GROUND(ed,c);if(bb.min.y>gy+2.2)return;
         edBox(ed,c.x,c.z,sz.x*.92,sz.z*.92,bb.max.y)})}}
 }
