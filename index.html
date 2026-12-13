@@ -1372,7 +1372,7 @@ function hitBeast(dm,p,quiet){
   if(!BS.alive||BS.dormant)return;
   if(H.totems<5){dm*=.06;if(warnT<=0){msg('Ele é forte demais. Encontre os totens do sol.',3);warnT=7}}
   else{dm*=H.mul;H.ult=Math.min(100,H.ult+dm/20)}
-  BS.hp-=dm;BS.lastHit=0;toChase();if(BS.state==='stalk'&&!BS.act&&Math.random()<.15){BS.state='rush';BS.hits=0;BS.rushN=1;BS.sT=6}
+  BS.hp-=dm;BS.lastHit=0;if(!quiet&&p&&p.isVector3){const bk=bossBloodKind();if(bk!=='none')bleed(p.clone(),p.clone().sub(H.pos),dm>50?14:6,bk,dm>50)}toChase();if(BS.state==='stalk'&&!BS.act&&Math.random()<.15){BS.state='rush';BS.hits=0;BS.rushN=1;BS.sT=6}
   if(BS.phase===1&&BS.hp<BS.max*.66&&BS.kind==='void'){BS.phase=2;voidPhase(2)}
   if(BS.phase===2&&BS.hp<BS.max*.33&&BS.kind==='void'){BS.phase=3;voidPhase(3)}
   if(BS.phase===1&&BS.hp<BS.max*.66){BS.phase=2;BS.act=null;startAct('roar');msg('Quanto mais bravo, mais forte o Hulk fica!',3);BM.skin.emissive.setHex(0x7aff2a);BM.skin.emissiveIntensity=.35;BM.eyeM.color.setHex(0xffa020);BM.eyeL.color.setHex(0xffa020)}
@@ -1381,7 +1381,7 @@ function hitBeast(dm,p,quiet){
 }
 function hurtHero(dm,from,kb){
   if(state!=='play'||H.dashT>0||H.invT>0||H.fin)return;H.cmb=0;if(BS.alive&&!BS.dormant)dm=Math.round(dm*1.4);
-  H.hp-=dm;H.hurtT=0;hurtV=.7;H.ground=false;shake=Math.max(shake,.6);sfx.hurt();const hv=dm>=30;
+  H.hp-=dm;H.hurtT=0;{const fv=from&&from.isVector3?from:from&&from.pos?from.pos:null;bleed(H.pos.clone(),fv?H.pos.clone().sub(fv):new V(),dm>=30?12:4,'red',dm>=30)}hurtV=.7;H.ground=false;shake=Math.max(shake,.6);sfx.hurt();const hv=dm>=30;
   if(hv&&H.hp>0){heavy(.22,.3,.6,13);shake=Math.max(shake,1.4);rocks(new V(H.pos.x,0,H.pos.z),6,12);impactFrame(.07);pow(pick(['SMASH!','THOOM!','KRAKOOM!','WHUMP!']),H.pos.clone(),1,'#9fff4a');sfx.boom(H.pos);H.tumble=.9}else if(dm>=15)pow(pick(['KRUNCH!','BAM!']),H.pos.clone(),0,'#9fff4a');
   if(from){const d=H.pos.clone().sub(from);d.y=Math.max(d.y,0)+.4;if(hv)d.y+=.5;H.vel.add(d.normalize().multiplyScalar((kb||40)*(hv?1.3:1)));H.lunge=false}
   if(H.hp<=0){H.hp=0;startCine('lose')}
@@ -1442,7 +1442,7 @@ addEventListener('keydown',e=>{
   if(state==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
   if(e.repeat){K[e.code]=true;return}
   if(state==='play'&&e.code==='Space'&&H.ground&&!e.repeat&&!H.bob){H.ground=false;H.landT=0;H.vel.y=18;dust(new V(H.pos.x,hgt(H.pos.x,H.pos.z),H.pos.z),5,2.2);sfx.dash()}
-  K[e.code]=true;if(state==='cine'&&!$('choice').hidden){if(e.code==='Digit1')choose('hero');if(e.code==='Digit2')choose('void');return}if(state==='cine'&&CINE.t>1.5&&(CINE.type!=='win'||CINE.choice)&&['Enter','Space','Escape'].includes(e.code)){if(CINE.type==='dream')wakeUp();else if(CINE.type[0]==='v')endVoid(CINE.type==='vwin');else endScreen(CINE.type==='win');return}if(state!=='play'||H.bob)return;
+  K[e.code]=true;if(state==='cine'&&!$('choice').hidden){if(e.code==='Digit1')choose('hero');if(e.code==='Digit2')choose('void');return}if(state==='cine'&&CINE.type!=='scene'&&CINE.t>1.5&&(CINE.type!=='win'||CINE.choice)&&['Enter','Space','Escape'].includes(e.code)){if(CINE.type==='dream')wakeUp();else if(CINE.type[0]==='v')endVoid(CINE.type==='vwin');else endScreen(CINE.type==='win');return}if(state!=='play'||H.bob)return;
   if(e.code==='KeyQ')wave();if(e.code==='KeyF')punch();if(e.code==='KeyR')ultimate();if(e.code==='KeyX')finisher();if(e.code==='KeyG')healFocus();
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash();
 });
@@ -1670,7 +1670,7 @@ function shotAng(key,tg,ang0,dist,up){CINE.ang=CINE.ang||{};if(CINE.ang[key]!=nu
     if(bad<bs){bs=bad;best=a}if(!bad)break}
   return CINE.ang[key]=best}
 function shotP(key,tg,ang0,dist,up){const a=shotAng(key,tg,ang0,Math.max(dist,8),up),p=new V(tg.x+Math.sin(a)*dist,0,tg.z+Math.cos(a)*dist);p.y=Math.max(hgt(p.x,p.z)+up,tg.y-3);return p}
-function updCine(dt){  const c=CINE;if(c.type==='dream'){updDream(dt);return}if(c.type==='vwin'||c.type==='vlose'){updVoidCine(dt);return}c.t+=dt;const t=c.t;time+=dt;shake=Math.max(0,shake-dt*1.4);
+function updCine(dt){  const c=CINE;if(c.type==='scene'){updScene(dt);return}if(c.type==='dream'){updDream(dt);return}if(c.type==='vwin'||c.type==='vlose'){updVoidCine(dt);return}c.t+=dt;const t=c.t;time+=dt;shake=Math.max(0,shake-dt*1.4);
   const ev=(k,tt,fn)=>{if(t>=tt&&!c.ev[k]){c.ev[k]=1;fn()}};
   if(c.type==='win'){
     if(ED===4&&!c.choice)c.choice='wwh';if(c.t>9.3&&!c.choice){c.t=9.3;if($('choice').hidden)$('choice').hidden=false}
@@ -3655,7 +3655,7 @@ function spawnMin(type,p,opt){const T=MINT[type];
   const m=Object.assign({type,T,hp:T.hp,max:T.hp,pos:p.clone(),vel:new V(),kb:new V(),yaw:rand(0,7),st:'run',cd:rand(.6,1.8),t:0,ph:rand(0,7),alive:true,stun:0,flash:0},opt||{});
   m.v=T.stat?towerMesh():T.fly?heliMesh():minMesh(T,opt&&opt.col);m.v.g.position.copy(p);S.add(m.v.g);MIN.push(m);
   if(T.shadow){cabDress(m);burst(p.clone().add(new V(0,1,0)),0x30303a,4,.5,.6);sfx.voidPop(p)}return m}
-function hurtMin(m,dm,dir,big,kbk){if(!m.alive)return;m.hp-=dm;m.flash=.12;if(kbk==null)kbk=1;
+function hurtMin(m,dm,dir,big,kbk){if(!m.alive)return;m.hp-=dm;m.flash=.12;{const bk=minBloodKind(m);if(bk!=='none'){bleed(minC(m),dir,big?12:5,bk,big||m.hp<=0);if(m.hp<=0)splat(m.pos.clone(),rand(2,3.5),bloodCol(bk))}}if(kbk==null)kbk=1;
   if(!m.T.stat&&!m.T.fly){const d=dir.clone();d.y=0;if(d.lengthSq())d.normalize();const air=m.pos.y>groundAt(_mt.copy(m.pos).setY(m.pos.y+1.2))+.6;
     if(time-(m.lh||-9)>1.6)m.hc=0;m.hc=(m.hc||0)+1;m.lh=time;
     if(m.hc>=5&&!(m.armT>time)&&m.hp>0){m.armT=time+1.8;m.hc=0;m.stun=0;m.st='wind';m.wT=.22;m.throw=false;m.at=m.T.gun?0:Math.floor(Math.random()*(m.T.scale?3:4));burst(minC(m),0xffffff,2.5,.3,.8)}
@@ -4478,6 +4478,123 @@ Object.assign(STEPS,{
 });
 EDS[4].ord=['w_0','w_1','w_ev','w_d','w_cf','w_t','w_a','w_2'];
 
+/* ===================== sangue: gotas com gravidade e manchas no chão ===================== */
+const BLD={n:300,i:0,P:[],D:[],di:0};
+{const g=new THREE.SphereGeometry(1,6,4);BLD.im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:.3,metalness:.05,color:0x8a8a8a}),BLD.n);BLD.im.frustumCulled=false;BLD.im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(BLD.im);
+  const c0=new THREE.Color(0x7a0606);for(let i=0;i<BLD.n;i++){BLD.P.push({life:0,p:new V(),v:new V(),s:0});_m.makeScale(0,0,0);BLD.im.setMatrixAt(i,_m);BLD.im.setColorAt(i,c0)}
+  const mkT=seed=>txtTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#fff';x.beginPath();x.ellipse(64,64,rnd(18,28),rnd(14,26),rnd(0,3),0,7);x.fill();
+    for(let i=0;i<26;i++){const a=rnd(0,7),r=rnd(16,58),s=rnd(2,10);x.beginPath();x.arc(64+Math.cos(a)*r,64+Math.sin(a)*r,s,0,7);x.fill();if(Math.random()<.4){x.lineWidth=rnd(1.5,4);x.strokeStyle='#fff';x.beginPath();x.moveTo(64,64);x.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r);x.stroke()}}});
+  const texs=[mkT(1),mkT(2),mkT(3)],pg=new THREE.PlaneGeometry(1,1);pg.rotateX(-PI/2);
+  for(let i=0;i<80;i++){const m=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({map:texs[i%3],color:0x5a0404,transparent:true,depthWrite:false,roughness:.15,metalness:.1,polygonOffset:true,polygonOffsetFactor:-2}));m.visible=false;m.renderOrder=2;S.add(m);BLD.D.push({m,life:0})}}
+function bloodCol(kind){return kind==='black'?0x0a0a0c:kind==='green'?0x2a5a10:0x7a0606}
+function splat(p,size,col){const d=BLD.D[BLD.di++%BLD.D.length],gp=p.clone();gp.y+=1;const gy=groundAt(gp);if(Math.abs(gy-p.y)>6)return;d.m.position.set(p.x,gy+.04+Math.random()*.02,p.z);d.m.rotation.y=rand(0,7);d.m.scale.setScalar(size*rand(.8,1.3));d.m.material.color.setHex(col===0x0a0a0c?0x050506:col===0x7a0606?0x4a0303:col);d.m.material.opacity=.95;d.m.visible=true;d.life=40}
+function bleed(p,dir,n,kind,big){if(kind==='none')return;const col=bloodCol(kind),cc=new THREE.Color(col);const dd=dir&&dir.lengthSq()?dir.clone().normalize():new V(0,0,0);
+  for(let k=0;k<n;k++){const P=BLD.P[BLD.i++%BLD.n];P.life=rand(.5,1.1);P.p.copy(p).add(new V(rand(-.3,.3),rand(-.3,.3),rand(-.3,.3)));P.v.copy(dd).multiplyScalar(rand(3,big?13:8)).add(new V(rand(-4,4),rand(1.5,big?9:6),rand(-4,4)));P.s=rand(.03,big?.11:.07);P.col=col;BLD.im.setColorAt((BLD.i-1)%BLD.n,cc)}
+  BLD.im.instanceColor.needsUpdate=true;if(Math.random()<(big?1:.55))splat(p.clone().addScaledVector(dd,rand(.5,2.5)),big?rand(2.2,4):rand(.8,1.8),col)}
+function updBlood(dt){let any=false;for(let i=0;i<BLD.n;i++){const P=BLD.P[i];if(P.life<=0)continue;any=true;P.life-=dt;P.v.y-=22*dt;P.p.addScaledVector(P.v,dt);
+    if(P.life<=0){_m.makeScale(0,0,0)}else{_m.makeScale(P.s,P.s*2.2,P.s);_m.setPosition(P.p)}BLD.im.setMatrixAt(i,_m)}
+  if(any)BLD.im.instanceMatrix.needsUpdate=true;for(const d of BLD.D){if(!d.m.visible)continue;d.life-=dt;if(d.life<6)d.m.material.opacity=Math.max(0,d.life/6*.95);if(d.life<=0)d.m.visible=false}}
+function bossBloodKind(){const k=BS.kind;return k==='void'?'black':k==='robot'?'none':'red'}
+function minBloodKind(m){return m.T.shadow?'black':m.T.stat||m.T.fly?'none':'red'}
+
+/* ===================== cutscenes de cinema ===================== */
+const SCN={sc:null,i:-1,t:0,snap:false};
+function playScene(sc){if(state!=='play')return false;state='cine';CINE.type='scene';CINE.t=0;CINE.ev={};CINE.look=null;CINE.lie=null;clearDlg();$('obj').hidden=true;$('hud').hidden=true;document.body.classList.add('cine');
+  LOCK.style.opacity=0;SENSE.style.opacity=0;WPM.visible=false;$('cap').innerHTML='';for(const k in K)K[k]=false;for(const k in MB)MB[k]=false;H.lunge=false;H.tumble=0;if(H.tumR){H.b.inner.rotation.x=0;H.tumR=0}
+  firing=false;BEAM.forEach(m=>m.visible=false);beamHand.visible=beamHit.visible=false;hum(0);try{document.exitPointerLock()}catch(_){}
+  SCN.sc=sc;SCN.i=-1;if(sc.start)sc.start();nextShot();return true}
+function nextShot(){SCN.i++;const s=SCN.sc.shots[SCN.i];if(!s){endScene(false);return}SCN.t=0;SCN.snap=!s.blend;if(s.enter)s.enter();if(s.say)say(s.say[0],s.say[1],s.say[2]||s.d);if(s.cap)caption(s.cap)}
+function updScene(dt){const s=SCN.sc.shots[SCN.i];if(!s)return;SCN.t+=dt;CINE.t+=dt;const k=Math.min(1,SCN.t/s.d);if(s.on)s.on(k,dt,SCN.t);
+  if(s.cam){const c=s.cam(k,SCN.t);if(SCN.snap){cam.position.copy(c.p);CINE.look=c.l.clone();SCN.snap=false}else{cam.position.lerp(c.p,1-Math.exp(-(s.ck||7)*dt));CINE.look.lerp(c.l,1-Math.exp(-(s.ck||7)*dt))}cam.lookAt(CINE.look)}
+  camShake();if(SCN.t>=s.d)nextShot()}
+function endScene(skip){const sc=SCN.sc;if(!sc)return;SCN.sc=null;if(sc.fin)sc.fin(skip);state='play';CINE.type=null;$('hud').hidden=false;document.body.classList.remove('cine');$('cap').innerHTML='';$('obj').hidden=false;tSlow=0;tScale=1;speedV=0;
+  if(isFinite(H.cyaw))yaw=H.cyaw;if(!isFinite(yaw))yaw=0;if(sc.after)sc.after()}
+window.addEventListener('keydown',e=>{if(state==='cine'&&CINE.type==='scene'&&SCN.sc&&CINE.t>.8&&['Enter','Escape'].includes(e.code)){e.stopImmediatePropagation();e.preventDefault();endScene(true)}},true);
+const tmpA=new V(),tmpB=new V();
+function orbitCam(c,r,h,a0,a1){return k=>{const a=a0+(a1-a0)*k;return{p:new V(c.x+Math.cos(a)*r,c.y+h,c.z+Math.sin(a)*r),l:c.clone()}}}
+function dollyCam(p0,p1,l0,l1){return k=>{const e=k*k*(3-2*k);return{p:p0.clone().lerp(p1,e),l:l0.clone().lerp(l1||l0,e)}}}
+/* passo da história que só toca uma cutscene */
+function S_scene(build){return{enter(){STORY.scDone=false;hideBeast();const sc=build();const a=sc.after;sc.after=()=>{STORY.scDone=true;if(a)a()};if(!playScene(sc)){STORY.scDone=true}},check(){return STORY.scDone},done(){}}}
+/* tomada aérea com legendas de quadrinho */
+function aerial(c,lines,o){o=o||{};const r=o.r||160,h=o.h||70,d=o.d||4.2;const shots=[];lines.forEach((l,i)=>{const a0=(o.a||0)+i*.9,a1=a0+.7;shots.push({d,cam:orbitCam(c,r-i*25,h-i*14,a0,a1),ck:3,blend:i>0,cap:l[0]==='cap'?l[1]:null,say:l[0]!=='cap'?l:null})});return{shots}}
+
+/* ===================== Guerra Mundial Hulk: o Sentry arrasta o Hulk pela arena e por vários prédios ===================== */
+const holeT=txtTex(128,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#050505';x.beginPath();for(let i=0;i<=24;i++){const a=i/24*PI*2,r=rnd(34,58);i?x.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r):x.moveTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}x.fill();
+  x.strokeStyle='#2a2522';x.lineWidth=2;for(let i=0;i<14;i++){const a=rnd(0,7);x.beginPath();x.moveTo(64+Math.cos(a)*44,64+Math.sin(a)*44);x.lineTo(64+Math.cos(a)*rnd(58,64),64+Math.sin(a)*rnd(58,64));x.stroke()}});
+function holeAt(p,nx,nz,s){const m=new THREE.Mesh(new THREE.PlaneGeometry(s,s),new THREE.MeshBasicMaterial({map:holeT,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4}));m.position.set(p.x+nx*.35,p.y,p.z+nz*.35);m.lookAt(p.x+nx*5,p.y,p.z+nz*5);W4.add(m);
+  const f=glowSprite(0xff7a20,s*.7,.7);f.position.copy(m.position);W4.add(f)}
+function crossings(A,B,minH){const ev=[];const dx=B.x-A.x,dz=B.z-A.z;for(const b of CB){if(b.off||b.h<minH||b.prop||b.ed!=null)continue;
+    let t0=0,t1=1,nx0=0,nz0=0,nx1=0,nz1=0;const sl=(p,d,lo,hi,ax)=>{if(Math.abs(d)<1e-6)return p>=lo&&p<=hi;let ta=(lo-p)/d,tb=(hi-p)/d,na=-1,nb=1;if(ta>tb){[ta,tb]=[tb,ta];na=1;nb=-1}
+      if(ta>t0){t0=ta;if(ax){nx0=na;nz0=0}else{nz0=na;nx0=0}}if(tb<t1){t1=tb;if(ax){nx1=nb;nz1=0}else{nz1=nb;nx1=0}}return t0<=t1};
+    if(!sl(A.x,dx,b.x0,b.x1,1)||!sl(A.z,dz,b.z0,b.z1,0))continue;if(t1<0||t0>1)continue;const y=A.y+(B.y-A.y)*t0;if(y>b.h-2)continue;ev.push({t:t0,n:[nx0,nz0],out:false,b},{t:t1,n:[nx1,nz1],out:true,b})}
+  return ev.sort((a,b)=>a.t-b.t)}
+function smashThrough(p,n){heavy(.05,0,.4,7);shake=Math.max(shake,1.3);flashL=.6;sfx.boom(p);sfx.crack&&sfx.crack(p);rocks(p.clone(),14,22);dust(p.clone(),10,7);burst(p.clone(),0xd8e8ff,18,.3,1.2);burst(p.clone(),0xffa040,12,.6,1);holeAt(p,n[0],n[1],rand(9,12));for(let i=0;i<3;i++)fireAt(W4,p.x+rand(-3,3),p.y+rand(-3,3),p.z+rand(-3,3),rand(1,2),true)}
+function grabScene(){const C=W4P.arena.clone(),hp0=BS.pos.clone(),h0=H.pos.clone();
+  const dir0=hp0.clone().sub(h0).setY(0);if(dir0.lengthSq()<.01)dir0.set(1,0,0);dir0.normalize();
+  const out=new V(1,0,-.05).normalize();const E=new V(C.x+98,20,C.z-12),F=new V(C.x+430,24,C.z-30),G=new V(C.x+470,150,C.z-30),Hh=new V(C.x+230,170,C.z+10);
+  const ev=crossings(E,F,16);let evI=0;const route=(a,b,k)=>a.clone().lerp(b,k);
+  const carry=(hero,d)=>{H.pos.copy(hero);H.vel.copy(d).multiplyScalar(60);H.ground=false;H.cyaw=Math.atan2(d.x,d.z);BS.pos.copy(hero).addScaledVector(d,4.6);BS.pos.y=hero.y-3.2;BS.yaw=Math.atan2(-d.x,-d.z);BS.spd=0;BM.g.rotation.x=-1.05;
+    if(Math.random()<.35)bleed(BS.pos.clone().add(new V(0,5,0)),d.clone().negate(),2,'red',false)};
+  const chase=(p,d,back,side,up)=>{const s=new V(-d.z,0,d.x);return p.clone().addScaledVector(d,-back).addScaledVector(s,side).add(new V(0,up,0))};
+  return{start(){BS.act=null;BS.state='rush';whiteV=.4},
+    shots:[
+      {d:1.3,say:['sentry','Chega, Bruce.',1.6],enter(){tSlow=1.3;tScale=.35},on(k){const p=h0.clone().lerp(hp0.clone().addScaledVector(dir0,-4).setY(hp0.y+3),k*k);H.pos.copy(p);H.cyaw=Math.atan2(dir0.x,dir0.z);H.ground=false;H.vel.copy(dir0).multiplyScalar(40)},
+        cam:k=>({p:chase(h0,dir0,7,3.5,2.4).lerp(chase(hp0,dir0,12,6,3),k),l:hp0.clone().add(new V(0,5,0))}),blend:false},
+      {d:.9,enter(){hitStop=.12;heavy(.3,.2,1.6,16);impactFrame(.12);whiteV=.7;shake=1.6;sfx.boom(BS.pos);sfx.roar(BS.pos,1);bleed(BS.pos.clone().add(new V(0,6,0)),dir0,26,'red',true);rocks(BS.pos.clone(),12,16);crater(BS.pos.clone().setY(0),6)},
+        on(k){const p=hp0.clone().addScaledVector(dir0,-4.6).setY(hp0.y+4+k*2);carry(p,dir0)},cam:k=>({p:chase(hp0,dir0,-8,9,3),l:hp0.clone().add(new V(0,5,0))})},
+      {d:1.5,say:['hulk','SOLTA HULK!',1.4],on(k){const a=hp0.clone().setY(hp0.y+6),d=E.clone().sub(a).setY(0).normalize();const p=a.clone().lerp(E,k*k);carry(p,d);speedV=1;if(!this.w&&p.distanceTo(C)>86){this.w=1;smashThrough(p.clone(),[d.x,d.z]);rocks(p.clone(),24,26);dust(p,18,10)}},
+        cam:k=>{const a=hp0.clone().setY(hp0.y+6),p=a.clone().lerp(E,k*k),d=E.clone().sub(a).setY(0).normalize();return{p:chase(p,d,14,-9,4),l:p.clone().addScaledVector(d,8)}},ck:9},
+      {d:3.4,cap:'O Sentry arrastou o Hulk através de seis quarteirões de Manhattan.',on(k){const d=F.clone().sub(E).normalize();const p=route(E,F,k);carry(p,d);speedV=1;shake=Math.max(shake,.5);
+          while(evI<ev.length&&ev[evI].t<=k){const e=ev[evI++];const q=E.clone().lerp(F,e.t);smashThrough(q,e.n)}},
+        cam:(k,t)=>{const d=F.clone().sub(E).normalize();const p=route(E,F,k);const s=Math.sin(t*.8);return{p:chase(p,d,16-s*4,7+s*5,3+s*2),l:p.clone().addScaledVector(d,10)}},ck:10},
+      {d:1.6,say:['void','Mais alto, Bob. Mostra pra eles quem você é.',1.6],on(k){const p=F.clone().lerp(G,Math.sin(k*PI/2));const d=G.clone().sub(F).normalize();carry(p,d.clone().setY(0).lengthSq()?d:new V(1,0,0))},
+        cam:k=>({p:F.clone().add(new V(-30,-10,40)),l:F.clone().lerp(G,Math.sin(k*PI/2))}),ck:5},
+      {d:1.4,on(k){const p=G.clone().lerp(Hh,k);const d=Hh.clone().sub(G).setY(0).normalize();carry(p,d)},cam:k=>{const p=G.clone().lerp(Hh,k);return{p:p.clone().add(new V(20,25,40)),l:p}},ck:5},
+      {d:1.3,enter(){tSlow=.6;tScale=.5},on(k){const T=C.clone().setY(8);const p=Hh.clone().lerp(T,k*k);const d=T.clone().sub(Hh).normalize();H.pos.copy(p);H.cyaw=Math.atan2(d.x,d.z);H.ground=false;BS.pos.copy(p).addScaledVector(d,5);BS.yaw=Math.atan2(-d.x,-d.z);BM.g.rotation.x=-1.4;speedV=1},
+        cam:k=>({p:C.clone().add(new V(60,14,60)),l:Hh.clone().lerp(C,k*k)}),ck:4},
+      {d:2.6,enter(){const p=C.clone();BS.pos.copy(p);hitStop=.2;heavy(.5,.25,2.2,22);impactFrame(.2);whiteV=1;flashL=1;shake=2.2;sfx.slam(p);sfx.boom(p);sfx.thunder&&sfx.thunder(1);crater(p,16);rocks(p,40,34);dust(p,30,18);ring(p.clone().setY(.5),0xffd070,40,.9);
+          bleed(p.clone().add(new V(0,3,0)),new V(0,1,0),40,'red',true);for(let i=0;i<6;i++)splat(p.clone().add(new V(rand(-6,6),0,rand(-6,6))),rand(3,6),0x7a0606);H.pos.copy(p).add(new V(6,10,6));H.cyaw=Math.atan2(-1,-1);BM.g.rotation.x=-1.5},
+        on(k){H.pos.y=p0y(k)},cap:'Ninguém em Nova York tinha visto alguém fazer isso com o Hulk.',cam:k=>({p:C.clone().add(new V(Math.cos(k*.8)*26,6+k*6,Math.sin(k*.8)*26)),l:C.clone().add(new V(0,2,0))}),ck:3}
+    ],
+    fin(skip){BM.g.rotation.x=0;BS.pos.copy(C);BS.pos.y=0;H.pos.copy(C).add(new V(14,6,10));H.vel.set(0,0,0);H.ground=false;BS.hp=Math.max(BS.max*.3,BS.hp-BS.max*.1);BS.act=null;speedV=0;if(skip){for(;evI<ev.length;evI++){const e=ev[evI];smashThrough(E.clone().lerp(F,e.t),e.n)}}},
+    after(){say('hulk','HULK... NÃO... CAI!',2.4);BS.act=null;startAct&&startAct('roar')}}
+  function p0y(k){return 10-k*2}}
+function sceneHooks(dt){if(ED===4&&STORY.step==='w_2'&&BS.alive&&!BS.dormant&&!STORY.flags.grab&&BS.hp<BS.max*.55&&hDist(H.pos,BS.pos)<40){STORY.flags.grab=1;playScene(grabScene())}}
+
+/* ===================== Ares é rasgado ao meio (O Cerco) ===================== */
+function aresScene(){const c=BS.pos.clone(),up=c.clone().add(new V(0,90,0));
+  return{shots:[
+    {d:1.6,say:['ares','Você é só um garoto com poder emprestado!',1.6],enter(){BS.dormant=true;BM.g.visible=true},on(k){H.pos.copy(c).add(new V(5,3+k*2,5));H.cyaw=Math.atan2(-1,-1);H.ground=false},cam:()=>({p:c.clone().add(new V(16,5,4)),l:c.clone().add(new V(0,5,0))})},
+    {d:1.4,say:['sentry','...',1],enter(){heavy(.3,.2,1.4,14);shake=1.4;sfx.boom(c)},on(k){const p=c.clone().lerp(up,k*k);H.pos.copy(p);BS.pos.copy(p).add(new V(0,3,2));BS.spd=0;BM.g.rotation.x=-.6;speedV=1},cam:k=>({p:c.clone().add(new V(30,4,30)),l:c.clone().lerp(up,k*k)}),ck:5},
+    {d:.5,enter(){whiteV=1.2;flashL=1;hitStop=.3;sfx.thunder&&sfx.thunder(1);sfx.boom(up);BM.g.visible=false;bleed(up.clone(),new V(0,-1,0),60,'red',true)},cam:()=>({p:c.clone().add(new V(30,4,30)),l:up})},
+    {d:3.2,cap:'Na frente do mundo inteiro, o Sentry rasgou o deus da guerra ao meio.',on(k,dt){if(Math.random()<dt*14){const q=c.clone().add(new V(rand(-14,14),rand(20,60),rand(-14,14)));bleed(q,new V(0,-1,0),4,'red',false)}},enter(){for(let i=0;i<12;i++)splat(c.clone().add(new V(rand(-12,12),0,rand(-12,12))),rand(1.5,4),0x7a0606)},
+      cam:k=>({p:c.clone().add(new V(-10+k*4,2.5,12)),l:c.clone().add(new V(0,8+k*30,0))}),ck:2},
+    {d:2.6,say:['thor','Pelos Nove Reinos... Robert, o que você fez?',2.6],enter(){H.pos.copy(c).add(new V(3,1.9,3));H.ground=true},cam:()=>({p:c.clone().add(new V(9,3,9)),l:c.clone().add(new V(0,2.5,0))})}
+  ],fin(){BM.g.rotation.x=0;H.pos.copy(c).add(new V(3,2,3))}}}
+
+/* ===================== mais capítulos com cutscenes em cada edição ===================== */
+Object.assign(WHO,{hulk:WHO.hulk||['HULK','#9fff4a']});
+Object.assign(STEPS,{
+  r_sc0:S_scene(()=>aerial(new V(0,10,0),[['cap','The Raft. A prisão de segurança máxima para supervilões, no meio do rio, longe de Manhattan.'],['cap','Naquela noite, uma tempestade e uma pane elétrica abriram todas as celas.'],['cap','Na cela mais funda, um homem pediu para ficar preso. Robert Reynolds.']],{r:230,h:90})),
+  r_sc1:S_scene(()=>{const c=R3P.yard.clone();return{shots:[{d:2.2,cap:'O pátio ficou em silêncio. Até o vento parou.',cam:orbitCam(c.clone().setY(4),30,6,0,.8)},{d:2.4,say:['carn','Tô sentindo cheiro de herói...',2.4],enter(){burst(c.clone().add(new V(0,2,0)),0xd01020,40,1,1.2);bleed(c.clone().add(new V(0,1,0)),new V(0,1,0),30,'red',true)},cam:k=>({p:c.clone().add(new V(6,1.2,6)),l:c.clone().add(new V(0,3+k*2,0))}),ck:3}]}}),
+  w_sc0:S_scene(()=>aerial(new V(0,20,0),[['cap','Os heróis mandaram o Hulk para o espaço. Ele caiu num planeta de gladiadores, virou rei e perdeu tudo.'],['cap','Agora ele voltou. Com um exército. E Nova York vai pagar.'],['hulk','VOCÊS ME EXILARAM. AGORA HULK EXILA VOCÊS.',3.6]],{r:300,h:140})),
+  w_sc1:S_scene(()=>{const c=W4P.arena.clone();return{shots:[{d:3,cap:'Madison Square Garden. Vinte mil pessoas, e todas em silêncio.',cam:orbitCam(c.clone().setY(30),70,30,1,2)},
+    {d:2.8,say:['hulk','O ÚLTIMO HERÓI. VEM, SENTRY. HULK QUER VER VOCÊ BRILHAR.',2.8],cam:dollyCam(c.clone().add(new V(0,40,90)),c.clone().add(new V(0,12,40)),c.clone().add(new V(0,8,0)))},
+    {d:2.4,say:['sentry','Eu não quero lutar com você, Bruce.',2.4],cam:k=>({p:H.pos.clone().add(new V(3,1,4)),l:H.pos.clone().add(new V(0,.8,0))})}]}}),
+  a_sc0:S_scene(()=>aerial(A5P.stage.clone().setY(8),[['cap','Era uma vez, numa cidade ensolarada, o herói mais brilhante de todos os tempos!'],['cap','Todos amavam o Sentinela Dourado. Ele nunca perdia, nunca se cansava, nunca tinha medo.'],['cap','Pelo menos, era isso que dizia o gibi.']],{r:140,h:50})),
+  d_sc0:S_scene(()=>aerial(D6P.top.clone().setY(80),[['cap','Norman Osborn salvou o mundo de uma invasão. Em troca, recebeu as chaves do país.'],['cap','Ele montou os seus próprios Vingadores: vilões com uniformes de heróis.'],['osborn','E o mais forte de todos é o meu Sentry.',3.4]],{r:220,h:60})),
+  d_sc1:S_scene(()=>{const c=H.pos.clone();return{shots:[{d:2.6,cap:'Naquela noite, Robert não conseguiu dormir. A sombra no espelho estava sorrindo.',cam:k=>({p:c.clone().add(new V(2,.6,3)),l:c.clone().add(new V(0,.8,0))})},
+    {d:2.8,say:['void','O Osborn tem razão sobre você, Bob. Você gosta disso. Do poder. Do medo nos olhos deles.',2.8],enter(){whiteV=.3},cam:k=>({p:c.clone().add(new V(-2.5,.4,2)),l:c.clone().add(new V(0,.9,0))})},
+    {d:2.2,say:['sentry','Sai da minha cabeça.',2.2],cam:k=>({p:c.clone().add(new V(0,1.2,2.6)),l:c.clone().add(new V(0,.9,0))})}]}}),
+  s_sc0:S_scene(()=>aerial(ASG.position.clone().setY(ASG.position.y-30),[['cap','Asgard, a cidade dos deuses, flutuando sobre uma cidadezinha de Oklahoma.'],['cap','Norman Osborn inventou um motivo para invadir. E mandou o Sentry na frente.'],['thor','Robert! Não faça isso. Osborn está mentindo para você.',3.4]],{r:380,h:20})),
+  s_ares:S_scene(()=>aresScene())
+});
+EDS[3].ord=['r_sc0','r_1','r_2','r_g','r_3','r_4','r_sp','r_ch','r_6','r_sc1','r_5'];
+EDS[4].ord=['w_sc0','w_0','w_1','w_ev','w_d','w_cf','w_t','w_a','w_sc1','w_2'];
+EDS[5].ord=['a_sc0','a_0','a_t','a_1','a_c','a_f','a_ch','a_2'];
+EDS[6].ord=['d_sc0','d_0','d_t','d_pr','d_ri','d_fi','d_1','d_sc1','d_ch','d_vo','d_2'];
+EDS[7].ord=['s_sc0','s_0','s_t','s_h','s_ar','s_ares','s_1','s_1y','s_v','s_2'];
+
 function loop(){
   requestAnimationFrame(loop);
   let dt=Math.min(clock.getDelta(),.05);const rdt=dt;
@@ -4486,10 +4603,10 @@ function loop(){
   if(ifT>0){ifT-=rdt;if(ifT<=0)cv.style.filter=BASEF}
   const sv0=speedV;speedV=Math.max(0,speedV-rdt*2.2);if(sv0>0||speedV>0)$('speed').style.opacity=speedV;
   fovKick=Math.max(0,fovKick-rdt*22);const fv=58+fovKick;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
-  if(state==='play')update(dt);else if(state==='cine')updCine(dt);else idle(tt);
+  if(state==='play'){update(dt);sceneHooks(dt)}else if(state==='cine')updCine(dt);else idle(tt);
   if(state!=='play'&&WPD.style.display!=='none')WPD.style.display='none';
-  if(WORLD!=='forest'&&BS.alive&&!INDOOR)bodyCity(BS.pos,Math.min(4,(BCFG.rad||2)*.8),BS.kb);
-  world(dt,tt);perfFrame(rdt,tt);
+  if(WORLD!=='forest'&&BS.alive&&!INDOOR&&CINE.type!=='scene')bodyCity(BS.pos,Math.min(4,(BCFG.rad||2)*.8),BS.kb);
+  world(dt,tt);updBlood(dt);perfFrame(rdt,tt);
   R.render(S,cam);
 }
 loop();
