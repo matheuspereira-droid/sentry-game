@@ -2106,17 +2106,69 @@ function setLook(n){LOOK=LOOKS[n];FOG.setHex(LOOK.fog);S.fog.density=LOOK.d;hemi
   {const fv=facFor({war:'war',day:'day',dark:'dark'}[n]||'night');BIM.forEach((im,k)=>{im.material=fv[k]});fv.forEach(m=>m.emissiveIntensity=LOOK.win!=null?LOOK.win:1.15)}lgPts.material.opacity=LOOK.win!=null?.15:.75;flashL=0}
 /* Asgard flutuando e pedras caindo (Edição #7) */
 const ASG=new THREE.Group();ASG.visible=false;ASG.position.set(40,175,-420);S.add(ASG);
-{const rm=new THREE.MeshStandardMaterial({color:0x5e4c3c,roughness:1,flatShading:true,fog:false}),gm=new THREE.MeshStandardMaterial({color:0xd8a040,metalness:.8,roughness:.35,emissive:0x8a5010,emissiveIntensity:.7,fog:false});
-  const base=new THREE.Mesh(new THREE.ConeGeometry(130,150,11,4),rm);base.rotation.x=PI;base.position.y=-75;ASG.add(base);
-  const top=new THREE.Mesh(new THREE.CylinderGeometry(130,128,12,11),rm);ASG.add(top);
-  for(let i=0;i<30;i++){const a=rand(0,PI*2),r=rand(0,100),h=rand(18,95),x=Math.cos(a)*r,z=Math.sin(a)*r;
-    const tw=new THREE.Mesh(new THREE.CylinderGeometry(rand(3,6),rand(5,9),h,8),gm);tw.position.set(x,6+h/2,z);ASG.add(tw);
-    const sp=new THREE.Mesh(new THREE.ConeGeometry(rand(4,8),rand(14,28),8),gm);sp.position.set(x,6+h+9,z);ASG.add(sp)}
-  for(let i=0;i<14;i++){const ch=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(8,22)),rm);ch.position.set(rand(-160,160),rand(-140,-40),rand(-160,160));ASG.add(ch)}}
+{ /* Asgard: ilha de rocha flutuando, cidade dourada, palácio de Odin, Bifrost e cachoeiras caindo no vazio */
+  const rockT=TX(512,512,(x,w,h)=>{x.fillStyle='#5a4c40';x.fillRect(0,0,w,h);for(let y=0;y<h;y+=6){x.fillStyle=pick(['#4e4236','#665646','#54483c','#6e5e4c','#3e342c']);x.globalAlpha=.55;x.fillRect(0,y+rnd(-2,2),w,rnd(3,8))}x.globalAlpha=1;
+    blots(x,w,h,3000,['#4a3e34','#6a5a4a','#3a3029','#7a6a56'],1,5,.4);x.strokeStyle='#2a221c';x.lineWidth=2;for(let i=0;i<40;i++){x.beginPath();let X=rnd(0,w),Y=rnd(0,h);x.moveTo(X,Y);for(let k=0;k<6;k++){X+=rnd(-14,14);Y+=rnd(6,24);x.lineTo(X,Y)}x.stroke()}},4,3);
+  const rm=new THREE.MeshStandardMaterial({map:rockT,roughness:1,fog:false});
+  const grassM=new THREE.MeshStandardMaterial({color:0x4a6a2e,roughness:.95,fog:false});
+  const gold=new THREE.MeshStandardMaterial({color:0xd8a040,metalness:.9,roughness:.28,emissive:0x6a3a08,emissiveIntensity:.55,fog:false});
+  const gold2=new THREE.MeshStandardMaterial({color:0xf0c860,metalness:.85,roughness:.2,emissive:0x8a5a10,emissiveIntensity:.7,fog:false});
+  const stone=new THREE.MeshStandardMaterial({color:0xcab894,roughness:.75,fog:false});
+  const winM=new THREE.MeshBasicMaterial({color:0xffd890,fog:false});
+  const glassM=new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.85,fog:false});
+  /* rocha: parte de baixo em ponta irregular, com estratos */
+  {const g=new THREE.ConeGeometry(150,190,48,14,true);const pa=g.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i),y=pa.getY(i),z=pa.getZ(i);const a=Math.atan2(z,x),t=(y+95)/190;
+      const k=1+Math.sin(a*5+y*.05)*.12+Math.sin(a*13)*.06+rnd(-.05,.05)*(1-t)+(Math.sin(y*.3)>.6?.05:0);pa.setXYZ(i,x*k,y+(t<.25?rnd(-14,6):0),z*k)}
+    g.computeVertexNormals();const m=new THREE.Mesh(g,rm);m.rotation.x=PI;m.position.y=-95;ASG.add(m)}
+  for(let i=0;i<26;i++){const a=rand(0,PI*2),r=rand(40,130),s=rand(10,26);const c=new THREE.Mesh(new THREE.ConeGeometry(s,s*rand(2.5,4.5),7,1),rm);c.rotation.x=PI;c.position.set(Math.cos(a)*r,-s*1.6-rand(10,60)*(1-r/150),Math.sin(a)*r);ASG.add(c)}
+  /* topo: platô com grama e borda de pedra */
+  {const top=new THREE.Mesh(new THREE.CylinderGeometry(150,150,10,48),rm);top.position.y=-5;ASG.add(top);const gr=new THREE.Mesh(new THREE.CircleGeometry(146,48),grassM);gr.rotation.x=-PI/2;gr.position.y=.2;ASG.add(gr);
+    const wall=new THREE.Mesh(new THREE.CylinderGeometry(146,146,8,64,1,true),stone);wall.position.y=4;ASG.add(wall);const wtop=new THREE.Mesh(new THREE.TorusGeometry(146,1.4,6,64),gold);wtop.rotation.x=PI/2;wtop.position.y=8;ASG.add(wtop);
+    for(let i=0;i<16;i++){const a=i/16*PI*2;const t=new THREE.Group();t.position.set(Math.cos(a)*146,0,Math.sin(a)*146);ASG.add(t);cy(t,5,6,22,stone,0,11,0,12);const cp=new THREE.Mesh(new THREE.ConeGeometry(6.5,12,12),gold);cp.position.y=28;t.add(cp);const l=glowSprite(0xffd890,6,.9);l.position.y=18;t.add(l)}}
+  /* ruas douradas em anel e raios */
+  for(const r of[50,95]){const ring=new THREE.Mesh(new THREE.RingGeometry(r-3,r+3,64),new THREE.MeshStandardMaterial({color:0xc8a860,metalness:.5,roughness:.4,fog:false}));ring.rotation.x=-PI/2;ring.position.y=.35;ASG.add(ring)}
+  /* casas e salões em anéis */
+  {const bxs=[];for(let i=0;i<70;i++){const a=rand(0,PI*2),r=rand(58,138);if(r>88&&r<102)continue;bxs.push([Math.cos(a)*r,Math.sin(a)*r,rand(8,16),rand(6,20),rand(8,14),a])}
+    for(const [x,z,w,h,d,a] of bxs){const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=-a;ASG.add(g);bx(g,w,h,d,stone,0,h/2,0,0,false);
+      const rf=new THREE.Mesh(new THREE.ConeGeometry(Math.max(w,d)*.72,h*.6,4),gold);rf.rotation.y=PI/4;rf.position.y=h+h*.3;rf.scale.set(w/Math.max(w,d),1,d/Math.max(w,d));g.add(rf);
+      for(let k=0;k<3;k++){const wn=bx(g,1.2,2,.1,winM,(k-1)*w*.28,h*.55,d/2+.06,0,false)}}}
+  /* torres douradas altas, várias alturas */
+  for(let i=0;i<22;i++){const a=rand(0,PI*2),r=rand(30,120),h=rand(40,110),R=rand(3,6),x=Math.cos(a)*r,z=Math.sin(a)*r;const g=new THREE.Group();g.position.set(x,0,z);ASG.add(g);
+    cy(g,R,R*1.4,h,stone,0,h/2,0,14);for(let y=h*.3;y<h;y+=h*.25){const b=new THREE.Mesh(new THREE.TorusGeometry(R*1.15,.6,6,20),gold);b.rotation.x=PI/2;b.position.y=y;g.add(b)}
+    const dome=new THREE.Mesh(new THREE.SphereGeometry(R*1.5,16,10,0,PI*2,0,PI/2),gold2);dome.position.y=h;g.add(dome);const sp=new THREE.Mesh(new THREE.ConeGeometry(R*.6,R*6,10),gold2);sp.position.y=h+R*1.5+R*3;g.add(sp);
+    for(let k=0;k<4;k++){const wn=new THREE.Mesh(new THREE.PlaneGeometry(R*.5,R*1.6),winM);const aa=k/4*PI*2;wn.position.set(Math.cos(aa)*(R*1.02+.1),h*.8,Math.sin(aa)*(R*1.02+.1));wn.rotation.y=-aa+PI/2;g.add(wn)}
+    const gl=glowSprite(0xffd060,R*5,.55);gl.position.y=h+R*2;g.add(gl)}
+  /* palácio de Odin no centro: degraus, colunatas, cúpulas e a grande torre */
+  {const g=new THREE.Group();ASG.add(g);for(let k=0;k<5;k++){cy(g,46-k*6,48-k*6,4,stone,0,2+k*4,0,48);const t=new THREE.Mesh(new THREE.TorusGeometry(47-k*6,.5,6,48),gold);t.rotation.x=PI/2;t.position.y=4+k*4;g.add(t)}
+    const B=20;for(let k=0;k<24;k++){const a=k/24*PI*2;cy(g,1.4,1.6,26,stone,Math.cos(a)*24,B+13,Math.sin(a)*24,10)}
+    cy(g,25,25,3,gold,0,B+27.5,0,48);cy(g,19,21,30,stone,0,B+15,0,32);
+    const d1=new THREE.Mesh(new THREE.SphereGeometry(22,32,16,0,PI*2,0,PI/2),gold2);d1.position.y=B+29;g.add(d1);
+    for(let k=0;k<4;k++){const a=k/4*PI*2+PI/4,x=Math.cos(a)*34,z=Math.sin(a)*34;cy(g,6,7,60,stone,x,B+30,z,16);const dd=new THREE.Mesh(new THREE.SphereGeometry(8,16,10,0,PI*2,0,PI/2),gold2);dd.position.set(x,B+60,z);g.add(dd);const ss=new THREE.Mesh(new THREE.ConeGeometry(3,34,10),gold2);ss.position.set(x,B+84,z);g.add(ss)}
+    cy(g,8,11,90,stone,0,B+29+45,0,20);for(let y=B+50;y<B+120;y+=12){const t=new THREE.Mesh(new THREE.TorusGeometry(11.5,1,8,28),gold);t.rotation.x=PI/2;t.position.y=y;g.add(t)}
+    const crown=new THREE.Mesh(new THREE.SphereGeometry(13,24,14,0,PI*2,0,PI/2),gold2);crown.position.y=B+119;g.add(crown);const spire=new THREE.Mesh(new THREE.ConeGeometry(4,70,12),gold2);spire.position.y=B+167;g.add(spire);
+    const beacon=glowSprite(0xfff0b0,40,.7);beacon.position.y=B+200;g.add(beacon);const halo=glowSprite(0xffc040,120,.25);halo.position.y=B+60;g.add(halo);
+    for(let k=0;k<32;k++){const a=k/32*PI*2;const wn=new THREE.Mesh(new THREE.PlaneGeometry(1.6,6),glassM);wn.position.set(Math.cos(a)*19.2,B+16,Math.sin(a)*19.2);wn.rotation.y=-a+PI/2;g.add(wn)}}
+  /* Bifrost: ponte de arco-íris saindo da borda, quebrada no fim */
+  {const bT=TX(64,512,(x,w,h)=>{const c=['#ff3030','#ff9a20','#ffe030','#40e060','#30a0ff','#5050ff','#b040ff'];for(let i=0;i<h;i++){x.fillStyle=c[Math.floor(i/h*7)];x.fillRect(0,i,w,1)}});
+    const br=new THREE.Mesh(new THREE.BoxGeometry(260,1.4,14),new THREE.MeshBasicMaterial({map:bT,transparent:true,opacity:.9,fog:false}));br.geometry.translate(130,0,0);
+    br.geometry.attributes.uv.array.forEach((v,i,arr)=>{});br.position.set(146,-2,0);br.rotation.z=-.08;ASG.add(br);
+    const brg=glowSprite(0xffffff,30,.5);brg.position.set(410,-24,0);ASG.add(brg);
+    const obs=new THREE.Group();obs.position.set(150,0,0);ASG.add(obs);cy(obs,12,14,26,gold,0,13,0,20);const od=new THREE.Mesh(new THREE.SphereGeometry(14,20,12,0,PI*2,0,PI/2),gold2);od.position.y=26;obs.add(od)}
+  /* cachoeiras caindo da borda para o vazio */
+  {const wT=TX(64,256,(x,w,h)=>{const gd=x.createLinearGradient(0,0,0,h);gd.addColorStop(0,'rgba(220,240,255,.95)');gd.addColorStop(1,'rgba(220,240,255,0)');x.fillStyle=gd;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-out';for(let i=0;i<120;i++){x.fillStyle='rgba(0,0,0,'+rnd(.2,.7)+')';x.fillRect(rnd(0,w),rnd(0,h),rnd(1,3),rnd(10,40))}});
+    ASG.userData.falls=[];for(let i=0;i<9;i++){const a=rand(0,PI*2),w=rand(6,16),L=rand(120,240);const t=wT.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,2);
+      const m=new THREE.Mesh(new THREE.PlaneGeometry(w,L),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide,fog:false}));m.position.set(Math.cos(a)*152,-L/2+2,Math.sin(a)*152);m.rotation.y=-a+PI/2;ASG.add(m);ASG.userData.falls.push(t);
+      const mist=glowSprite(0xe8f4ff,w*2.4,.45);mist.position.set(Math.cos(a)*156,-L+10,Math.sin(a)*156);ASG.add(mist)}}
+  /* ruínas e incêndios: parte da borda arrancada, fogo e fumaça */
+  for(let i=0;i<10;i++){const a=rand(-.6,.6)+PI*.25,r=rand(60,140);const f=glowSprite(0xff6a10,rand(14,26),.85);f.position.set(Math.cos(a)*r,rand(4,14),Math.sin(a)*r);ASG.add(f);const s=glowSprite(0x2a2420,rand(30,55),.55);s.position.set(Math.cos(a)*r,rand(26,50),Math.sin(a)*r);ASG.add(s)}
+  for(let i=0;i<18;i++){const s=rand(4,14);const c=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),rm);c.position.set(rand(-220,220),rand(-200,-40),rand(-220,220));c.rotation.set(rand(0,3),rand(0,3),0);ASG.add(c);if(i%3===0){const fl=glowSprite(0xff8030,s*2,.7);fl.position.copy(c.position);ASG.add(fl)}}
+  ASG.traverse(o=>{if(o.material&&!Array.isArray(o.material))o.material.fog=false});
+}
+
 const FALL=[],fallG=new THREE.DodecahedronGeometry(1),fallM=new THREE.MeshStandardMaterial({color:0x5e4c3c,roughness:1,flatShading:true});let fallT=3;
 function sagaWorld(dt,t){updNpcs(dt,t);updEds(dt,t);if(state==='play'){updMin(dt,t);updFallers(dt,t);updVictims(dt,t)}updE1(dt,t);updTower(dt,t);
   if(LOOK.pulse)hemi.intensity+=Math.max(0,Math.sin(t*3.2))*.45;
-  if(!ASG.visible)return;ASG.rotation.y+=dt*.01;
+  if(!ASG.visible)return;ASG.rotation.y+=dt*.01;if(ASG.userData.falls)for(const tf of ASG.userData.falls)tf.offset.y+=dt*.7;
   fallT-=dt;if(state==='play'&&fallT<=0){fallT=rand(2.2,4.5);const a=rand(0,PI*2),r=rand(15,70),x=H.pos.x+Math.cos(a)*r,z=H.pos.z+Math.sin(a)*r,s=rand(2.5,5.5);
     const m=new THREE.Mesh(fallG,fallM);m.scale.setScalar(s);m.position.set(x,hgt(x,z)+170,z);m.castShadow=true;m.add(glowSprite(0xff8a30,6,.8));S.add(m);FALL.push({m,s,v:-40,spin:new V(rand(-2,2),rand(-2,2),rand(-2,2))})}
   for(let i=FALL.length-1;i>=0;i--){const f=FALL[i];f.v-=30*dt;f.m.position.y+=f.v*dt;f.m.rotation.x+=f.spin.x*dt;f.m.rotation.z+=f.spin.z*dt;
@@ -4262,6 +4314,169 @@ EDS[6].boss='void';EDS[6].winD='A sombra voltou para dentro de Robert. Osborn so
 }
 /* muro do Raft e carros virados de pé no chão */
 RINGC.push({x:0,z:0,r:160,th:1.6,h:10,ed:3,gA:PI/2,gW:.075});
+
+/* ===================== missões novas: segurar, parar, defender, escoltar, seguir ===================== */
+const MXG=new THREE.Group();S.add(MXG);
+function mxClear(){while(MXG.children.length)MXG.remove(MXG.children[0])}
+function gY(p){return WORLD==='city'?0:Math.max(hgt(p.x,p.z),WATER)}
+function pct(k){return Math.round(clamp(k,0,1)*100)+'%'}
+function killMins(){for(const m of MIN)if(m.alive&&!m.T.stat&&!m.T.fly){m.alive=false;m.hp=0;S.remove(m.v.g)}}
+function spawnRing(c,list,r0,r1){for(const [ty,n] of list)for(let i=0;i<n;i++){const a=rand(0,PI*2),r=rand(r0,r1),p=new V(c.x+Math.cos(a)*r,0,c.z+Math.sin(a)*r);p.y=gY(p);spawnMin(ty,p)}}
+function aliveMins(){return MIN.filter(m=>m.alive&&!m.T.stat&&!m.T.fly)}
+function stepIntro(ch,title,lines){if(ch){clearDlg();chapter(ch,title)}hideBeast();(lines||[]).forEach(l=>say(l[0],l[1],l[2]));mxClear()}
+function mxFx(p,col){burst(p,col||0xffd060,10,.4,.7);for(let i=0;i<4;i++)bolt(H.pos.clone(),p.clone().add(new V(rand(-2,2),rand(-1,2),rand(-2,2))),0xfff0b0,.15,.08)}
+
+/* ---------- modelos ---------- */
+function busMk(col,txt,L){L=L||11;const g=new THREE.Group(),W=2.6,Hh=2.9,bm=new THREE.MeshPhysicalMaterial({color:col,roughness:.35,metalness:.3,clearcoat:.8});
+  bx(g,W,Hh,L,bm,0,Hh/2+.6,0);bx(g,W+.05,.95,L-1.8,SM(0x0a0e14,.08,.7),0,Hh*.72+.6,.3,0,false);bx(g,W-.25,1.3,.06,SM(0x0a0e14,.08,.7),0,Hh*.68+.6,L/2+.01,0,false);
+  bx(g,W+.12,.32,L+.12,SM(0x1c1e22,.5,.5),0,.78,0);bx(g,W-.4,.35,.12,SM(0xc8c8cc,.2,.9),0,1,L/2+.05,0,false);bx(g,W,.2,L,SM(0x1c1e22,.5,.5),0,Hh+.7,0);
+  for(const s of[-1,1])for(const z of[L/2-1.7,-L/2+1.9]){const w=cy(g,.62,.62,.42,SM(0x111111,.85),s*(W/2),.62,z,16);w.rotation.z=PI/2;const r=cy(g,.34,.34,.44,SM(0xb0b4b8,.25,.9),s*(W/2+.01),.62,z,10);r.rotation.z=PI/2}
+  for(const s of[-.85,.85]){const l=glowSprite(0xfff4d0,2,.9);l.position.set(s,1.25,L/2+.12);g.add(l);const r=glowSprite(0xff2010,1.1,.85);r.position.set(s,1.25,-L/2-.12);g.add(r)}
+  if(txt){const t=new THREE.Mesh(new THREE.PlaneGeometry(L*.72,.72),new THREE.MeshBasicMaterial({map:txtTex(512,52,(x,w,h)=>{x.fillStyle='#'+new THREE.Color(col).getHexString();x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='bold 32px Impact';x.textAlign='center';x.fillText(txt,w/2,38)})}));
+    for(const s of[-1,1]){const q=t.clone();q.position.set(s*(W/2+.04),Hh*.36+.6,0);q.rotation.y=s*PI/2;g.add(q)}}
+  return g}
+function jetMk(col,acc,lbl){const g=new THREE.Group(),m=new THREE.MeshPhysicalMaterial({color:col,roughness:.3,metalness:.7,clearcoat:.6}),d=SM(0x0a1018,.05,.8);
+  const body=new THREE.Mesh(new THREE.CapsuleGeometry(1.3,7,6,14),m);body.rotation.x=PI/2;body.scale.set(1.35,1,.72);g.add(body);
+  const nose=new THREE.Mesh(new THREE.ConeGeometry(1.25,3.6,14),m);nose.rotation.x=PI/2;nose.position.z=6.1;nose.scale.set(1.35,1,.6);g.add(nose);
+  const cp=new THREE.Mesh(new THREE.SphereGeometry(1,14,8,0,PI*2,0,PI/2),d);cp.scale.set(1.05,.55,2.1);cp.position.set(0,.72,3.6);g.add(cp);
+  const ws=new THREE.Shape();ws.moveTo(0,2.2);ws.lineTo(9.5,-2.6);ws.lineTo(9.5,-4.1);ws.lineTo(0,-3.6);ws.closePath();
+  for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.ExtrudeGeometry(ws,{depth:.28,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1}),m);w.rotation.x=PI/2;w.scale.x=s;w.position.set(s*1.3,.15,0);g.add(w);
+    const f=bx(g,.22,3.2,2.6,m,s*1.5,2,-4.3);f.rotation.z=s*.42;const e=glowSprite(acc||0x60a0ff,3,.95);e.position.set(s*1.15,0,-5.6);g.add(e);const e2=glowSprite(acc||0x60a0ff,1.4,.9);e2.position.set(s*9.4,.2,-3.4);g.add(e2)}
+  if(lbl){const t=new THREE.Mesh(new THREE.PlaneGeometry(3.2,.7),new THREE.MeshBasicMaterial({transparent:true,map:txtTex(256,56,(x,w,h)=>{x.fillStyle='#fff';x.font='bold 40px Impact';x.textAlign='center';x.fillText(lbl,w/2,44)})}));t.rotation.x=-PI/2;t.position.set(4.6,.5,-1.2);g.add(t);const t2=t.clone();t2.position.x=-4.6;g.add(t2)}
+  return g}
+function gateMk(){const g=new THREE.Group(),st=SM(0x2a2c30,.45,.75),dark=SM(0x141518,.6,.6);const doors=[];
+  for(const s of[-1,1]){bx(g,3,16,3,SM(0x46484e,.8),s*9.5,8,0);const piv=new THREE.Group();piv.position.set(s*8,0,0);g.add(piv);const d=new THREE.Group();d.position.x=-s*4;piv.add(d);
+    bx(d,8,13,.6,st,0,6.5,0);for(let k=-3;k<=3;k++)bx(d,.25,12.4,.3,dark,k*1.1,6.5,.4,0,false);for(const y of[1.5,6.5,11.5])bx(d,7.8,.5,.35,dark,0,y,.4,0,false);
+    const sg=new THREE.Mesh(new THREE.PlaneGeometry(5,1),new THREE.MeshBasicMaterial({map:txtTex(256,52,(x,w,h)=>{x.fillStyle='#d8c020';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='bold 34px Impact';x.textAlign='center';x.fillText(s<0?'THE':'RAFT',w/2,40)})}));sg.position.set(0,9.5,.62);d.add(sg);doors.push({piv,s})}
+  bx(g,22,2,3.4,SM(0x3a3c42,.8),0,16.5,0);const l=glowSprite(0xff2010,3,.9);l.position.set(0,17.8,1.8);g.add(l);g.userData.doors=doors;return g}
+function rockMkBig(r){const g=new THREE.Group();const geo=new THREE.DodecahedronGeometry(r,2);const pa=geo.attributes.position;for(let i=0;i<pa.count;i++){const v=new V(pa.getX(i),pa.getY(i),pa.getZ(i));const k=1+Math.sin(v.x*.7)*.12+Math.sin(v.z*.9+v.y)*.1+(v.y>0?.15:-.08);pa.setXYZ(i,v.x*k,v.y*(v.y<0?1.5:.6),v.z*k)}geo.computeVertexNormals();
+  const rt=TX(256,256,(x,w,h)=>{x.fillStyle='#5a5048';x.fillRect(0,0,w,h);blots(x,w,h,1600,['#4a4038','#6a6058','#3a322c','#7a6a58'],1,6,.5);x.strokeStyle='#2a221c';x.lineWidth=2;for(let i=0;i<20;i++){x.beginPath();let X=rnd(0,w),Y=rnd(0,h);x.moveTo(X,Y);for(let k=0;k<5;k++){X+=rnd(-20,20);Y+=rnd(5,25);x.lineTo(X,Y)}x.stroke()}},2,2);
+  const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:rt,roughness:.95}));m.castShadow=true;g.add(m);
+  const top=new THREE.Mesh(new THREE.CylinderGeometry(r*.9,r*.95,r*.25,20),SM(0xc8b070,.5,.4));top.position.y=r*.55;g.add(top);
+  for(let i=0;i<4;i++){const a=i/4*PI*2+.4;const c=cy(g,r*.06,r*.07,r*.8,SM(0xd8c080,.4,.6),Math.cos(a)*r*.6,r*.95,Math.sin(a)*r*.6,10);const cap=bx(g,r*.18,r*.06,r*.18,SM(0xd8c080,.4,.6),Math.cos(a)*r*.6,r*1.37,Math.sin(a)*r*.6)}
+  const roof=new THREE.Mesh(new THREE.ConeGeometry(r*.85,r*.6,4),SM(0x8a6a2a,.3,.8,0x2a1800));roof.rotation.y=PI/4;roof.position.y=r*1.7;g.add(roof);
+  for(let i=0;i<6;i++){const f=glowSprite(0xff7a20,r*.7,.8);f.position.set(rand(-r*.7,r*.7),rand(-r*.6,r*.2),rand(-r*.7,r*.7));g.add(f)}
+  return g}
+function shelterMk(){const g=new THREE.Group();bx(g,14,6,10,SM(0x8a8a86,.85),0,3,0);bx(g,15,.5,11,SM(0x3a3c40,.7),0,6.2,0);
+  const t=new THREE.Mesh(new THREE.PlaneGeometry(10,1.6),new THREE.MeshBasicMaterial({map:txtTex(512,80,(x,w,h)=>{x.fillStyle='#f0f0f0';x.fillRect(0,0,w,h);x.fillStyle='#d01818';x.fillRect(14,14,52,52);x.fillStyle='#fff';x.fillRect(32,20,16,40);x.fillRect(20,32,40,16);x.fillStyle='#111';x.font='bold 50px Impact';x.fillText('ABRIGO DE CIVIS',84,58)})}));t.position.set(0,4.6,5.02);g.add(t);
+  bx(g,3,4,.2,SM(0x1a1c20,.5),0,2,5.05,0,false);for(const s of[-1,1]){const w=bx(g,2.6,1.6,.1,SM(0xffd890,.3,.2,0xa07030),s*4.4,3.2,5.06,0,false)}
+  for(let i=0;i<8;i++){const c=minMesh({body:pick([0x6a5a4a,0x3a4a6a,0x8a3a2a,0x4a6a3a]),pants:0x2a2a30});c.g.position.set(rand(-6,6),0,rand(6.5,9));c.g.rotation.y=rand(-1,1)+PI;c.g.scale.setScalar(.95);g.add(c.g)}
+  return g}
+function floatMk(){const g=busMk(0xe8b020,'DESFILE DO SENTRY',12);const s=new THREE.Mesh(new THREE.TorusGeometry(1.6,.35,10,24),SM(0xffd040,.3,.8,0x604000));s.position.set(0,6,0);g.add(s);
+  const st=new THREE.Mesh(new THREE.CylinderGeometry(.9,1.2,2.4,12),SM(0x1a3a9a,.5,.3));st.position.set(0,4.6,0);g.add(st);
+  for(let i=0;i<10;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.45,10,8),SM(pick([0xe82020,0x2040e8,0xffd020,0xffffff]),.3));b.position.set(rand(-1.4,1.4),rand(5,7.5),rand(-5,5));g.add(b)}
+  fireAt(g,0,4.2,-3.5,1.4,true);fireAt(g,.8,4.2,2.5,1.1,true);return g}
+
+/* ---------- segurar: fique no lugar enquanto a pressão sobe; inimigos tentam te tirar de lá ---------- */
+function S_hold(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const at=o.at();const M=o.mk();M.position.copy(at);if(o.ry)M.rotation.y=o.ry;MXG.add(M);
+    STORY.hd={at,M,k:0,p:0,spT:o.first||4,base:at.y,warn:0};setWp(o.hp(at),o.label)},
+  tick(dt){const D=STORY.hd,hp=o.hp(D.at);const near=hDist(H.pos,hp)<o.r&&Math.abs(H.pos.y-hp.y)<(o.ry2||4);
+    if(near){D.k+=dt/o.dur;D.p=Math.max(0,D.p-dt*.5);shake=Math.max(shake,.12);if(Math.random()<dt*6)mxFx(hp.clone().add(o.fxOff||new V(0,2,0)));if(o.hum)hum(.4)}else{D.p+=dt*o.rise;if(o.hum)hum(0)}
+    if(o.anim)o.anim(D,dt);
+    D.spT-=dt;if(o.waves&&D.spT<=0&&aliveMins().length<(o.cap||6)){D.spT=o.every||8;spawnRing(D.at,pick(o.waves),o.r0||10,o.r1||20)}
+    if(D.p>=1){D.p=0;D.k=Math.max(0,D.k-.35);shake=1;burst(hp.clone(),0xffa040,20,.8,.9);sfx.boom(hp);say(o.who||'sentry',pick(o.fail),2.6)}
+    else if(D.p>.6&&D.warn<=0){D.warn=5;say(o.who||'sentry',o.warnL||'Volta lá, rápido!',2)}D.warn-=dt;
+    setWp(near?null:hp,o.label);obj((near?o.objOn:o.obj)+' · '+pct(D.k)+(D.p>.05?' · perigo '+pct(D.p):''));finTip()},
+  check(){return STORY.hd&&STORY.hd.k>=1},done(){setWp(null);hum(0);killMins();if(o.done)o.done(STORY.hd);STORY.hd=null}}}
+
+/* ---------- parar: um veículo desgovernado corre até um ponto; fique na frente dele para frear ---------- */
+function S_stop(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const A=o.A(),B=o.B();const M=o.mk();MXG.add(M);const dir=B.clone().sub(A).setY(0);const len=dir.length();dir.normalize();
+    STORY.sp={A,B,dir,len,M,s:0,v:o.v,brake:0,warn:0};M.rotation.y=Math.atan2(dir.x,dir.z);this.place()},
+  place(){const D=STORY.sp,p=D.A.clone().addScaledVector(D.dir,D.s);p.y=gY(p);D.M.position.copy(p);D.pos=p},
+  tick(dt){const D=STORY.sp;const front=D.pos.clone().addScaledVector(D.dir,o.L/2+1.4);const rel=H.pos.clone().sub(D.pos),al=rel.dot(D.dir),lat=Math.abs(rel.x*D.dir.z-rel.z*D.dir.x);
+    const holding=al>o.L/2-1&&al<o.L/2+6&&lat<3.6&&H.pos.y-D.pos.y<7;
+    if(holding){D.v=Math.max(0,D.v-dt*o.brake);H.pos.x=front.x;H.pos.z=front.z;H.vel.set(0,0,0);H.cyaw=Math.atan2(-D.dir.x,-D.dir.z);shake=Math.max(shake,.25);if(Math.random()<dt*10){const sp=D.pos.clone().addScaledVector(D.dir,o.L/2).setY(D.pos.y+.4);burst(sp,0xffc060,6,.3,.6);dust(sp,3,2)}hum(.5)}
+    else{D.v=Math.min(o.v,D.v+dt*o.brake*.35);hum(0)}
+    D.s+=D.v*dt;this.place();D.M.rotation.z=Math.sin(performance.now()/90)*.01*D.v/o.v;
+    if(D.s>=D.len){shake=1.4;burst(D.pos.clone().setY(D.pos.y+2),0xff8030,30,1,1);sfx.boom(D.pos);dust(D.pos,14,8);say(o.who||'sentry',pick(o.fail),3);D.s=0;D.v=o.v;this.place()}
+    else if(D.len-D.s<40&&D.warn<=0&&!holding){D.warn=6;say(o.who||'sentry',o.warnL||'Ele vai bater! Fica na frente!',2.2)}D.warn-=dt;
+    setWp(holding?null:front.clone().setY(D.pos.y+3),o.label);obj((holding?o.objOn:o.obj)+' · velocidade '+pct(D.v/o.v)+' · faltam '+Math.max(0,Math.round(D.len-D.s))+' m');finTip()},
+  check(){return STORY.sp&&STORY.sp.v<=.05},done(){setWp(null);hum(0);if(o.done)o.done(STORY.sp);STORY.sp=null}}}
+
+/* ---------- defender: inimigos atacam um alvo; se ele cair, a defesa recomeça ---------- */
+function S_defend(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const at=o.at();const M=o.mk();M.position.copy(at);if(o.ry)M.rotation.y=o.ry;MXG.add(M);
+    STORY.df={at,M,hp:1,w:0,wT:2,hurtT:0}},
+  tick(dt){const D=STORY.df;const al=aliveMins();
+    if(al.length===0&&D.w<o.waves.length){D.wT-=dt;if(D.wT<=0){spawnRing(D.at,o.waves[D.w],o.r0||14,o.r1||26);const wl=o.wl&&o.wl[D.w];if(wl)say(wl[0],wl[1],wl[2]);D.w++;D.wT=2}}
+    let n=0;for(const m of al)if(hDist(m.pos,D.at)<(o.rad||14)&&hDist(m.pos,H.pos)>5)n++;
+    if(n){D.hp-=dt*o.dps*n;D.hurtT-=dt;if(D.hurtT<=0){D.hurtT=.7;burst(D.at.clone().setY(D.at.y+2+rand(0,3)),0xff6020,6,.4,.6)}}
+    if(D.hp<=0){killMins();D.hp=1;D.w=0;D.wT=3;shake=1.2;burst(D.at.clone().setY(D.at.y+3),0xff6020,30,1,1);sfx.boom(D.at);say(o.who||'sentry',pick(o.fail),3.2)}
+    if(hDist(H.pos,D.at)>45)setWp(D.at.clone().setY(D.at.y+6),o.label);else setWp(null);
+    obj(o.obj.replace('#',Math.max(0,D.w-(al.length?1:0))).replace('N',o.waves.length)+' · '+o.hpL+' '+pct(D.hp)+(n?' · sob ataque!':''));finTip()},
+  check(){const D=STORY.df;return D&&D.w>=o.waves.length&&aliveMins().length===0},done(){setWp(null);if(o.after)o.after();STORY.df=null}}}
+
+/* ---------- escoltar: o veículo anda sozinho; inimigos bloqueiam e atacam ---------- */
+function S_escort(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const pts=o.pts().map(p=>{p.y=gY(p);return p});const M=o.mk();MXG.add(M);
+    let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const l=pts[i].distanceTo(pts[i-1]);seg.push(l);tot+=l}
+    STORY.es={pts,seg,tot,M,s:0,hp:1,sp:0,blk:false,yaw:0};this.place(0)},
+  place(dt){const D=STORY.es;let s=D.s,i=0;while(i<D.seg.length-1&&s>D.seg[i]){s-=D.seg[i];i++}const a=D.pts[i],b=D.pts[i+1],k=Math.min(1,s/D.seg[i]);const p=a.clone().lerp(b,k);p.y=gY(p);D.pos=p;D.M.position.copy(p);
+    const yw=Math.atan2(b.x-a.x,b.z-a.z);D.yaw+=Math.atan2(Math.sin(yw-D.yaw),Math.cos(yw-D.yaw))*Math.min(1,(dt||1)*3);D.M.rotation.y=D.yaw;D.fwd=new V(Math.sin(D.yaw),0,Math.cos(D.yaw))},
+  tick(dt){const D=STORY.es;const al=aliveMins();
+    const nxt=o.spawnAt[D.sp];if(nxt!=null&&D.s/D.tot>=nxt){const c=D.pos.clone().addScaledVector(D.fwd,o.ahead||34);spawnRing(c,o.waves[D.sp],4,12);const wl=o.wl&&o.wl[D.sp];if(wl)say(wl[0],wl[1],wl[2]);D.sp++}
+    D.blk=al.some(m=>hDist(m.pos,D.pos)<(o.blockR||22));
+    if(!D.blk){D.s=Math.min(D.tot,D.s+o.v*dt)}
+    let n=0;for(const m of al)if(hDist(m.pos,D.pos)<9&&hDist(m.pos,H.pos)>5)n++;if(n){D.hp-=dt*o.dps*n;if(Math.random()<dt*3)burst(D.pos.clone().setY(D.pos.y+2),0xff6020,5,.4,.6)}
+    if(o.rocks&&Math.random()<dt*o.rocks&&!D.blk){const f=D.pos.clone().addScaledVector(D.fwd,rand(14,30)).add(new V(rand(-6,6),0,rand(-6,6)));STORY.esR=STORY.esR||[];const m=rockMk();m.position.copy(f).setY(f.y+90);S.add(m);STORY.esR.push({m,to:f,t:0})}
+    if(STORY.esR)for(let i=STORY.esR.length-1;i>=0;i--){const r=STORY.esR[i];r.t+=dt;r.m.position.y-=dt*(28+r.t*20);r.m.rotation.x+=dt*2;
+      if(r.m.position.distanceTo(H.pos)<5){burst(r.m.position.clone(),0xffd060,14,.6,.9);sfx.wave();S.remove(r.m);STORY.esR.splice(i,1);addCombo(1);continue}
+      if(r.m.position.y<=gY(r.to)+1){dust(r.to,10,5);crater(r.to,3);sfx.slam(r.to);if(hDist(r.to,D.pos)<7){D.hp-=.2;shake=.8;say(o.who||'sentry',o.hitL||'Isso acertou em cheio!',2)}S.remove(r.m);STORY.esR.splice(i,1)}}
+    if(D.hp<=0){killMins();D.hp=1;D.s=0;D.sp=0;shake=1.2;burst(D.pos.clone().setY(D.pos.y+2),0xff6020,30,1,1);sfx.boom(D.pos);say(o.who||'sentry',pick(o.fail),3.2)}
+    this.place(dt);setWp(D.pos.clone().setY(D.pos.y+5),D.blk?'Caminho bloqueado':o.label);
+    obj((D.blk?o.objBlk:o.obj)+' · trajeto '+pct(D.s/D.tot)+' · '+o.hpL+' '+pct(D.hp));finTip()},
+  check(){const D=STORY.es;return D&&D.s>=D.tot},done(){setWp(null);killMins();if(STORY.esR){STORY.esR.forEach(r=>S.remove(r.m));STORY.esR=null}if(o.after)o.after();STORY.es=null}}}
+
+/* ---------- seguir: vá atrás do alvo sem chegar perto demais e sem perder de vista ---------- */
+function S_tail(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const pts=o.pts();const M=o.mk();MXG.add(M);let tot=0;const seg=[];for(let i=1;i<pts.length;i++){const l=pts[i].distanceTo(pts[i-1]);seg.push(l);tot+=l}
+    STORY.tl={pts,seg,tot,M,s:0,close:0,far:0,yaw:0};this.place(0)},
+  place(dt){const D=STORY.tl;let s=D.s,i=0;while(i<D.seg.length-1&&s>D.seg[i]){s-=D.seg[i];i++}const a=D.pts[i],b=D.pts[i+1],k=Math.min(1,s/D.seg[i]);const p=a.clone().lerp(b,k);D.pos=p;D.M.position.copy(p);
+    const yw=Math.atan2(b.x-a.x,b.z-a.z);D.yaw+=Math.atan2(Math.sin(yw-D.yaw),Math.cos(yw-D.yaw))*Math.min(1,(dt||1)*2);D.M.rotation.y=D.yaw;D.M.rotation.z=Math.sin(performance.now()/700)*.06;D.M.position.y+=Math.sin(performance.now()/500)*.4},
+  tick(dt){const D=STORY.tl;const d=H.pos.distanceTo(D.pos);D.s=Math.min(D.tot,D.s+o.v*dt);this.place(dt);
+    if(d<o.min){D.close+=dt;D.far=0}else if(d>o.max){D.far+=dt;D.close=Math.max(0,D.close-dt)}else{D.close=Math.max(0,D.close-dt);D.far=0}
+    const fail=t=>{say(o.who||'sentry',t,3);D.s=0;D.close=0;D.far=0;this.place(0);H.pos.copy(D.pts[0].clone().add(new V(0,6,o.max*.6)));H.vel.set(0,0,0);shake=.6};
+    if(D.close>1.6)fail(pick(o.spotted));else if(D.far>5)fail(pick(o.lost));
+    const st=d<o.min?'perto demais! se afaste':d>o.max?'longe demais! chegue mais perto':'distância boa';
+    setWp(D.pos,o.label);obj(o.obj+' · '+Math.round(d)+' m ('+st+') · '+pct(D.s/D.tot));
+    SENSE.style.opacity=d<o.min?Math.min(1,D.close):0;finTip()},
+  check(){const D=STORY.tl;return D&&D.s>=D.tot},done(){setWp(null);SENSE.style.opacity=0;if(o.after)o.after(STORY.tl);STORY.tl=null}}}
+
+/* ---------- as missões de cada edição ---------- */
+Object.assign(STEPS,{
+  r_g:S_hold(2,'O Portão',[['guard','A Electro fritou as travas do portão principal! Ele vai abrir!',3.6],['spidey','Ei, cara dourado! Tem uns cinquenta caras empurrando esse portão. Segura ele aí!',4.4]],
+    {at:()=>new V(0,0,-15.4),mk:()=>{const g=gateMk();return g},hp:a=>new V(0,1.9,-12.4),r:4.5,dur:24,rise:1/7,label:'Portão principal',obj:'Fique no portão e segure ele fechado',objOn:'Segurando o portão',
+     anim:(D)=>{for(const d of D.M.userData.doors)d.piv.rotation.y+=(d.s*D.p*.9-d.piv.rotation.y)*.2},waves:[[['thug',3]],[['thug',2],['gunner',1]],[['brute',1],['thug',1]]],every:7,cap:5,first:5,
+     fail:['O portão abriu! Fecha de novo, rápido!','Eles passaram! Empurra de volta!'],who:'guard',done:()=>say('spidey','Segurou cinquenta caras sozinho. Tá, agora eu tô impressionado.',3.6)}),
+  r_ch:S_stop(3,'Fuga pelo Cais',[['guard','Os presos roubaram o ônibus da prisão! Estão indo pro cais pra fugir de barco!',3.8],['cap','Não destrói o ônibus, Sentry. Tem gente lá dentro. Para ele com as mãos.',4]],
+    {A:()=>new V(-110,0,-20),B:()=>new V(0,0,150),mk:()=>{const g=busMk(0xe8e4d8,'DEPARTAMENTO PENITENCIÁRIO');fireAt(g,0,3.6,-3,1,true);return g},L:11,v:15,brake:4.2,label:'Ônibus roubado',obj:'Fique na frente do ônibus para pará-lo',objOn:'Segurando o ônibus',
+     fail:['O ônibus passou! Ele voltou pra estrada do pátio... tenta de novo!','Ele te tirou do caminho! De novo!'],who:'cap',done:()=>say('cap','Parado sem um arranhão nos presos. É assim que se faz.',3.4)}),
+  r_6:S_defend(5,'O Heliponto',[['spidey','Eles cercaram o nosso quinjet! Se pegarem ele, a gente nada até Nova York!',4],['luke','Pele dura, mas o cansaço é real. Uma ajuda aqui, dourado!',3.6]],
+    {at:()=>R3P.pad.clone().setY(.8),mk:()=>{const g=jetMk(0x2a2e36,0x60a0ff,'AVENGERS');return g},ry:.6,waves:[[['thug',5]],[['gunner',3],['thug',2]],[['brute',2],['thug',2]],[['gunner',2],['brute',1],['thug',3]]],dps:.016,rad:15,label:'Quinjet',hpL:'quinjet',obj:'Proteja o quinjet (onda #/N)',
+     wl:[null,['luke','Os de fuzil tão mirando no motor!',2.6],['spidey','Dois grandões! Por que sempre tem dois grandões?',3],['cap','Última leva! Segura!',2.4]],fail:['Eles depenaram o quinjet! O Tony vai consertar... de novo, segura eles desta vez!'],who:'spidey'}),
+  w_ev:S_escort(0,'',[['hill','O caminhão de evacuação está cheio de civis. Ele vai sair da zona de guerra pela avenida. Escolta ele, Sentry!',4.6]],
+    {pts:()=>[new V(96,0,90),new V(96,0,288),new V(224,0,288),new V(224,0,420)],mk:()=>busMk(0x3a4a3a,'EVACUAÇÃO · S.H.I.E.L.D.',10),v:9,spawnAt:[.08,.38,.66],waves:[[['warb',4]],[['warb',3],['brute',1]],[['warb',4],['brute',1]]],dps:.02,label:'Caminhão de evacuação',hpL:'caminhão',
+     obj:'Escolte o caminhão de evacuação',objBlk:'Os Warbound bloquearam a rua! Abra caminho',wl:[['hill','Warbound na frente do caminhão!',2.4],['hill','Mais deles! Limpa a rua!',2.4],['hill','Última barreira antes da saída!',2.6]],fail:['O caminhão foi destruído! Os civis fugiram a pé... vamos tentar de novo com o outro caminhão.'],who:'hill',after:()=>say('hill','O caminhão passou. Duzentas pessoas fora de Manhattan. Obrigada, Sentry.',3.8)}),
+  w_d:S_tail(2,'O Batedor',[['hill','Uma nave de batedor dos Warbound está voltando pro acampamento. Segue ela, mas fica longe: se ela te vir, avisa o Hulk.',4.8],['void','Siga em silêncio, Bob. Você é bom nisso. Você se esconde de todo mundo, até de si mesmo.',4]],
+    {pts:()=>[new V(-260,120,-260),new V(-220,125,-80),new V(-260,120,120),new V(-120,115,260),new V(40,110,250),new V(84,60,140),new V(84,30,96)],mk:()=>{const g=jetMk(0x4a5226,0x9fff4a);g.scale.setScalar(1.3);return g},v:15,min:30,max:95,label:'Nave Warbound',obj:'Siga a nave sem ser visto',
+     spotted:['Ela te viu! Ela fugiu... vamos de novo, mais longe desta vez.','Perto demais! Ela deu meia-volta.'],lost:['Você perdeu a nave de vista! Volta pro começo da rota.'],who:'hill',after:()=>say('hill','O acampamento! É ali que eles controlam os discos de obediência.',3.6)}),
+  a_1:S_catch(1,'A Era de Ouro',[['narr','Era uma vez, numa cidade ensolarada, o herói mais brilhante de todos!'],['lindy','Bob, querido, não se atrase para o desfile!'],['sentry','Meteoros cósmicos caindo na avenida! Isso é trabalho para o Sentry!']],
+    {n:7,c:()=>A5P.stage.clone(),r:70,kind:'meteor',v:17,max:2,label:'Meteoro',obj:'Pegue os meteoros antes que caiam na multidão (#/N)',lines:['Peguei!','Mais um!','Que reflexos, leitores!','Ninguém se machucou!','Quase!','Só mais um!','A avenida está salva!']}),
+  a_c:S_stop(0,'',[['narr','Um meteoro acertou o carro alegórico principal! Ele está em chamas e desgovernado, indo direto para o público!',4.6],['lindy','Bob! As crianças estão na frente do palco!',3]],
+    {A:()=>new V(A5P.route,0,-300),B:()=>new V(A5P.route,0,-10),mk:floatMk,L:12,v:14,brake:4,label:'Carro alegórico desgovernado',obj:'Fique na frente do carro alegórico para pará-lo',objOn:'Segurando o carro alegórico',
+     fail:['O carro alegórico passou! Por sorte o público correu a tempo... e ele voltou rua acima!','Sentry foi atropelado pelo próprio carro alegórico, leitores! Mais uma vez!'],who:'narr',done:()=>say('narr','Parado a um metro do público! A multidão vai à loucura!',3.4)}),
+  d_1:S_defend(1,'O Novo Chefe',[['osborn','Você trabalha pra mim agora, Robert. Eu mandei a H.A.M.M.E.R. esvaziar aquele abrigo. Fique fora disso.',4.6],['lindy','Bob, tem crianças lá dentro!',2.6],['sentry','...Desculpa, Norman.',2.2]],
+    {at:()=>new V(-96,0,32),mk:shelterMk,ry:PI/2,waves:[[['gunner',3],['thug',2]],[['gunner',3],['brute',1]],[['brute',1],['gunner',4]]],dps:.018,rad:16,label:'Abrigo de civis',hpL:'abrigo',obj:'Proteja o abrigo da H.A.M.M.E.R. (onda #/N)',
+     wl:[null,['osborn','Você está desobedecendo uma ordem direta.',3],['void','Ele vai cobrar isso, Bob.',2.6]],fail:['A H.A.M.M.E.R. invadiu o abrigo! Tira eles de lá, de novo!'],who:'lindy',after:()=>say('osborn','Tudo bem, Robert. Eu vou lembrar disso.',3)}),
+  d_ch:S_tail(4,'O Quinjet Roubado',[['osborn','Jovens heróis roubaram um quinjet da H.A.M.M.E.R. Siga até o esconderijo deles. Não deixe que te vejam.',4.6],['sentry','E depois?',1.6],['osborn','Depois eu decido o que fazer com eles.',2.8]],
+    {pts:()=>[new V(200,130,-300),new V(40,135,-260),new V(-160,130,-200),new V(-260,125,-20),new V(-200,120,180),new V(-60,110,260),new V(60,70,300)],mk:()=>jetMk(0x1a1c22,0x60a0ff,'H.A.M.M.E.R.'),v:17,min:32,max:100,label:'Quinjet roubado',obj:'Siga o quinjet sem ser visto',
+     spotted:['Eles te viram! O quinjet acelerou e sumiu nas nuvens. De novo...','Perto demais, Robert. Eles vão desconfiar.'],lost:['Você perdeu o quinjet. Volte para o começo da rota.'],who:'osborn',after:()=>{say('sentry','São só crianças. Eu não vou contar pro Osborn onde eles estão.',3.6);say('void','Mentir pro chefe, Bob? Estou orgulhoso.',3)}}),
+  s_1:S_hold(1,'O Cerco de Asgard',[['osborn','Asgard está desabando sobre Broxton. Deixe cair!'],['thor','Um pedaço da cidadela vai cair sobre a igreja! Tem gente lá dentro! Segure, Sentry!'],['sentry','Eu seguro.']],
+    {at:()=>{const p=B7P.town.clone().add(new V(-10,0,25));p.y=gY(p)+34;return p},mk:()=>rockMkBig(9),hp:a=>new V(a.x,a.y-20,a.z),r:8,ry2:21,dur:26,rise:1/8,label:'Pedaço de Asgard',obj:'Voe por baixo do pedaço de Asgard e segure',objOn:'Segurando Asgard',
+     anim:(D)=>{D.M.position.y=D.base-D.p*24;D.M.rotation.z=Math.sin(performance.now()/300)*.02*(1+D.p*3)},waves:[[['gunner',2]],[['gunner',3]]],every:10,cap:4,first:8,hum:true,
+     fail:['Ele está caindo! Volta pra baixo dele!','A pedra quase esmagou a igreja! Segura!'],who:'thor',done:(D)=>{say('thor','Pronto, Robert! Todos saíram da igreja. Pode soltar!',3.2);burst(D.M.position.clone(),0xffd060,30,1,1);D.M.visible=false}}),
+  s_1y:S_escort(0,'',[['thor','O ônibus da escola está levando as crianças para fora de Broxton. Asgard está despencando sobre a estrada. Proteja o ônibus!',4.6]],
+    {pts:()=>[B7P.town.clone().add(new V(-30,0,-30)),B7P.town.clone().add(new V(-30,0,60)),B7P.town.clone().add(new V(10,0,160)),B7P.town.clone().add(new V(60,0,260))],mk:()=>busMk(0xf0b018,'ESCOLA DE BROXTON',10),v:8,spawnAt:[.3,.7],waves:[[['gunner',3],['thug',2]],[['gunner',3],['brute',1]]],dps:.02,rocks:.9,label:'Ônibus escolar',hpL:'ônibus',
+     obj:'Proteja o ônibus escolar: destrua as pedras que caem no caminho',objBlk:'A H.A.M.M.E.R. parou o ônibus! Tire eles da estrada',wl:[['thor','Soldados na estrada!',2.2],['thor','Mais deles! Não deixe que cheguem perto das crianças!',3]],fail:['O ônibus foi atingido! As crianças estão bem, mas tiveram que voltar. De novo, Sentry!'],who:'thor',hitL:'Uma pedra acertou o ônibus!',after:()=>say('thor','As crianças estão seguras. Agora o pior está por vir.',3.2)})
+});
+EDS[4].ord=['w_0','w_1','w_ev','w_d','w_cf','w_t','w_a','w_2'];
 
 function loop(){
   requestAnimationFrame(loop);
