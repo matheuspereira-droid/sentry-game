@@ -1380,7 +1380,7 @@ function hitBeast(dm,p,quiet){
   if(BS.hp<=0){BS.hp=0;if(STORY.midT!=null){BS.hp=1;return}if(STORY.mid){const f=STORY.mid;STORY.mid=null;f();return}BS.alive=false;BS.act=null;BS.deadT=0;startCine('win')}
 }
 function hurtHero(dm,from,kb){
-  if(state!=='play'||H.dashT>0||H.invT>0||H.fin)return;H.cmb=0;
+  if(state!=='play'||H.dashT>0||H.invT>0||H.fin)return;H.cmb=0;if(BS.alive&&!BS.dormant)dm=Math.round(dm*1.4);
   H.hp-=dm;H.hurtT=0;hurtV=.7;H.ground=false;shake=Math.max(shake,.6);sfx.hurt();const hv=dm>=30;
   if(hv&&H.hp>0){heavy(.22,.3,.6,13);shake=Math.max(shake,1.4);rocks(new V(H.pos.x,0,H.pos.z),6,12);impactFrame(.07);pow(pick(['SMASH!','THOOM!','KRAKOOM!','WHUMP!']),H.pos.clone(),1,'#9fff4a');sfx.boom(H.pos);H.tumble=.9}else if(dm>=15)pow(pick(['KRUNCH!','BAM!']),H.pos.clone(),0,'#9fff4a');
   if(from){const d=H.pos.clone().sub(from);d.y=Math.max(d.y,0)+.4;if(hv)d.y+=.5;H.vel.add(d.normalize().multiplyScalar((kb||40)*(hv?1.3:1)));H.lunge=false}
@@ -1536,7 +1536,7 @@ function updBeast(dt){updSpikes(dt);if(!BS.act||!BS.alive||BS.dormant){if(TENS.s
   BS.lastHit+=dt;updKB(dt);
   if(BS.stag>0){BS.stag-=dt;BS.spd=0;return}
   if(BS.lastHit>6&&BS.hp<BS.max)BS.hp=Math.min(BS.max,BS.hp+(BS.phase===3?16:10)*dt);
-  const d=hDist(H.pos,BS.pos),p=BS.phase;BS.spd=0;BS.cd-=dt;
+  const d=hDist(H.pos,BS.pos),p=BS.phase;BS.spd=0;BS.cd-=dt*1.45;
   if(BS.act)runAct(dt);
   else{
     let sp=0;BS.sT-=dt;if(ED!==2&&BS.state!=='rush'){BS.state='rush';BS.hits=0;BS.sT=rand(6,9);BS.rushN=99}
@@ -1547,7 +1547,7 @@ function updBeast(dt){updSpikes(dt);if(!BS.act||!BS.alive||BS.dormant){if(TENS.s
       const R0=40+Math.sin(time*.37+BS.orb)*9;BS.goal.set(H.pos.x+Math.cos(BS.orb)*R0,0,H.pos.z+Math.sin(BS.orb)*R0);sp=[13,15,18][p-1];
       if(BS.sT<=0){BS.state='rush';BS.hits=0;BS.sT=7;BS.rushN=Math.random()<.35+.2*(p-1)?2:1;if(!BS.seen)toChase();else if(Math.random()<.5)sfx.roar(BS.pos,1)}
     }else if(BS.state==='rush'){
-      BS.goal.copy(H.pos);sp=[24,27,30][p-1];
+      BS.goal.copy(H.pos);sp=[28,32,37][p-1];
       if(ED!==2&&MOVES[bossKey()]){if(BS.cd<=0&&((d<11&&relAlt()<12)||(d<60&&Math.random()<dt*1.5)))startMove(d);else if(d<26&&relAlt()>9&&BS.cd<=0)startAct('leap')}else if(d<11&&relAlt()<12)startAct(Math.random()<.6?'swipe':'slam');
       else if(d<26&&relAlt()>9&&BS.cd<=0)startAct('leap');
       else if(d>28&&d<60&&BS.cd<=0&&Math.random()<dt*(ED===2?.3:1.1))startAct(Math.random()<.5?'throw':'charge');
@@ -1996,7 +1996,7 @@ function voidPhase(n){BS.act=null;startAct('roar');if(BCFG.emiI>0)VMATS.forEach(
 function setBossKind(k,cfg){BS.kind=k;BCFG=cfg||BOSSES[k==='void'?'void':'hulk'];$('bname').textContent=BCFG.name;BM.g.visible=k!=='void';VM.g.visible=false;BS.hov=null;BS.kneel=false;BS.fallX=0;
   if(k==='void'){const sc=BCFG.scale;VM.g.scale.setScalar(sc);BCFG.off=1.49*sc;BCFG.rad=1.6*sc;VMATS.forEach(m=>{m.transparent=false;m.opacity=1});voidLook(0);voidEyes(BCFG.eye);
     VM.aura.material.color.setHex(BCFG.aura||0);VM.aura.scale.setScalar(9*sc/1.75);vL.color.setHex(BCFG.light);vL.distance=26*sc/1.75}
-  BS.max=BCFG.hp;if(window.__act)applySkin()}
+  BS.max=Math.round(BCFG.hp*1.6);if(window.__act)applySkin()}
 setBossKind('hulk');
 /* ===================== modelos novos: carregar, ajustar e copiar a animação de outro esqueleto ===================== */
 const _aq=new THREE.Quaternion(),_bq2=new THREE.Quaternion(),_av=new V(),_bv=new V();
@@ -2307,7 +2307,7 @@ function endVoid(won){if(state!=='cine')return;state='end';document.body.classLi
 function nextBtn(won){const n=$('next');n.hidden=!(won&&EDS[ED+1]);if(!n.hidden)n.textContent=`Continuar: Edição #${ED+1}`}
 /* ---------- edições, menu e som ---------- */
 function startEd(n){ED=n;const E=EDS[n];if(!AC)initAudio();
-  setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=E.hp;
+  setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=Math.round(E.hp*1.6);
   setWorld(E.world);setLook(E.look);ASG.visible=n===7;FALL.forEach(f=>S.remove(f.m));FALL.length=0;fallT=4;reset();
   if(E.spawn){H.pos.set(E.spawn[0],1.86,E.spawn[1]);H.ground=true;yaw=E.spawn[2]}if(E.fly){H.pos.y=40;H.ground=false}
   setBob(!!E.bob);ORDER=E.ord;
