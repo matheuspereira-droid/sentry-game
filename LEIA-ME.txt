@@ -1,0 +1,30 @@
+﻿THE SENTRY: THE GAME
+====================
+Como abrir: dê dois cliques em "jogo.html" (abre no Chrome/Edge, sem internet)
+ou em "Jogar The Sentry.cmd" (abre numa janela própria).
+
+MODO HISTÓRIA (7 edições, inspiradas nos quadrinhos do Sentry)
+#1 O Homem que Esqueceu ...... The Sentry (2000)      - a origem, contra o Void
+#2 Fúria na Amazônia ......... Sentry vs. Hulk (2001) - contra o Hulk na floresta
+#3 A Fuga .................... New Avengers (2005)    - contra a Carnificina
+#4 Guerra Mundial Hulk ....... World War Hulk (2007)  - contra o Hulk na cidade
+#5 A Era de Ouro ............. Age of the Sentry (2008) - contra o Robo-Sentinela
+#6 Vingadores Sombrios ....... Dark Avengers (2009)   - contra Ares
+#7 O Cerco ................... Siege (2010)           - contra o Void gigante
+CONTROLES
+Mouse ............ olhar e mirar (clique na tela para travar; Esc solta)
+WASD ............. andar e voar
+Espaço / C ....... decolar e subir / descer e pousar
+Clique / F ....... soco; de longe, investida até o inimigo
+Shift ............ esquiva. Quando o sinal ficar BRANCO: esquiva perfeita
+Clique após esquiva perfeita ... contra-ataque
+X ................ finalizador (gasta 1 de Foco)
+G ................ recuperar vida (gasta 1 de Foco)
+Botão direito / E  raio de energia
+Q ................ onda solar
+R ................ Mil Sóis
+M ................ liga / desliga o som
+1 / 2 ............ escolha do final (Edição #2)
+F2: mostra o FPS (quadros por segundo). Se o jogo ficar lento, a imagem fica um pouco menos nítida sozinha para não travar.
+
+Celular e iPad: jogue com o aparelho deitado. Analógico na esquerda para andar/voar, arraste o dedo na tela para girar a câmera, botões na direita (Soco, Raio, Esquiva, Subir, Descer, Onda, Mil Sóis, Finalizador, Cura, Som). Nas cenas aparece o botão Pular.
