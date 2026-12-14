@@ -2805,7 +2805,7 @@ const TRAF=[],PEDS=[],STEAM=[];
 {
   const cols=[0xd8b020,0x8a1c1c,0x1c2c5a,0xd8d8d8,0x202020,0x5a5a5e];
   const lanes=[{ax:'x',c:157.2,d:1},{ax:'x',c:162.8,d:-1},{ax:'z',c:-34.8,d:1},{ax:'z',c:-29.2,d:-1},{ax:'z',c:29.2,d:1},{ax:'z',c:34.8,d:-1}];
-  for(let i=0;i<14;i++){const L=lanes[i%lanes.length],g=new THREE.Group();E1.add(g);const taxi=rnd()<.35,c=taxi?0xe0b020:pick(cols);
+  for(let i=0;i<26;i++){const L=lanes[i%lanes.length],g=new THREE.Group();E1.add(g);const taxi=rnd()<.35,c=taxi?0xe0b020:pick(cols);
     g.add(carModel(c,{taxi}));
     
     for(const s of[-.7,.7]){const hl=glowSprite(0xfff4d8,1.4,.9);hl.position.set(s,.8,2.25);g.add(hl);const tl=glowSprite(0xff2010,.9,.8);tl.position.set(s,.85,-2.25);g.add(tl)}
@@ -4848,9 +4848,9 @@ EDS[6].ord=['d_sc0','d_0','d_t','d_pr','d_ri','d_fi','d_1','d_sc1','d_ch','d_vo'
 EDS[7].ord=['s_sc0','s_0','s_t','s_h','s_ar','s_ares','s_1','s_1y','s_v','s_2'];
 
 /* ===================== civis detalhados andando pelas calçadas e fugindo da luta ===================== */
-const CIV={list:[],max:16,t:0};
+const CIV={list:[],max:32,t:0};
 const CIVCOAT=[0x2a2c34,0x3a2418,0x5a1c1c,0x1c2c4a,0x4a4a50,0x6a5a3a,0x2a3a2a,0x8a7a60,0x1a1a1e,0x7a2a4a,0x2a4a6a,0xb0a080];
-const CIVPANTS=[0x1a1c24,0x2a2c34,0x3a3024,0x1c2a3a,0x111114,0x4a4038];
+const CIVPANTS=[0x2a3a5a,0x34466a,0x22304a,0x1a1c24,0x2a2c34,0x3a3024,0x1c2a3a,0x111114,0x4a4038];
 function civEdOk(){return WORLD==='city'&&!INDOOR&&(ED===1||ED===4||ED===5||ED===6)&&state==='play'}
 function civMk(){const T={body:pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)};const v=civBody(T);
   const r=Math.random();
@@ -4864,11 +4864,11 @@ function civSpot(){const hp=H.pos;for(let k=0;k<12;k++){const ax=Math.random()<.
     const along=(ax==='x'?hp.x:hp.z)+rand(-90,90);const p=ax==='x'?new V(along,0,c):new V(c,0,along);if(Math.abs(p.x)>CEDGE-6||Math.abs(p.z)>CEDGE-6)continue;if(hDist(p,hp)<25)continue;p.y=groundAt(p.clone().setY(3));return{p,ax,c}}return null}
 function civSpawn(){const s=civSpot();if(!s)return;const v=civMk();S.add(v.g);v.g.position.copy(s.p);CIV.list.push({v,p:s.p,ax:s.ax,c:s.c,dir:Math.random()<.5?1:-1,sp:rand(1.1,1.7),ph:rand(0,7),flee:0,fd:new V(),scream:0,cower:0,alive:true,dT:0})}
 function civDanger(p){let d=1e9,src=null;if(BS.alive&&!BS.dormant){const k=hDist(p,BS.pos);if(k<d){d=k;src=BS.pos}}for(const m of MIN){if(!m.alive)continue;const k=hDist(p,m.pos);if(k<d){d=k;src=m.pos}}if(FX&&FX.length>0&&shake>.8){const k=hDist(p,H.pos);if(k<d){d=k;src=H.pos}}return{d,src}}
-function updCiv(dt){if(!civEdOk()){if(CIV.list.length){for(const c of CIV.list)S.remove(c.v.g);CIV.list.length=0}return}
-  CIV.t-=dt;if(CIV.t<=0&&CIV.list.length<CIV.max){CIV.t=.25;civSpawn()}
+function updCiv(dt){if(!civEdOk()){if(CIV.list.length){for(const c of CIV.list)civDel(c.v.g);CIV.list.length=0}return}
+  CIV.t-=dt;if(CIV.t<=0&&CIV.list.length<CIV.max){CIV.t=.1;civSpawn()}
   for(let i=CIV.list.length-1;i>=0;i--){const c=CIV.list[i],v=c.v,p=c.p;
-    if(!c.alive){c.dT-=dt;v.b.rotation.x=Math.min(PI/2,v.b.rotation.x+dt*6);if(c.dT<1)v.g.position.y-=dt*.5;if(c.dT<=0){S.remove(v.g);CIV.list.splice(i,1)}continue}
-    if(hDist(p,H.pos)>150){S.remove(v.g);CIV.list.splice(i,1);continue}
+    if(!c.alive){c.dT-=dt;v.b.rotation.x=Math.min(PI/2,v.b.rotation.x+dt*6);if(c.dT<1)v.g.position.y-=dt*.5;if(c.dT<=0){civDel(v.g);CIV.list.splice(i,1)}continue}
+    if(hDist(p,H.pos)>150){civDel(v.g);CIV.list.splice(i,1);continue}
     const dg=civDanger(p);
     if(dg.d<55&&dg.src){if(!c.flee){c.scream=rand(0,.6);c.cower=Math.random()<.2?rand(1.5,3):0}c.flee=3;c.fd.copy(p).sub(dg.src).setY(0);if(c.fd.lengthSq()<.01)c.fd.set(1,0,0);c.fd.normalize()}
     let mv=new V(),run=false;
@@ -4945,7 +4945,7 @@ function civLathe(pts,seg){return new THREE.LatheGeometry(pts.map(p=>new THREE.V
 const HAIRC=[0x120c08,0x1e140c,0x3a2414,0x5a3a1c,0x0a0a0a,0x8a6a3a,0x6a6a6a];
 function civBody(T){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
   const fem=Math.random()<.45,skirt=fem&&Math.random()<.4,sk=T.head;
-  const skin=SM(sk,.6),top=SM(T.body,.8);const pm=SM(skirt?0x1a1416:T.pants,.82);
+  const skin=SM(sk,.6),top=SM(T.body,.8);const pm=SM(skirt?0x1a1416:T.pants,.82);const jk=Math.random()<.5?SM(pick([0x111114,0x2a2018,0x3a3226,0x1a2638,0x4a1a1a,0x2c3a2c,0x6a5a40]),.7):null,slv=jk||top;
   const shoe=SM(pick([0x111111,0x2a1a10,0x3a2a1a,0xd8d8d8]),.45,.05);
   const add=(geo,m,x,y,z,sx,sy,sz,par)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);(par||b).add(o);return o};
   /* tronco: peito, cintura e ombros */
@@ -4953,6 +4953,7 @@ function civBody(T){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
   add(cg('hp'+(fem?1:0),()=>{const gg=civLathe([[0,0],[.15,0],[.162,.08],[.152,.16],[0,.16]],18);gg.scale(fem?1.08:1,1,.72);return gg}),pm,0,.8,0);
   if(skirt)add(cg('sk',()=>new THREE.CylinderGeometry(.17,.27,.38,18,1,true)),(()=>{const m=SM(pick([0x2a1a30,0x1a2a40,0x4a1a1a,0x222222]),.85);m.side=THREE.DoubleSide;m.map=MT.cloth();return m})(),0,.66,0,1,1,.8);
   add(cg('col',()=>new THREE.TorusGeometry(.068,.02,8,18)),top,0,1.545,0,1,1,1).rotation.x=PI/2;
+  if(jk){const jm=jk.clone();jm.side=THREE.DoubleSide;add(cg('jk'+(fem?1:0),()=>{const w=fem?.9:1,pts=[[.158*w,.02],[.165*w,.08],[(fem?.13:.152),.24],[.172*w+(fem?.012:0),.4],[.182*w,.5],[.17*w,.57],[.108,.635],[.07,.66]].map(q=>new THREE.Vector2(q[0]*1.05+.006,q[1]));const gg=new THREE.LatheGeometry(pts,20,.36,PI*2-.72);gg.scale(1,1,.7);return gg}),jm,0,.88,0)}
   /* pescoço e cabeça com nariz, orelhas e cabelo */
   add(cg('nk',()=>new THREE.CylinderGeometry(.05,.058,.12,12)),skin,0,1.57,0);
   const hm=SM(0xffffff,.62);hm.map=faceTex(sk);
@@ -4966,11 +4967,11 @@ function civBody(T){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
   /* braços com ombro, cotovelo, mão e polegar */
   const A=[],F=[],L=[];
   for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*(fem?.215:.235),1.46,0);p.rotation.z=s*.05;b.add(p);
-    add(cg('sh',()=>new THREE.SphereGeometry(.068,14,10)),top,0,0,0,1,1,1,p);
-    add(cg('ua'+(fem?1:0),()=>new THREE.CylinderGeometry(fem?.05:.058,fem?.043:.05,.27,14)),top,0,-.15,0,1,1,1,p);
+    add(cg('sh',()=>new THREE.SphereGeometry(.06,14,10)),slv,-(s)*.012,-.02,0,1,.9,.9,p);
+    add(cg('ua'+(fem?1:0),()=>new THREE.CylinderGeometry(fem?.05:.058,fem?.043:.05,.27,14)),slv,0,-.15,0,1,1,1,p);
     const e=new THREE.Group();e.position.y=-.29;p.add(e);
-    add(cg('el',()=>new THREE.SphereGeometry(.05,12,8)),top,0,0,0,1,1,1,e);
-    add(cg('fa'+(fem?1:0),()=>new THREE.CylinderGeometry(fem?.044:.05,fem?.034:.04,.25,14)),top,0,-.13,0,1,1,1,e);
+    add(cg('el',()=>new THREE.SphereGeometry(.05,12,8)),slv,0,0,0,1,1,1,e);
+    add(cg('fa'+(fem?1:0),()=>new THREE.CylinderGeometry(fem?.044:.05,fem?.034:.04,.25,14)),slv,0,-.13,0,1,1,1,e);
     add(cg('wr',()=>new THREE.CylinderGeometry(.034,.034,.04,10)),skin,0,-.27,0,1,1,1,e);
     add(cg('hn',()=>new THREE.SphereGeometry(.04,12,10)),skin,0,-.32,.005,.8,1.55,.55,e);
     add(cg('th',()=>new THREE.CapsuleGeometry(.012,.03,3,6)),skin,-s*.03,-.3,.02,1,1,1,e).rotation.z=-s*.5;
@@ -4983,7 +4984,10 @@ function civBody(T){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
     add(cg('sn',()=>new THREE.CylinderGeometry(.058,.042,.38,14)),lm,0,-.62,0,1,1,1,p);
     add(cg('so',()=>{const gg=new THREE.SphereGeometry(.06,16,10);gg.scale(1,.62,1.95);return gg}),shoe,0,-.83,.05,1,1,1,p);
     L.push(p)}
-  g.traverse(o=>{if(o.isMesh)o.castShadow=false});return{g,b,A,L,F,bm:top,e0:0}}
+  g.traverse(o=>{if(o.isMesh)o.castShadow=false});civMerge(b);civMerge(hd);A.forEach(civMerge);F.forEach(civMerge);L.forEach(civMerge);g.traverse(o=>{if(o.isMesh)o.castShadow=false});return{g,b,A,L,F,bm:top,e0:0}}
+function civMerge(par){const by=new Map();for(const o of [...par.children]){if(!o.isMesh)continue;const k=o.material.uuid;if(!by.has(k))by.set(k,[]);by.get(k).push(o)}
+  for(const arr of by.values()){if(arr.length<2)continue;const gs=arr.map(o=>{o.updateMatrix();const q=o.geometry.clone();q.applyMatrix4(o.matrix);return q});const m=new THREE.Mesh(merge(gs),arr[0].material);m.userData.own=1;gs.forEach(q=>q.dispose());arr.forEach(o=>par.remove(o));par.add(m)}}
+function civDel(g){S.remove(g);g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}
 
 try{skyLook(window.__lookN||'night')}catch(e){console.warn(e)}
 /* ===================== mola com peso (chefes) ===================== */
