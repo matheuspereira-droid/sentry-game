@@ -779,13 +779,13 @@ function makeHero(){
     _u.set(0,0,1).applyQuaternion(_mq);
     {const CS=update.cs||(update.cs={pp:null,v:new V(),pv:new V(),acc:new V(),t:t});const dtc=Math.min(.05,Math.max(1e-3,t-CS.t));CS.t=t;
      mid.getWorldPosition(_a);if(!CS.pp)CS.pp=_a.clone();_b.copy(_a).sub(CS.pp).divideScalar(dtc);CS.pp.copy(_a);if(_b.length()>150)_b.set(0,0,0);
-     CS.v.lerp(_b,Math.min(1,dtc*12));_b.copy(CS.v).sub(CS.pv).divideScalar(dtc);CS.pv.copy(CS.v);CS.acc.lerp(_b,Math.min(1,dtc*8));
+     if(!isFinite(CS.v.x+CS.v.y+CS.v.z+CS.acc.x+CS.acc.y+CS.acc.z+CS.pv.x)){CS.v.set(0,0,0);CS.pv.set(0,0,0);CS.acc.set(0,0,0)}CS.v.lerp(_b,Math.min(1,dtc*12));_b.copy(CS.v).sub(CS.pv).divideScalar(dtc);CS.pv.copy(CS.v);CS.acc.lerp(_b,Math.min(1,dtc*8));
      const vel=CS.v,sp=vel.length(),k1=Math.min(1,Math.max(0,sp-3)/28),fq=2.6+k1*10,along=sp>.5?CS.acc.dot(vel)/sp:0,lat=vel.dot(_ax);
      const tgA=.08+k1*1.25+clamp(-vel.y/22,0,.9)+clamp(along/45,-.6,.4),tgB=clamp(-lat/24,-.6,.6);
      capeC.forEach((ch,ci)=>ch.forEach((b,k)=>{let s=CS[ci*20+k];if(!s)s=CS[ci*20+k]={a:tgA*(k?.2:.72),b:0};
        const tb=(Math.sin(t*fq-k*1.15+ci*1.9)+.45*Math.sin(t*fq*1.7-k*.8+ci))*(.035+k1*.17)*(1+k*.3);
        const ta=(k===0?tgA*.72:tgA*.2)+tb,tbb=(k===0?tgB*.5:tgB*.22)+(ci?(ci===1?1:-1)*tb*.5:0);
-       s.a=sprV(s,'va',s.a,ta,10-k*1.4,.3,dtc);s.b=sprV(s,'vb',s.b,tbb,9-k*1.3,.3,dtc);
+       s.a=sprV(s,'va',s.a,ta,10-k*1.4,.3,dtc);s.b=sprV(s,'vb',s.b,tbb,9-k*1.3,.3,dtc);if(!isFinite(s.a+s.b+s.va+s.vb)){s.a=ta;s.b=0;s.va=s.vb=0}s.a=clamp(s.a,-.35,1.7);s.b=clamp(s.b,-.8,.8);s.va=clamp(s.va,-30,30);s.vb=clamp(s.vb,-30,30);
        b.quaternion.copy(rest.get(b));b.updateMatrixWorld(true);rotW(b,_ax,s.a);rotW(b,_u,s.b)}))}
     for(const e of eyes){if(!e.loc){headB.getWorldPosition(_a);_b.set(e.s*.034*SC,.15*SC,.095*SC).applyQuaternion(_mq).add(_a);e.loc=headB.worldToLocal(_b.clone())}_b.copy(e.loc);headB.localToWorld(_b);e.gs.position.copy(mid.worldToLocal(_b))}
     const hl=hair.rotation.x;hairB.forEach((b,k)=>{b.quaternion.copy(rest.get(b));b.updateMatrixWorld(true);rotW(b,_ax,-hl*.6+Math.sin(t*5+k)*.02)});
@@ -1571,6 +1571,9 @@ function updBeast(dt){updSpikes(dt);if(!BS.act||!BS.alive||BS.dormant){if(TENS.s
   
   if(ED===4&&!BS.dormant){const c=W4P.arena,dx=BS.pos.x-c.x,dz=BS.pos.z-c.z,dd=Math.hypot(dx,dz);if(dd>45&&dd<75){BS.pos.x=c.x+dx/dd*45;BS.pos.z=c.z+dz/dd*45}}if(!(BS.act&&BS.act.type==='leap'&&BS.act.t>BS.act.W&&!BS.act.hit))BS.pos.y=hgt(BS.pos.x,BS.pos.z)+(BS.kind==='void'?voidHover(dt):0);
 }
+function groundFix(G){const bb=new THREE.Box3();G.updateMatrixWorld(true);for(const o of G.children){if(o.userData.gfix)continue;o.userData.gfix=1;let inst=false;o.traverse(q=>{if(q.isInstancedMesh||q.isSprite||q.isPoints)inst=true});if(inst)continue;bb.setFromObject(o);if(bb.isEmpty())continue;
+    const sx=bb.max.x-bb.min.x,sz=bb.max.z-bb.min.z;if(sx>70||sz>70||(sx<.6&&sz<.6))continue;const cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2,hc=hgt(cx,cz);if(Math.abs(bb.min.y-hc)>1.2)continue;
+    let m=hc;for(const a of[0,.5,1])for(const c of[0,.5,1])m=Math.min(m,hgt(bb.min.x+sx*a,bb.min.z+sz*c));const dy=m-.1-bb.min.y;if(dy<0){o.position.y+=dy;o.updateMatrixWorld(true)}}}
 function poseBeast(dt){
   const a=BS.act,w=clamp(BS.spd/10,0,1.4);
   BS.walk+=BS.spd*dt*.34;const ph=BS.walk,s=Math.sin(ph);
@@ -1581,6 +1584,9 @@ function poseBeast(dt){
   const br=Math.sin(time*1.7),run=clamp(w-.6,0,1);
   const T={aLx:-.15+s*(.45+.25*run)*w+br*.03,aRx:-.15-s*(.45+.25*run)*w+br*.03,aLz:-.18-br*.05,aRz:.18+br*.05,eL:-.25-.55*run-Math.max(0,s)*.3*w,eR:-.25-.55*run-Math.max(0,-s)*.3*w,lL:-s*.7*w,lR:s*.7*w,kL:Math.max(0,-Math.cos(ph))*1.05*w,kR:Math.max(0,Math.cos(ph))*1.05*w,
     tx:.3+w*.12+run*.2+br*.035,ty:s*.16*w,tz:Math.cos(ph)*.07*w,hx:-.12-run*.18+br*.02,hy:-Math.abs(Math.cos(ph))*.32*w+.06*w,mo:.35+Math.sin(time*2)*.05};
+  {const st=w<.2&&!a,sh=Math.sin(time*.55);if(st){T.ty+=sh*.14;T.tz=(T.tz||0)+sh*.06;T.aLz-=.06+br*.06;T.aRz+=.06+br*.06;T.hy+=br*.04-.05}
+    T.tx+=run*.22;T.hx-=run*.18;T.aLx-=run*.35*Math.max(0,s);T.aRx-=run*.35*Math.max(0,-s);T.hy-=Math.abs(s)*.1*w;
+    let yr=BS.yaw-(BS.__py==null?BS.yaw:BS.__py);yr=Math.atan2(Math.sin(yr),Math.cos(yr));BS.__py=BS.yaw;T.tz=(T.tz||0)+clamp(yr/Math.max(dt,.001)*.06,-.3,.3)*Math.min(1,w+.3)}
   if(BS.stag>0){const w2=Math.sin(time*9)*.12;T.tx=-.28+w2;T.hx=-.5;T.aLx=-1.25+w2;T.aRx=-1.1-w2;T.aLz=-.45;T.aRz=.45;T.eL=T.eR=-1.7;T.mo=1.2;T.kL=T.kR=.55;T.lL=.3;T.lR=-.2;T.ty=w2}
   if(BS.kneel){T.kL=T.kR=1.7;T.lL=T.lR=-1.1;T.hy=-2.1;T.tx=.75;T.aLx=T.aRx=.25;T.aLz=-.15;T.aRz=.15;T.hx=.35;T.mo=.5}
   if(BS.flinch>0){BS.flinch-=dt;T.hx-=.5;T.tx-=.25}
@@ -2368,7 +2374,7 @@ function endVoid(won){if(state!=='cine')return;state='end';document.body.classLi
   $('end').hidden=false;setTimeout(()=>{$('fade').style.opacity=0},50);(won&&EDS[ED+1]?$('next'):$('again')).focus()}
 function nextBtn(won){const n=$('next');n.hidden=!(won&&EDS[ED+1]);if(!n.hidden)n.textContent=`Continuar: Edição #${ED+1}`}
 /* ---------- edições, menu e som ---------- */
-function startEd(n){ED=n;const E=EDS[n];if(!AC)initAudio();
+function startEd(n){if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
   setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=Math.round(E.hp*1.6);
   setWorld(E.world);setLook(E.look);ASG.visible=n===7;FALL.forEach(f=>S.remove(f.m));FALL.length=0;fallT=4;reset();
   if(E.spawn){H.pos.set(E.spawn[0],1.86,E.spawn[1]);H.ground=true;yaw=E.spawn[2]}if(E.fly){H.pos.y=40;H.ground=false}
@@ -3072,7 +3078,7 @@ function updCrowd(dt){for(const C of CRW){if(!C.g.visible)continue;
     if(c.cheer){c.ph+=dt*6;bob=Math.max(0,Math.sin(c.ph))*.25}
     else{let to=c.tgt.clone().sub(p);to.y=0;const fl=c.flee&&BS.alive&&!BS.dormant&&hDist(p,BS.pos)<30;if(fl){to=p.clone().sub(BS.pos);to.y=0;to.setLength(8)}
       if(to.length()<.6)c.tgt=c.area();else{const v=Math.min(to.length(),c.spd*dt*(fl?2.4:1));to.normalize();p.addScaledVector(to,v);c.yaw=Math.atan2(to.x,to.z);c.ph+=dt*c.spd*3.2;bob=Math.abs(Math.sin(c.ph))*.07;lean=fl?.25:.06}}
-    _cq.setFromEuler(_ce.set(lean,c.yaw,0));_m.compose(_cp.set(p.x,p.y+bob,p.z),_cq,_cs);C.body.setMatrixAt(i,_m);C.head.setMatrixAt(i,_m);C.hair.setMatrixAt(i,_m)}
+    _cq.setFromEuler(_ce.set(lean,c.yaw,0));_m.compose(_cp.set(p.x,p.y+bob,p.z),_cq,_cs);C.body.setMatrixAt(i,_m);C.head.setMatrixAt(i,_m);C.hair.setMatrixAt(i,_m);if(C.legs)C.legs.setMatrixAt(i,_m)}if(C.legs)C.legs.instanceMatrix.needsUpdate=true;
   C.body.instanceMatrix.needsUpdate=C.head.instanceMatrix.needsUpdate=C.hair.instanceMatrix.needsUpdate=true}}
 
 function S_go(ch,title,lines,pf,label,o,near,after){return{enter(){if(ch){clearDlg();chapter(ch,title)}hideBeast();lines.forEach(l=>say(l[0],l[1],l[2]));const p=typeof pf==='function'?pf():pf.clone();STORY.gp=p;setWp(p,label);obj(o)},
@@ -4026,7 +4032,7 @@ function updFallers(dt,t){for(let i=FALLERS.length-1;i>=0;i--){const f=FALLERS[i
   if(k>=1){f.done=true;FALLERS.splice(i,1);S.remove(f.m);S.remove(f.mk);const p=f.to.clone();burst(p,0xff8a30,18,1,.9);shell(p,0xffa040,16,.6,.3);dust(p,8,5);rocks(p,10,14);if(WORLD!=='city')crater(p,5);sfx.slam(p);sfx.boom&&sfx.boom(p);shake=Math.max(shake,hDist(H.pos,p)<60?1:.4);
     if(STORY.cc){STORY.cc.miss++;say('hill',pick(['Um atingiu a rua! Tem gente ferida!','Esse caiu! Mais rápido, Sentry!','Impacto no chão! Não deixa cair mais nenhum!']),2.6)}}}}
 /* ---------- pessoas para carregar ---------- */
-function victim(p,col){const v=minMesh({body:col||0x6a6a6a,pants:0x2a2a30},col);const g=v.g;const gp=p.clone();gp.y=500;p.y=groundAt(gp);g.position.copy(p);TMPG.add(g);
+function victim(p,col){const v=civBody({body:col||pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)});const g=v.g;const gp=p.clone();gp.y=500;p.y=groundAt(gp);g.position.copy(p);TMPG.add(g);
   const fl=new THREE.Group();fl.position.copy(p);TMPG.add(fl);for(let i=0;i<3;i++){const a=i/3*PI*2;fireAt(fl,Math.cos(a)*2.6,0,Math.sin(a)*2.6,.9,true)}
   const e={v,p:p.clone(),state:'wait',ph:rand(0,7),said:false};VICT.push(e);return e}
 function safeMark(p,kind){const g=new THREE.Group();const gp=p.clone();gp.y=500;g.position.set(p.x,groundAt(gp),p.z);TMPG.add(g);
@@ -4989,8 +4995,18 @@ function civMerge(par){const by=new Map();for(const o of [...par.children]){if(!
   for(const arr of by.values()){if(arr.length<2)continue;const gs=arr.map(o=>{o.updateMatrix();const q=o.geometry.clone();q.applyMatrix4(o.matrix);return q});const m=new THREE.Mesh(merge(gs),arr[0].material);m.userData.own=1;gs.forEach(q=>q.dispose());arr.forEach(o=>par.remove(o));par.add(m)}}
 function civDel(g){S.remove(g);g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}
 
-try{skyLook(window.__lookN||'night')}catch(e){console.warn(e)}
-/* ===================== mola com peso (chefes) ===================== */
+function upgradeCrowd(){const R0=Math.random;Math.random=()=>.6;let v;try{v=civBody({body:0xff0000,pants:0x00ff00,head:0x0000ff})}finally{Math.random=R0}
+  const G={b:[],l:[],s:[],h:[]};v.g.updateMatrixWorld(true);
+  v.g.traverse(o=>{if(!o.isMesh||!o.material.color)return;const c=o.material.color.getHex();o.updateMatrixWorld(true);let q=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();
+    for(const k of Object.keys(q.attributes))if(k!=='position'&&k!=='normal')q.deleteAttribute(k);if(!q.attributes.normal)q.computeVertexNormals();q.applyMatrix4(o.matrixWorld);
+    const bb=new THREE.Box3().setFromBufferAttribute(q.attributes.position);
+    (c===0xff0000?G.b:c===0x00ff00?G.l:c===0x0000ff?G.s:(bb.min.y>1.45?G.h:G.l)).push(q)});
+  if(!G.b.length||!G.s.length)return;const mg=a=>a.length?merge(a):null;const nb=mg(G.b),nl=mg(G.l),ns=mg(G.s),nh=mg(G.h);
+  const legM=new THREE.MeshStandardMaterial({roughness:.85});const PC=[0x1a1c24,0x2a3a5a,0x34466a,0x3a3024,0x111114,0x4a4038,0x22304a];const cc=new THREE.Color();
+  for(const C of CRW){C.body.geometry=nb;C.head.geometry=ns;if(nh)C.hair.geometry=nh;
+    if(nl&&!C.legs){const L=new THREE.InstancedMesh(nl,legM,C.P.length);L.frustumCulled=false;for(let i=0;i<C.P.length;i++)L.setColorAt(i,cc.setHex(pick(PC)));C.g.add(L);C.legs=L}}}
+try{upgradeCrowd()}catch(e){console.warn('crowd',e)}
+try{skyLook(window.__lookN||'night')}catch(e){console.warn(e)}/* ===================== mola com peso (chefes) ===================== */
 function sprV(st,k,x,tg,w,z,dt){let v=st[k]||0;const n=Math.max(1,Math.ceil(dt*w/.4)),h=Math.min(dt,.05)/n;for(let j=0;j<n;j++){v+=(w*w*(tg-x)-2*z*w*v)*h;x+=v*h}st[k]=v;return x}
 /* ===================== faíscas do impacto ===================== */
 const SPX={m:null,n:180,i:0,P:[]};
