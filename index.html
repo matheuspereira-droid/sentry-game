@@ -262,7 +262,7 @@ body.cine #skip{opacity:1}
   <p id="ed"></p><div id="es"></div>
   <button id="next" hidden>Continuar: Edição #2</button><button id="again">Jogar de novo</button><button id="tomenu" class="ghost">Menu</button>
 </div></div>
-<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script>
+<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script><script src="m_doom.js"></script>
 <script src="m_cable.js"></script><script src="m_people.js"></script><script src="m_people2.js"></script><script src="hulk_data.js"></script>
 <script>
 {
@@ -2296,7 +2296,7 @@ const ASG=new THREE.Group();ASG.visible=false;ASG.position.set(40,175,-420);S.ad
 }
 
 const FALL=[],fallG=new THREE.DodecahedronGeometry(1),fallM=new THREE.MeshStandardMaterial({color:0x5e4c3c,roughness:1,flatShading:true});let fallT=3;
-function sagaWorld(dt,t){updNpcs(dt,t);updEds(dt,t);if(state==='play'){updMin(dt,t);updFallers(dt,t);updVictims(dt,t)}updE1(dt,t);updTower(dt,t);
+function sagaWorld(dt,t){updNpcs(dt,t);updDoom(dt);updEds(dt,t);if(state==='play'){updMin(dt,t);updFallers(dt,t);updVictims(dt,t)}updE1(dt,t);updTower(dt,t);
   if(LOOK.pulse)hemi.intensity+=Math.max(0,Math.sin(t*3.2))*.45;
   if(!ASG.visible)return;ASG.rotation.y+=dt*.01;if(ASG.userData.falls)for(const tf of ASG.userData.falls)tf.offset.y+=dt*.7;
   fallT-=dt;if(state==='play'&&fallT<=0){fallT=rand(2.2,4.5);const a=rand(0,PI*2),r=rand(15,70),x=H.pos.x+Math.cos(a)*r,z=H.pos.z+Math.sin(a)*r,s=rand(2.5,5.5);
@@ -2504,7 +2504,7 @@ function endVoid(won){if(state!=='cine')return;state='end';document.body.classLi
   $('end').hidden=false;setTimeout(()=>{$('fade').style.opacity=0},50);(won&&EDS[ED+1]?$('next'):$('again')).focus()}
 function nextBtn(won){const n=$('next');n.hidden=!(won&&EDS[ED+1]);if(!n.hidden)n.textContent=`Continuar: Edição #${ED+1}`}
 /* ---------- edições, menu e som ---------- */
-function startEd(n){try{setVoidForm(false)}catch(e){}try{fieldGround(n===7)}catch(e){console.warn(e)}if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
+function startEd(n){try{setVoidForm(false);doomHide()}catch(e){}try{fieldGround(n===7)}catch(e){console.warn(e)}if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
   setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=Math.round(E.hp*1.6);
   setWorld(E.world);setLook(E.look);ASG.visible=n===7;FALL.forEach(f=>S.remove(f.m));FALL.length=0;fallT=4;reset();
   /* a Torre do Sentinela faz parte da cidade em todas as edições (na #1 ela só aparece quando a história chega nela) */
@@ -5138,7 +5138,7 @@ EDS[6].ord=['d_sc0','d_0','d_t','d_r','d_pr','d_ri','d_fi','d_1','d_sc1','d_ch',
 EDS[7].ord=['s_sc0','s_0','s_t','s_r','s_h','s_ar','s_ares','s_1','s_1y','s_v','s_2'];
 
 /* ===================== capítulos maiores: novas partes de história em cada edição ===================== */
-Object.assign(WHO,{electro:['ELECTRO','#9ad8ff'],cranio:['CRÂNIO','#e0a0a0'],doom:['DOUTOR DESTINO · RÁDIO','#7fb07f'],morgan:['MORGANA LE FAY','#d070ff'],watch:['WATCHDOG','#ffd8a0'],tony:['TONY STARK','#ffb02a']});
+Object.assign(WHO,{electro:['ELECTRO','#9ad8ff'],cranio:['CRÂNIO','#e0a0a0'],doom:['DOUTOR DESTINO','#7fd08a'],morgan:['MORGANA LE FAY','#d070ff'],watch:['WATCHDOG','#ffd8a0'],tony:['TONY STARK','#ffb02a']});
 Object.assign(STEPS,{
   /* Ed.2 — Sentry vs. Hulk */
   x2_note:S_talk([['banner','"Dia 41. O Hulk está ficando mais forte aqui na selva. E eu sonho com um homem dourado que me acalma."',5],['sentry','Bruce escreveu sobre mim. Ele lembra de mim, mesmo quando ninguém mais lembra.',4],['void','Ele lembra do medo, Bob. Só isso.',3]],'Siga a trilha do Hulk'),
@@ -5169,7 +5169,7 @@ Object.assign(STEPS,{
   x5_kid:S_carry(0,'',[['narr','A confusão fez a multidão correr! Crianças se perderam dos pais pela avenida!',4],['lindy','Bob, ajuda essas crianças a voltarem pro palco!',3]],
     {people:()=>[-140,-70,40,110].map(z=>new V(A5P.route+(z%3?7:-7),0,z)),safe:()=>A5P.stage.clone(),col:0x3a6ad8,kind:'amb',label:'Criança perdida',safeL:'Palco',obj:'Leve as crianças de volta ao palco (#/N)',who:'narr',lines:['A mãe dela chorou de alegria!','Mais uma em casa!','O Sentinela Dourado nunca esquece ninguém!','Todas as crianças a salvo!']}),
   /* Ed.6 — Dark Avengers */
-  x6_mf:S_fight(0,'',[['doom','Osborn. Morgana Le Fay invadiu a Latvéria. Você me deve um favor. Mande os seus Vingadores.',4.6],['osborn','Primeira missão oficial, Robert. Os soldados mágicos dela estão aqui também. Limpe a área.',4.2],['morgan','Os Vingadores de Osborn? Que piada.',2.8]],
+  x6_mf:S_fight(0,'',[['doom','Então este é o famoso Sentry de Osborn. Morgana Le Fay me seguiu desde a Latvéria, e trouxe um exército.',4.8],['osborn','O Destino é nosso aliado agora, Robert. Primeira missão oficial: proteja ele e limpe a área.',4.4],['doom','O Destino não precisa de proteção. Mas aceita... ajuda.',3.4],['morgan','Os Vingadores de Osborn? Que piada.',2.8]],
     {waves:[[['thug',4]],[['thug',3],['gunner',2]],[['brute',2],['thug',2]]],col:{thug:0x5a1a7a,gunner:0x3a1050,brute:0x2a0a3a},label:'Soldados de Morgana',obj:'Derrote os soldados mágicos de Morgana (#/N)',
      wl:[null,['morgan','Vocês nem sabem o que estão enfrentando.',3],['morgan','Basta! Eu mesma cuido disso.',2.6]],after:()=>{say('narr','O Sentry voou até Morgana Le Fay e acabou a luta com um único golpe.',4);say('osborn','...Ótimo. Ótimo! Ninguém mais vai duvidar dos meus Vingadores.',3.6);say('void','Ela vai voltar, Bob. Os mágicos sempre voltam.',3.2)}}),
   x6_home:S_talk([['lindy','Bob, você chegou tarde de novo. E com essa roupa preta do Osborn.',3.8],['sentry','É só o uniforme novo, Lindy.',2.4],['lindy','Não é o uniforme. É o jeito que você me olha. Como se tivesse outra pessoa aí dentro.',4.2],['cloc','Robert, os meus sensores detectam uma anomalia no seu campo de energia. Ela está crescendo.',4.2],['sentry','Desliga os sensores, CLOC.',2.4]],''),
@@ -5183,6 +5183,18 @@ Object.assign(STEPS,{
     {people:()=>[[38,10],[-35,22],[10,-42]].map(([x,z])=>new V(B7P.town.x+x,0,B7P.town.z+z)),safe:()=>B7P.thor.clone(),col:0x6a4a2a,kind:'amb',label:'Morador preso',safeL:'Thor',obj:'Leve os moradores até o Thor (#/N)',who:'thor',lines:['Pode deixar comigo, pequeno.','Mais um salvo!','Todos fora. Agora, o pior está por vir.']}),
   x7_lst:S_talk([['sentry','Thor... se eu perder o controle de novo, você vai saber o que fazer.',3.8],['thor','Não diga isso, Robert.',2.4],['sentry','Promete. Ninguém mais consegue me parar.',3],['thor','...Eu prometo.',2.2],['void','Que bonito. Pena que vai ser tarde demais.',3]],'')
 });
+/* Doutor Destino (modelo do CGTrader, otonkart, Royalty Free; simplificado para 39 mil triângulos) */
+let DOOM=null;
+function doomShow(p,yaw){if(!window.GLB||!GLB.doom||typeof GLTFLoader==='undefined')return;
+  if(!DOOM){DOOM={g:new THREE.Group(),mx:null,on:false};new GLTFLoader().parse(Uint8Array.from(atob(GLB.doom),c=>c.charCodeAt(0)).buffer,'',g=>{const m=g.scene,k=2.3/760;m.scale.setScalar(k);m.position.y=7*k;
+      m.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=true;[].concat(o.material).forEach(rimify)}});DOOM.g.add(m);DOOM.mx=new THREE.AnimationMixer(m);
+      const c=g.animations.find(a=>a.name==='idle')||g.animations[0];if(c)DOOM.mx.clipAction(c).play()},e=>console.error('doom',e))}
+  const q=p.clone();q.y=groundAt(q.clone().setY(q.y+60));DOOM.g.position.copy(q);DOOM.g.rotation.y=yaw||0;S.add(DOOM.g);DOOM.on=true;
+  burst(q.clone().setY(q.y+1.2),0x40ff70,8,.6,.8);ring(q.clone().setY(q.y+.2),0x40ff70,8,.7)}
+function doomHide(){if(DOOM&&DOOM.on){S.remove(DOOM.g);DOOM.on=false}}
+function updDoom(dt){if(!DOOM||!DOOM.on)return;if(DOOM.mx)DOOM.mx.update(dt);const d=H.pos.clone().sub(DOOM.g.position);DOOM.g.rotation.y+=((Math.atan2(d.x,d.z)-DOOM.g.rotation.y+PI*3)%(PI*2)-PI)*Math.min(1,dt*2.5)}
+{const st=STEPS.x6_mf,e0=st.enter,d0=st.done;st.enter=function(){const f=dirA(yaw);doomShow(H.pos.clone().addScaledVector(f,13),Math.atan2(-f.x,-f.z));return e0.apply(this,arguments)};
+  st.done=function(){const r=d0?d0.apply(this,arguments):undefined;say('doom','Aceitável. Diga a Osborn que o Destino está satisfeito... por enquanto.',3.6);setTimeout(()=>{if(DOOM&&DOOM.on){burst(DOOM.g.position.clone().setY(DOOM.g.position.y+1.2),0x40ff70,10,.6,.8);doomHide()}},4500);return r}}
 ORD2.splice(ORD2.indexOf('trail2'),0,'x2_note');ORD2.splice(ORD2.indexOf('hunt'),0,'x2_rock');EDS[2].ord=ORD2;
 EDS[3].ord=['r_sc0','r_1','r_2','r_g','x3_el','r_3','x3_tw','r_4','r_sp','r_ch','r_6','x3_42','r_sc1','r_5'];
 EDS[4].ord=['w_sc0','w_0','w_1','x4_rk','w_ev','x4_her','w_d','w_cf','x4_hos','x4_lindy','w_t','w_a','w_sc1','w_2'];
