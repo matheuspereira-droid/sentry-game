@@ -2044,6 +2044,8 @@ const BOSSES={
     p2:[['robo','ERRO. O VERDADEIRO SENTRY SOU EU. BIP.']],p3:[['robo','MODO DESTRUIÇÃO TOTAL ATIVADO!']]},
   ares:{name:'Ares',skin:'meph',obj:'Derrote Ares',col:0x6e5436,emi:0xff5a10,emiI:.45,spec:0xb08a50,shin:55,eye:0xff7a20,fx:0xff7a20,shell:0x6a2406,orb:0xff6a10,smoke:null,light:0xff7020,li:1.1,aura:null,scale:1.55,hp:4200,hover:false,tele:false,
     p2:[['ares','Eu lutei em mil guerras antes de você nascer!']],p3:[['ares','Osborn está usando você, garoto! Abra os olhos!']]},
+  molecule:{name:'Homem Molecular',obj:'Derrote o Homem Molecular',nomap:true,col:0x1c4a22,emi:0x3aff6a,emiI:.35,spec:0x3a8a4a,shin:70,eye:0xb8ffc8,fx:0x4aff7a,shell:0x0a3a14,orb:0x5aff8a,smoke:0x061a0a,light:0x4aff7a,li:1.2,aura:0x0a1a0c,scale:1.35,hp:4400,hover:true,tele:true,
+    p2:[['mole','Eu desmontei você em átomos uma vez. Posso fazer de novo.'],['void','Eu me remonto. Sempre.']],p3:[['mole','Você... muda a realidade como eu?!'],['void','Melhor do que você.']]},
   giant:{name:'Void',obj:'Derrote o Void',nomap:true,col:0x040406,emi:0,emiI:0,spec:0x2c2c38,shin:45,eye:0xeae4ff,fx:0x5a2ca0,shell:0x1a0c30,orb:0x6a3cc0,smoke:0x050408,light:0x6a5a90,li:2.4,aura:0x0c0a12,scale:4.2,hp:6000,hover:false,tele:false,
     p2:[['void','Asgard vai cair, e você vai assistir.']],p3:[['thor','Robert! A luz ainda está aí dentro, lute!'],['void','Não existe mais Robert.']]}
 };
@@ -2396,8 +2398,8 @@ const EDS={
   4:{t:'Guerra Mundial Hulk',src:'World War Hulk (2007)',world:'city',look:'war',boss:'hulk',hp:6500,ord:['w_1','w_2'],spawn:[0,72,PI]},
   5:{t:'A Era de Ouro',src:'Age of the Sentry (2008)',world:'city',look:'day',boss:'robot',ord:['a_1','a_2'],spawn:[0,72,PI],end:'robot',
     winT:'Edição #5 completa',winD:'A cidade aplaudiu o Sentinela Dourado! Mas Robert nunca soube dizer se essa era de ouro existiu de verdade ou se foi só um sonho.',lose:['O Sentry caiu!','Fim da história? Nunca! Tente de novo, leitor!']},
-  6:{t:'Vingadores Sombrios',src:'Dark Avengers (2009)',world:'city',look:'dark',boss:'ares',ord:['d_1','d_2'],spawn:[0,72,PI],end:'fall',
-    winT:'Edição #6 completa',winD:'O deus da guerra caiu. Osborn ficou satisfeito, mas o Sentry voltou para casa sem saber se tinha feito a coisa certa.',lose:['O Sentry caiu.','Ares levantou o machado e foi atrás de Osborn.']},
+  6:{t:'Vingadores Sombrios',src:'Dark Avengers (2009)',world:'city',look:'dark',boss:'molecule',ord:['d_1','d_2'],spawn:[0,72,PI],end:'fall',
+    winT:'Edição #6 completa',winD:'O Homem Molecular foi desfeito pela sombra do próprio Sentry. Osborn sorriu: agora ele sabia que o Void obedecia. Robert voltou para casa sem saber quem tinha vencido, ele ou a sombra.',lose:['O Sentry caiu.','O Homem Molecular desmontou o Sentry átomo por átomo. Dessa vez, ninguém se remontou.']},
   7:{t:'O Cerco',src:'Siege (2010)',world:'fields',look:'siege',boss:'giant',ord:['s_1','s_2'],end:'siege',
     winT:'Fim da saga',winD:'O Void foi derrotado, e com ele se foi Robert Reynolds. Thor levou o Sentry para dentro do Sol, de volta para a luz de onde ele veio.',lose:['O Sentry caiu.','O Void derrubou Asgard inteira. Não sobrou ninguém para lembrar do Sentry.']}
 };
@@ -3127,7 +3129,7 @@ const MEM1=['Uma revista velha, com um herói dourado na capa. "O poder de um mi
 function memSpot(i,p,label){const q=new V(p.x,0,p.z);memOrb(q);setWp(q,label);obj(`Siga a luz dourada (${i}/3 lembranças)`)}
 function memDo(i){whiteV=.85;flashL=1;sfx.totem();heavy(0,.35,1.2,6);const g=STORY.orb;if(g){burst(g.position,0xffd36a,10,.6,1);S.remove(g)}setWp(null);
   cv.style.filter='sepia(.55) saturate(1.5) brightness(1.08)';setTimeout(()=>{if(state==='play'&&ifT<=0)cv.style.filter=BASEF},3200);say('mem',MEM1[i],6)}
-WHO.cloc=['C.L.O.C. · COMPUTADOR DA TORRE','#ffe9a0'];
+WHO.cloc=['C.L.O.C. · COMPUTADOR DA TORRE','#ffe9a0'];Object.assign(WHO,{foggy:['FOGGY NELSON','#d8c8a0'],mole:['HOMEM MOLECULAR','#7aff9a'],scout:['SCOUT · O AJUDANTE','#ffb84a'],thinker:['PENSADOR LOUCO','#c8a0ff']});
 Object.assign(STEPS,{
   e1_dream:{enter(){STORY.ch=0;hideBeast();startDream()},check(){return !!STORY.flags.woke}},
   e1_wake:{enter(){chapter(1,'O Homem que Esqueceu');say('bob','De novo esse sonho... três e doze da manhã.',3.4);obj('Atenda o telefone');setWp(APTP.phone.clone().setY(0),'Telefone');ringT=0},
@@ -3920,7 +3922,7 @@ Object.assign(STEPS,{
   /* #3 A Fuga */
   r_1:S_go(1,'A Tempestade',[['hill','Sentry, o Raft caiu. A energia acabou e as celas se abriram. Tem quase cem supervilões soltos naquela ilha.',5],['cap','Aqui é o Capitão América. Estou no heliponto com o que sobrou dos guardas. Preciso de você aqui, agora.',5],['sentry','Estou a caminho.',2.4]],
     ()=>R3P.pad.clone().setY(2),'Heliponto do Raft','Voe até o heliponto do Raft, no meio do mar',14,()=>{STORY.capOn=1;burst(R3P.pad.clone().setY(2),0xffd060,8,.4)}),
-  r_2:S_talk([['cap','Robert Reynolds. Faz tempo que ninguém lembrava de você.',3.6],['sentry','Eu também não lembrava, Capitão.',3],['cap','A Electro derrubou a energia e o Raft virou uma porta aberta. Se os geradores voltarem, as celas fecham sozinhas.',5.4],['cap','Eu cuido dos guardas. Você religa os geradores.',3.4]],'',()=>{STORY.capOn=1}),
+  r_2:S_talk([['foggy','Sr. Reynolds? Foggy Nelson, advogado. Tem um monstro solto lá fora... por favor, saia dessa cela e nos ajude.',4.8],['sentry','Eu me tranquei aqui para proteger vocês de mim, Sr. Nelson.',3.6],['foggy','Então protege a gente agora. Lá fora.',3],['cap','Robert Reynolds. Faz tempo que ninguém lembrava de você.',3.6],['sentry','Eu também não lembrava, Capitão.',3],['cap','O Electro derrubou a energia e o Raft virou uma porta aberta. Se os geradores voltarem, as celas fecham sozinhas.',5.4],['cap','Eu cuido dos guardas. Você religa os geradores.',3.4]],'',()=>{STORY.capOn=1}),
   r_3:{enter(){clearDlg();chapter(2,'Os Geradores');spawnTargets({n:3,kind:'beacon',col:0x40c0ff,rad:5,chan:1.4,label:'Gerador',pts:[new V(-40,35.6,-12),new V(40,35.6,-12),new V(0,49.6,-62)],obj:'Religue os geradores no alto do Raft (#/N)',lines:['Um gerador ligado.','Mais um. As luzes estão voltando!','Último gerador! As celas estão fechando!'],who:'sentry'});say('guard','Os geradores ficam no topo dos blocos de celas. Cuidado com quem ainda está solto!',4)},tick(dt){updTargets(dt)},check(){return STORY.rOK>=RIFTS.length}},
   r_4:{enter(){spawnTargets({n:4,kind:'beacon',col:0xffb040,rad:5,chan:.8,label:'Guarda preso',pts:[new V(-30,1.6,40),new V(34,1.6,26),new V(-52,1.6,-40),new V(52,1.6,-44)],obj:'Resgate os guardas feridos pela ilha (#/N)',lines:['Segura firme, eu te tiro daqui.','Mais um a salvo.','Esse está muito ferido, leva ele pro helicóptero!','Todos os guardas a salvo.']});
     say('cap','Ainda tem guardas presos lá embaixo. Tira eles daí!',3.6)},tick(dt){updTargets(dt)},check(){return STORY.rOK>=RIFTS.length}},
@@ -4732,7 +4734,7 @@ Object.assign(STEPS,{
       say('cloc','Seus troféus estão onde você deixou. Ninguém entrou aqui desde aquela noite.',4.2);say('sentry','A Lindy nem sabe que isso existe...',3);
       say('cloc','Detecto fendas de energia escura sobre a cidade. A assinatura de energia é... idêntica à sua.',5);say('sentry','O Void.',2)}},
   /* ---------- #3 A Fuga (New Avengers #1-3) ---------- */
-  r_g:S_fight(2,'O Portão',[['guard','Eles estão saindo pelo portão principal! A Electro fritou todas as travas!',3.8],['spidey','Ei, cara dourado! Aqui é o Homem-Aranha. Tem uns cinquenta caras indo na sua direção. Só avisando.',4.6]],
+  r_g:S_fight(2,'O Portão',[['guard','Eles estão saindo pelo portão principal! O Electro fritou todas as travas!',3.8],['spidey','Ei, cara dourado! Aqui é o Homem-Aranha. Tem uns cinquenta caras indo na sua direção. Só avisando.',4.6]],
     {at:()=>R3P.gate.clone(),label:'Portão principal',go:'Vá até o portão principal do Raft',obj:'Segure o portão principal (#/N presos)',r0:8,r1:20,waves:[[['thug',5]],[['thug',5],['gunner',1]],[['thug',4],['brute',1]],[['thug',5],['gunner',2]]],
      wl:[null,['spidey','Belo soco! Quer dizer... ai.',2.6],['luke','Deixa o grandão comigo. Ou com você, tanto faz.',3.2],['guard','Última leva no portão!',2.4]]}),
   r_3:S_fight(3,'O Pátio',[['guard','Os presos tomaram o pátio! Eles pegaram as armas da guarda!',3.6],['cap','Limpa o pátio, Sentry. Sem matar ninguém.',3.2]],
@@ -4761,17 +4763,17 @@ Object.assign(STEPS,{
      wl:[null,['hill','O grandalhão é o Korg. Desvia dos golpes dele!',3],['sentry','Cadê você, Bruce?',2.4],['hill','Mais deles! Não para!',2.4]]}),
   w_d:S_destroy(4,'Os Discos de Obediência',[['hill','Os transmissores dos discos de obediência ficam nos telhados. Derrube todos e os heróis ficam livres.',4.6],['void','Libertar os heróis... pra quê? Eles te esqueceram.',3.4]],
     {n:4,label:'Transmissor Warbound',obj:'Destrua os transmissores dos discos (#/N)',lines:['Um a menos.','Os heróis estão acordando!','Mais um.','Pronto. Ninguém mais luta obrigado.']}),
-  w_t:S_talk([['hill','Sentry, o Hulk está na arena, em Madison Square Garden. A cidade inteira está assistindo.',4.6],['sentry','E se eu perder o controle lá dentro, Hill?',3.4],['void','Você vai perder, Bob. E vai gostar.',3],['hill','Então não perde. Vai.',2.6]]),
+  w_t:S_talk([['hill','Sentry, o Hulk está na arena, em Madison Square Garden. A cidade inteira está assistindo.',4.6],['hill','Ele botou o Reed Richards e o Tony Stark para lutar até a morte. E acabou de virar o polegar para baixo.',4.6],['sentry','E se eu perder o controle lá dentro, Hill?',3.4],['void','Você vai perder, Bob. E vai gostar.',3],['sentry','...Chega de me esconder. Está na hora de brincar de Deus.',3.6],['hill','Então vai.',2.2]]),
   w_2:S_arena(5,'A Arena',[['hulk','SENTRY! VOCÊ É O ÚLTIMO! HULK VAI ESMAGAR VOCÊ NA FRENTE DE TODOS!'],['sentry','Bruce, chega. Isso acaba aqui.'],['hill','A cidade inteira está assistindo, Sentry.']],W4P.arena.clone()),
   /* ---------- #5 A Era de Ouro (Age of the Sentry) ---------- */
   a_t:S_talk([['narr','No palco, o prefeito entrega ao Sentinela Dourado a chave da cidade!',3.8],['sentry','Obrigado, pessoal! Mas o verdadeiro herói desta cidade é cada um de vocês!',4.2],['lindy','Esse é o meu marido!',2.4],['narr','Mas o que é aquilo no céu, leitores?!',3]]),
   a_c:S_carry(0,'',[['narr','Os meteoros incendiaram os carros alegóricos! Tem gente presa lá em cima!',4],['lindy','Bob, as crianças!',2]],
     {people:()=>[-120,-50,60,130].map(z=>new V(A5P.route+(z%2?5:-5),0,z)),safe:()=>A5P.stage.clone(),col:0xe8302a,kind:'amb',label:'Pessoa presa',safeL:'Palco',obj:'Leve as pessoas até o palco (#/N)',who:'narr',lines:['Salva! A multidão aplaude!','Mais uma!','Que herói, leitores!','Todos a salvo!']}),
-  a_f:S_fight(3,'Os Capangas do Cientista Louco',[['narr','Enquanto todos olhavam para o céu, os capangas de um cientista louco invadiram a avenida!',4.6],['sentry','Ninguém estraga o Dia do Sentry!',2.8]],
+  a_f:S_fight(3,'Os Capangas do Pensador Louco',[['narr','Enquanto todos olhavam para o céu, os capangas do Pensador Louco invadiram a avenida!',4.6],['scout','Sentry! O Watchdog farejou os capangas do Pensador!',3.2],['sentry','Ninguém estraga o Dia do Sentry!',2.8]],
     {at:()=>new V(A5P.route,0,-150),label:'Capangas',go:'Voe até o fim da avenida',obj:'Derrote os capangas (#/N)',r0:8,r1:20,waves:[[['thug',6]],[['thug',5],['gunner',2]],[['brute',1],['thug',5]]],
      wl:[null,['narr','POW! BAM! Que pancadaria, leitores!',2.8],['narr','O chefe da gangue entrou na briga!',2.6]]}),
-  a_ch:S_chase(4,'O Dirigível do Vilão',[['narr','O cientista louco foge pelos céus! Atrás dele, Sentinela Dourado!',3.8]],{orbit:150,alt:55,label:'Fuga do vilão',obj:'Derrube a nave do cientista louco',after:()=>say('narr','Mas, de dentro da nave, sai algo brilhante... e prateado!',3.6)}),
-  a_2:S_boss(5,'O Robo-Sentinela',[['robo','SAUDAÇÕES. EU SOU O SENTRY. O SEU SERVIÇO NÃO É MAIS NECESSÁRIO.'],['narr','Que reviravolta, leitores! Um impostor de metal!']],36),
+  a_ch:S_chase(4,'O Dirigível do Vilão',[['narr','O Pensador Louco foge pelos céus! Atrás dele, Sentinela Dourado!',3.8],['thinker','Eu calculei cada um dos seus movimentos, Sentry! Probabilidade de você me alcançar: zero!',4]],{orbit:150,alt:55,label:'Fuga do Pensador',obj:'Derrube a nave do Pensador Louco',after:()=>say('narr','Mas, de dentro da nave, sai algo brilhante... e prateado!',3.6)}),
+  a_2:S_boss(5,'O Robo-Sentinela',[['thinker','Contemple a minha obra-prima: um Sentry que não erra!',3.4],['robo','SAUDAÇÕES. EU SOU O SENTRY. O SEU SERVIÇO NÃO É MAIS NECESSÁRIO.'],['narr','Que reviravolta, leitores! Um impostor de metal, criado pelo Pensador Louco!']],36),
   /* ---------- #6 Vingadores Sombrios (Dark Avengers) ---------- */
   d_pr:S_go(0,'',[['narr','Na frente das câmeras, Osborn apresenta os novos Vingadores: um Homem-Aranha falso, um Gavião Arqueiro falso... e o Sentry, de verdade.',5.6],['osborn','Desça até o palco, Robert. Sorria para as câmeras.',3.4]],
     ()=>new V(32,0,96),'Coletiva de imprensa','Desça até a coletiva de imprensa',14,()=>{say('osborn','Este é o Sentry. O herói mais poderoso do mundo trabalha para mim agora.',4.2);say('lindy','Bob... eu estou vendo você na TV. Isso não é você.',3.8)}),
@@ -4785,7 +4787,7 @@ Object.assign(STEPS,{
   d_ch:S_chase(4,'O Quinjet Roubado',[['osborn','Um grupo de jovens heróis roubou um quinjet da H.A.M.M.E.R. Derrube.',3.8],['sentry','Derrubar? São quase crianças!',2.8],['osborn','Pouse o quinjet, então. Mas traga para mim.',3]],
     {orbit:130,alt:48,label:'Quinjet',obj:'Force o quinjet roubado a pousar',after:()=>say('sentry','Eles estão bem. Ninguém se machucou. Desta vez.',3.2)}),
   d_vo:S_talk([['osborn','Robert, você hesitou de novo. Eu não pago heróis para pensar.',3.8],['lindy','Volta pra casa, Bob. Por favor.',3],['void','Deixa eu sair, Bob. Só um pouquinho. Eu resolvo tudo.',3.6],['sentry','Não... NÃO!',2.4],['narr','E, pela primeira vez em anos, a sombra saiu do Sentry.',3.8]]),
-  d_2:S_boss(5,'O Vazio Desperta',[['void','Osborn queria um cão de guarda. Ganhou a mim.'],['osborn','Sentry! Controle-se! Isso é uma ordem!']],40),
+  d_2:S_boss(5,'O Homem Molecular',[['narr','Então surgiu o Homem Molecular, que muda a realidade com um pensamento. Com um gesto, ele desfez o Sentry em átomos.',4.6],['void','...Errado. Ele desfez o Bob. Eu continuo aqui.',3.4],['osborn','Sentry? Void? Seja quem for: acabe com ele!',3.2]],40),
   /* ---------- #7 O Cerco (Siege #1-4) ---------- */
   s_h:S_fight(2,'A H.A.M.M.E.R.',[['thor','Os soldados de Osborn atacam o povo de Broxton! Proteja-os, Sentry!',4],['osborn','Ignore o Thor. Ataque Asgard!',2.8],['sentry','Eu não vou ferir gente inocente, Norman.',3]],
     {at:()=>B7P.town.clone(),label:'Soldados da H.A.M.M.E.R.',go:'Vá até o centro de Broxton',obj:'Derrote os soldados da H.A.M.M.E.R. (#/N)',r0:8,r1:20,waves:[[['gunner',3],['thug',3]],[['gunner',4],['thug',2]],[['brute',1],['gunner',3]]],
@@ -4951,7 +4953,7 @@ function S_tail(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const
 
 /* ---------- as missões de cada edição ---------- */
 Object.assign(STEPS,{
-  r_g:S_hold(2,'O Portão',[['guard','A Electro fritou as travas do portão principal! Ele vai abrir!',3.6],['spidey','Ei, cara dourado! Tem uns cinquenta caras empurrando esse portão. Segura ele aí!',4.4]],
+  r_g:S_hold(2,'O Portão',[['guard','O Electro fritou as travas do portão principal! Ele vai abrir!',3.6],['spidey','Ei, cara dourado! Tem uns cinquenta caras empurrando esse portão. Segura ele aí!',4.4]],
     {at:()=>new V(0,0,-15.4),mk:()=>{const g=gateMk();return g},hp:a=>new V(0,1.9,-12.4),r:4.5,dur:24,rise:1/7,label:'Portão principal',obj:'Fique no portão e segure ele fechado',objOn:'Segurando o portão',
      anim:(D)=>{for(const d of D.M.userData.doors)d.piv.rotation.y+=(d.s*D.p*.9-d.piv.rotation.y)*.2},waves:[[['thug',3]],[['thug',2],['gunner',1]],[['brute',1],['thug',1]]],every:7,cap:5,first:5,
      fail:['O portão abriu! Fecha de novo, rápido!','Eles passaram! Empurra de volta!'],who:'guard',done:()=>say('spidey','Segurou cinquenta caras sozinho. Tá, agora eu tô impressionado.',3.6)}),
@@ -5100,8 +5102,8 @@ Object.assign(STEPS,{
   w_sc1:S_scene(()=>{const c=W4P.arena.clone();return{shots:[{d:3,cap:'Madison Square Garden. Vinte mil pessoas, e todas em silêncio.',cam:orbitCam(c.clone().setY(30),70,30,1,2)},
     {d:2.8,say:['hulk','O ÚLTIMO HERÓI. VEM, SENTRY. HULK QUER VER VOCÊ BRILHAR.',2.8],cam:dollyCam(c.clone().add(new V(0,40,90)),c.clone().add(new V(0,12,40)),c.clone().add(new V(0,8,0)))},
     {d:2.4,say:['sentry','Eu não quero lutar com você, Bruce.',2.4],cam:k=>({p:H.pos.clone().add(new V(3,1,4)),l:H.pos.clone().add(new V(0,.8,0))})}]}}),
-  a_sc0:S_scene(()=>aerial(A5P.stage.clone().setY(8),[['cap','Era uma vez, numa cidade ensolarada, o herói mais brilhante de todos os tempos!'],['cap','Todos amavam o Sentinela Dourado. Ele nunca perdia, nunca se cansava, nunca tinha medo.'],['cap','Pelo menos, era isso que dizia o gibi.']],{r:140,h:50})),
-  d_sc0:S_scene(()=>aerial(D6P.top.clone().setY(80),[['cap','Norman Osborn salvou o mundo de uma invasão. Em troca, recebeu as chaves do país.'],['cap','Ele montou os seus próprios Vingadores: vilões com uniformes de heróis.'],['osborn','E o mais forte de todos é o meu Sentry.',3.4]],{r:220,h:60})),
+  a_sc0:S_scene(()=>aerial(A5P.stage.clone().setY(8),[['cap','Era uma vez, numa cidade ensolarada, o herói mais brilhante de todos os tempos!'],['cap','Todos amavam o Sentinela Dourado. E ele nunca andava sozinho: tinha Scout, o seu ajudante, e Watchdog, o cão mais esperto da cidade.',4.6],['cap','Ele nunca perdia, nunca se cansava, nunca tinha medo. Pelo menos, era isso que dizia o gibi.',4.2]],{r:140,h:50})),
+  d_sc0:S_scene(()=>aerial(D6P.top.clone().setY(80),[['cap','Norman Osborn salvou o mundo de uma invasão. Em troca, recebeu as chaves do país.'],['cap','Ele montou os seus próprios Vingadores: vilões com uniformes de heróis.'],['cap','Na primeira missão, contra a feiticeira Morgana Le Fay, o Sentry acabou a luta com um único golpe. Os outros só assistiram.',4.6],['osborn','E o mais forte de todos é o meu Sentry.',3.4]],{r:220,h:60})),
   d_sc1:S_scene(()=>{const c=H.pos.clone();return{shots:[{d:2.6,cap:'Naquela noite, Robert não conseguiu dormir. A sombra no espelho estava sorrindo.',cam:k=>({p:c.clone().add(new V(2,.6,3)),l:c.clone().add(new V(0,.8,0))})},
     {d:2.8,say:['void','O Osborn tem razão sobre você, Bob. Você gosta disso. Do poder. Do medo nos olhos deles.',2.8],enter(){whiteV=.3},cam:k=>({p:c.clone().add(new V(-2.5,.4,2)),l:c.clone().add(new V(0,.9,0))})},
     {d:2.2,say:['sentry','Sai da minha cabeça.',2.2],cam:k=>({p:c.clone().add(new V(0,1.2,2.6)),l:c.clone().add(new V(0,.9,0))})}]}}),
