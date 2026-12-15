@@ -1923,7 +1923,7 @@ function updDlg(dt){
 }
 function clearDlg(){STORY.q.length=0;STORY.cur=null;DLG.className=''}
 function obj(t){const o=$('obj');$('objt').textContent=t||'';o.hidden=!t;o.classList.remove('new');void o.offsetWidth;o.classList.add('new')}
-function chapter(n,title){$('chn').textContent='Capítulo '+n;$('cht').textContent=title;const c=$('chap');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');sfx.thunder(1);flashL=1}
+function chapter(n,title){STORY.chN=(STORY.chN||0)+1;n=STORY.chN;$('chn').textContent='Capítulo '+n;$('cht').textContent=title;const c=$('chap');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');sfx.thunder(1);flashL=1}
 const WPM=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.6,140,18,1,true),new THREE.MeshBasicMaterial({color:0xffd060,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));
 WPM.geometry.translate(0,70,0);WPM.visible=false;S.add(WPM);
 function setWp(p,label){STORY.wp=p;STORY.wpl=label||'Objetivo';WPM.visible=false;if(p)WPM.position.set(p.x,hgt(p.x,p.z),p.z)}
@@ -2510,7 +2510,7 @@ function startEd(n){try{setVoidForm(false)}catch(e){}try{fieldGround(n===7)}catc
   /* a Torre do Sentinela faz parte da cidade em todas as edições (na #1 ela só aparece quando a história chega nela) */
   try{if(E.world==='city'&&n!==1){if(TW.parent!==CITY)CITY.add(TW);towerOn(1);STORY.twK=1}else if(TW.parent!==E1)E1.add(TW)}catch(e){console.warn('torre',e)}
   if(E.spawn){H.pos.set(E.spawn[0],1.86,E.spawn[1]);H.ground=true;yaw=E.spawn[2]}if(E.fly){H.pos.y=40;H.ground=false}
-  setBob(!!E.bob);ORDER=E.ord;
+  setBob(!!E.bob);ORDER=E.ord;STORY.chN=0;
   state='play';$('intro').hidden=true;$('end').hidden=true;$('hud').hidden=false;$('help').style.opacity=1;goStep(0);lock();warmUp();setTimeout(()=>{if(state==='play')warmUp()},2500)}
 function toMenu(){setBossKind('hulk');setWorld('forest');setLook('forest');ASG.visible=false;FALL.forEach(f=>S.remove(f.m));FALL.length=0;reset();setBob(false);state='intro';$('end').hidden=true;$('hud').hidden=true;$('intro').hidden=false;recCover()}
 document.querySelectorAll('.cov[data-ed]').forEach(b=>b.addEventListener('click',()=>startEd(+b.dataset.ed)));
@@ -5136,6 +5136,59 @@ EDS[4].ord=['w_sc0','w_0','w_1','w_ev','w_d','w_cf','w_t','w_a','w_sc1','w_2'];
 EDS[5].ord=['a_sc0','a_0','a_t','a_1','a_c','a_f','a_ch','a_2'];
 EDS[6].ord=['d_sc0','d_0','d_t','d_r','d_pr','d_ri','d_fi','d_1','d_sc1','d_ch','d_vo','d_2'];
 EDS[7].ord=['s_sc0','s_0','s_t','s_r','s_h','s_ar','s_ares','s_1','s_1y','s_v','s_2'];
+
+/* ===================== capítulos maiores: novas partes de história em cada edição ===================== */
+Object.assign(WHO,{electro:['ELECTRO','#9ad8ff'],cranio:['CRÂNIO','#e0a0a0'],doom:['DOUTOR DESTINO · RÁDIO','#7fb07f'],morgan:['MORGANA LE FAY','#d070ff'],watch:['WATCHDOG','#ffd8a0'],tony:['TONY STARK','#ffb02a']});
+Object.assign(STEPS,{
+  /* Ed.2 — Sentry vs. Hulk */
+  x2_note:S_talk([['banner','"Dia 41. O Hulk está ficando mais forte aqui na selva. E eu sonho com um homem dourado que me acalma."',5],['sentry','Bruce escreveu sobre mim. Ele lembra de mim, mesmo quando ninguém mais lembra.',4],['void','Ele lembra do medo, Bob. Só isso.',3]],'Siga a trilha do Hulk'),
+  x2_rock:S_catch(0,'',[['banner','"Quando o Hulk sente que está sendo seguido, ele arranca pedaços da montanha e joga."',4.4],['hulk','SAI DAQUI, HOMEM DOURADO!',2.4]],
+    {n:6,c:()=>H.pos.clone(),r:40,kind:'rock',v:20,max:2,label:'Pedra',obj:'Pegue as pedras que o Hulk arremessa (#/N)',lines:['Peguei!','Ele tem um braço e tanto.','Mais uma!','Calma, Bruce!','Quase!','Chega de pedras, grandão.']}),
+  /* Ed.3 — New Avengers: A Fuga */
+  x3_el:S_fight(0,'',[['electro','Gostou do apagão, Sentry? Fui eu! A ilha inteira é minha agora!',3.8],['cap','É o Max Dillon, o Electro. Ele abriu as celas. Derruba a turma dele!',3.8]],
+    {at:()=>R3P.gate.clone(),waves:[[['thug',4]],[['gunner',3],['thug',2]],[['brute',1],['gunner',2]]],label:'Gangue do Electro',obj:'Derrote a gangue do Electro (#/N)',go:'Vá até o portão',
+     wl:[null,['electro','Vocês são lentos demais! Atirem nele!',2.8],['electro','Tá bom, tá bom... eu fujo!',2.4]],after:()=>say('cap','O Electro fugiu pelo rio. A gente pega ele depois. Agora, a ilha.',3.6)}),
+  x3_tw:S_catch(0,'',[['guard','A torre de vigia está desmoronando! Os pedaços vão cair em cima dos feridos no pátio!',4],['spidey','Pega as pedras, dourado! Eu seguro as teias aqui!',3.2]],
+    {n:6,c:()=>R3P.yard.clone(),r:38,kind:'rock',v:18,max:2,label:'Destroços',obj:'Pegue os pedaços da torre antes que caiam no pátio (#/N)',lines:['Peguei!','Mais um!','O pátio está limpo!','Continua vindo!','Quase!','A torre caiu inteira. Ninguém se machucou.']}),
+  x3_42:S_talk([['iron','Contei os presos. Quarenta e dois fugiram. Quarenta e dois supervilões soltos por aí.',4.4],['cap','Hoje cinco pessoas que nunca trabalharam juntas fizeram o trabalho de um exército.',4.2],['cap','Pensa nisso, Tony. Talvez o mundo precise de Vingadores de novo.',3.6],['sentry','E eu? Eu estava trancado numa cela por vontade própria.',3.4],['cap','E saiu dela quando a gente precisou. Isso é um Vingador.',3.4]],''),
+  /* Ed.4 — World War Hulk */
+  x4_lindy:S_talk([['lindy','Bob? Eu vi no jornal. O Hulk está em Nova York.',3.4],['sentry','Eles querem que eu lute com ele, Lindy. Eu já acalmei ele uma vez.',3.8],['lindy','Daquela vez ele era seu amigo. Agora ele está com raiva de todo mundo.',3.8],['sentry','Por isso mesmo. Se eu não for, quem vai?',3],['lindy','...Volta pra casa, Bob. Promete.',3]],'',()=>{}),
+  x4_her:S_carry(0,'',[['hill','O Hulk derrubou os heróis que tentaram pará-lo. Tem gente caída na avenida, sem armadura e sem forças. Leva todos até a S.H.I.E.L.D.!',5]],
+    {people:()=>[[96,120],[160,288],[224,360]].map(([x,z])=>new V(x,0,z)),safe:()=>new V(96,0,292),col:0x6a1a1a,kind:'amb',label:'Herói caído',safeL:'S.H.I.E.L.D.',obj:'Leve os heróis caídos até a S.H.I.E.L.D. (#/N)',who:'hill',lines:['Esse aí levou um soco do Hulk e ainda respira. Sorte.','Mais um. Obrigada, Sentry.','Todos os heróis fora da rua.']}),
+  x4_hos:S_defend(0,'',[['hill','Os Warbound cercaram o hospital de campanha! Tem heróis feridos lá dentro!',4],['void','Deixa eles, Bob. Guarda sua força pro Hulk.',3]],
+    {at:()=>freeSpot(new V(96,0,200),4,9),mk:shelterMk,ry:0,waves:[[['warb',4]],[['warb',3],['brute',1]],[['warb',4],['brute',1]]],dps:.016,rad:16,label:'Hospital de campanha',hpL:'hospital',obj:'Proteja o hospital de campanha (onda #/N)',
+     wl:[null,['hill','Mais Warbound vindo pelo norte!',2.6],['hill','Última leva! Segura o hospital!',2.6]],fail:['Os Warbound entraram no hospital! Tira eles de lá!'],who:'hill',after:()=>say('hill','O hospital está a salvo. Agora vai, Sentry. A arena te espera.',3.4)}),
+  x4_rk:S_catch(0,'',[['hill','O Hulk está jogando pedaços da Torre dos Vingadores na rua! Pega tudo antes que caia nas pessoas!',4.2]],
+    {n:6,c:()=>new V(96,0,200),r:60,kind:'rock',v:18,max:2,label:'Destroços',obj:'Pegue os destroços da Torre (#/N)',lines:['Peguei!','Mais um!','Ele está mandando um recado.','Continua!','Quase lá!','A rua está limpa.']}),
+  /* Ed.5 — Age of the Sentry */
+  x5_tw:S_go(0,'',[['narr','Mas antes da festa, uma visita à Torre do Sentinela, onde esperam os melhores amigos do herói!',4.2],['scout','Sentry! O Watchdog não para de latir desde de manhã!',3.2]],()=>TWC.clone().add(new V(0,2,12)),'Torre do Sentinela','Voe até a Torre do Sentinela',18,
+    ()=>{say('watch','AU! AU!',1.6);say('scout','Ele farejou cheiro de vilão na cidade! Algo grande vem aí!',3.4);say('sentry','Fiquem atentos, vocês dois. Hoje o dia é longo.',3)}),
+  x5_cr:S_fight(0,'',[['cranio','Ha! Enquanto o Sentry desfila, o Crânio rouba o tesouro da cidade!',3.8],['narr','O vilão Crânio e sua gangue assaltam o banco em plena festa! Que audácia, leitores!',4]],
+    {at:()=>new V(A5P.route+40,0,-120),waves:[[['thug',4]],[['thug',3],['gunner',2]],[['brute',1],['thug',3]]],col:{thug:0x8a2a2a},label:'Gangue do Crânio',obj:'Derrote a gangue do Crânio (#/N)',go:'Vá até o banco',
+     wl:[null,['cranio','Atirem! Ele não pode estar em todo lugar!',2.8],['scout','Esse grandão é seu, Sentry!',2.4]],after:()=>{say('narr','O dinheiro voltou ao banco e o Crânio foi para a cadeia! Mas quem pagou a fiança dele... foi o Pensador Louco!',4.4)}}),
+  x5_kid:S_carry(0,'',[['narr','A confusão fez a multidão correr! Crianças se perderam dos pais pela avenida!',4],['lindy','Bob, ajuda essas crianças a voltarem pro palco!',3]],
+    {people:()=>[-140,-70,40,110].map(z=>new V(A5P.route+(z%3?7:-7),0,z)),safe:()=>A5P.stage.clone(),col:0x3a6ad8,kind:'amb',label:'Criança perdida',safeL:'Palco',obj:'Leve as crianças de volta ao palco (#/N)',who:'narr',lines:['A mãe dela chorou de alegria!','Mais uma em casa!','O Sentinela Dourado nunca esquece ninguém!','Todas as crianças a salvo!']}),
+  /* Ed.6 — Dark Avengers */
+  x6_mf:S_fight(0,'',[['doom','Osborn. Morgana Le Fay invadiu a Latvéria. Você me deve um favor. Mande os seus Vingadores.',4.6],['osborn','Primeira missão oficial, Robert. Os soldados mágicos dela estão aqui também. Limpe a área.',4.2],['morgan','Os Vingadores de Osborn? Que piada.',2.8]],
+    {waves:[[['thug',4]],[['thug',3],['gunner',2]],[['brute',2],['thug',2]]],col:{thug:0x5a1a7a,gunner:0x3a1050,brute:0x2a0a3a},label:'Soldados de Morgana',obj:'Derrote os soldados mágicos de Morgana (#/N)',
+     wl:[null,['morgan','Vocês nem sabem o que estão enfrentando.',3],['morgan','Basta! Eu mesma cuido disso.',2.6]],after:()=>{say('narr','O Sentry voou até Morgana Le Fay e acabou a luta com um único golpe.',4);say('osborn','...Ótimo. Ótimo! Ninguém mais vai duvidar dos meus Vingadores.',3.6);say('void','Ela vai voltar, Bob. Os mágicos sempre voltam.',3.2)}}),
+  x6_home:S_talk([['lindy','Bob, você chegou tarde de novo. E com essa roupa preta do Osborn.',3.8],['sentry','É só o uniforme novo, Lindy.',2.4],['lindy','Não é o uniforme. É o jeito que você me olha. Como se tivesse outra pessoa aí dentro.',4.2],['cloc','Robert, os meus sensores detectam uma anomalia no seu campo de energia. Ela está crescendo.',4.2],['sentry','Desliga os sensores, CLOC.',2.4]],''),
+  x6_bk:S_catch(0,'',[['osborn','A H.A.M.M.E.R. derrubou um prédio dos rebeldes, mas os destroços estão caindo na rua. Isso fica feio nas câmeras. Resolva.',4.6]],
+    {n:6,c:()=>H.pos.clone(),r:45,kind:'rock',v:18,max:2,label:'Destroços',obj:'Pegue os destroços antes que caiam na rua (#/N)',lines:['Peguei.','Mais um.','Tinha gente embaixo desse.','Continua.','Quase.','Pronto, Norman. Sem câmeras feias.']}),
+  /* Ed.7 — Siege */
+  x7_ch:S_defend(0,'',[['thor','Os soldados da H.A.M.M.E.R. cercaram a igreja de Broxton, onde o povo se escondeu!',4],['osborn','Ninguém sai de lá até Asgard cair.',2.8],['sentry','...Não. Isso eu não vou fazer.',2.6]],
+    {at:()=>freeSpot(B7P.town.clone().add(new V(-40,0,-10)),7,9),mk:shelterMk,ry:.4,waves:[[['gunner',3],['thug',2]],[['gunner',3],['brute',1]],[['brute',2],['gunner',3]]],dps:.016,rad:16,label:'Igreja de Broxton',hpL:'igreja',obj:'Proteja a igreja de Broxton (onda #/N)',
+     wl:[null,['osborn','Você está escolhendo o lado errado, Robert.',3],['thor','Muito bem, Sentry! Mais uma leva e eles recuam!',3]],fail:['A H.A.M.M.E.R. invadiu a igreja! Tira eles de lá!'],who:'thor',after:()=>say('thor','Você desobedeceu Osborn. Talvez ainda exista um herói aí dentro, Robert.',3.6)}),
+  x7_car:S_carry(0,'',[['thor','Ainda tem gente presa nas casas em chamas. Traga todos até mim, eu protejo a estrada.',4.4]],
+    {people:()=>[[38,10],[-35,22],[10,-42]].map(([x,z])=>new V(B7P.town.x+x,0,B7P.town.z+z)),safe:()=>B7P.thor.clone(),col:0x6a4a2a,kind:'amb',label:'Morador preso',safeL:'Thor',obj:'Leve os moradores até o Thor (#/N)',who:'thor',lines:['Pode deixar comigo, pequeno.','Mais um salvo!','Todos fora. Agora, o pior está por vir.']}),
+  x7_lst:S_talk([['sentry','Thor... se eu perder o controle de novo, você vai saber o que fazer.',3.8],['thor','Não diga isso, Robert.',2.4],['sentry','Promete. Ninguém mais consegue me parar.',3],['thor','...Eu prometo.',2.2],['void','Que bonito. Pena que vai ser tarde demais.',3]],'')
+});
+ORD2.splice(ORD2.indexOf('trail2'),0,'x2_note');ORD2.splice(ORD2.indexOf('hunt'),0,'x2_rock');EDS[2].ord=ORD2;
+EDS[3].ord=['r_sc0','r_1','r_2','r_g','x3_el','r_3','x3_tw','r_4','r_sp','r_ch','r_6','x3_42','r_sc1','r_5'];
+EDS[4].ord=['w_sc0','w_0','w_1','x4_rk','w_ev','x4_her','w_d','w_cf','x4_hos','x4_lindy','w_t','w_a','w_sc1','w_2'];
+EDS[5].ord=['a_sc0','x5_tw','a_0','a_t','a_1','a_c','x5_cr','x5_kid','a_f','a_ch','a_2'];
+EDS[6].ord=['d_sc0','d_0','d_t','x6_mf','d_r','d_pr','d_ri','d_fi','x6_bk','d_1','x6_home','d_sc1','d_ch','d_vo','d_2'];
+EDS[7].ord=['s_sc0','s_0','s_t','s_r','s_h','x7_ch','s_ar','s_ares','s_1','x7_car','s_1y','s_v','x7_lst','s_2'];
 
 /* ===================== civis detalhados andando pelas calçadas e fugindo da luta ===================== */
 const CIV={list:[],max:(matchMedia('(pointer:coarse)').matches?14:34),t:0};
