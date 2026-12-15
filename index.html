@@ -263,7 +263,7 @@ body.cine #skip{opacity:1}
   <button id="next" hidden>Continuar: Edição #2</button><button id="again">Jogar de novo</button><button id="tomenu" class="ghost">Menu</button>
 </div></div>
 <script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script>
-<script src="m_cable.js"></script><script src="m_people.js"></script><script src="hulk_data.js"></script>
+<script src="m_cable.js"></script><script src="m_people.js"></script><script src="m_people2.js"></script><script src="hulk_data.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -4273,7 +4273,7 @@ function updFallers(dt,t){for(let i=FALLERS.length-1;i>=0;i--){const f=FALLERS[i
   if(k>=1){f.done=true;FALLERS.splice(i,1);S.remove(f.m);S.remove(f.mk);const p=f.to.clone();burst(p,0xff8a30,18,1,.9);shell(p,0xffa040,16,.6,.3);dust(p,8,5);rocks(p,10,14);if(WORLD!=='city')crater(p,5);sfx.slam(p);sfx.boom&&sfx.boom(p);shake=Math.max(shake,hDist(H.pos,p)<60?1:.4);
     if(STORY.cc){STORY.cc.miss++;say('hill',pick(['Um atingiu a rua! Tem gente ferida!','Esse caiu! Mais rápido, Sentry!','Impacto no chão! Não deixa cair mais nenhum!']),2.6)}}}}
 /* ---------- pessoas para carregar ---------- */
-function victim(p,col){const v=PPL.ready?realBody(pick(['michelle','rpm']),{anim:'idle'}):civBody({body:col||pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)});const g=v.g;const gp=p.clone();gp.y=500;p.y=groundAt(gp);g.position.copy(p);TMPG.add(g);
+function victim(p,col){const v=PPL.ready?realBody(civKind(),{anim:'idle'}):civBody({body:col||pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)});const g=v.g;const gp=p.clone();gp.y=500;p.y=groundAt(gp);g.position.copy(p);TMPG.add(g);
   const fl=new THREE.Group();fl.position.copy(p);TMPG.add(fl);for(let i=0;i<3;i++){const a=i/3*PI*2;fireAt(fl,Math.cos(a)*2.6,0,Math.sin(a)*2.6,.9,true)}
   const e={v,p:p.clone(),state:'wait',ph:rand(0,7),said:false};VICT.push(e);return e}
 function safeMark(p,kind){const g=new THREE.Group();const gp=p.clone();gp.y=500;g.position.set(p.x,groundAt(gp),p.z);TMPG.add(g);
@@ -5297,7 +5297,9 @@ function civMerge(par){const by=new Map();for(const o of [...par.children]){if(!
   for(const arr of by.values()){if(arr.length<2)continue;const gs=arr.map(o=>{o.updateMatrix();const q=o.geometry.clone();q.applyMatrix4(o.matrix);return q});const m=new THREE.Mesh(merge(gs),arr[0].material);m.userData.own=1;gs.forEach(q=>q.dispose());arr.forEach(o=>par.remove(o));par.add(m)}}
 function civDel(g){S.remove(g);const v=g.userData.pv;if(v){if(CPOOL.length<60)CPOOL.push(v);return}g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}
 const CPOOL=[];
-function civNew(){const v=realBody(pick(['michelle','rpm','rpm']));v.g.userData.pv=v;v.real.pool=true;return v}
+const QCIV=['q_m_casual','q_m_hoodie','q_m_suit','q_m_worker','q_f_casual','q_f_formal','q_f_suit','q_f_worker','q_m_punk','q_f_punk'];
+function civKind(){const q=QCIV.filter(k=>PPL.T[k]&&PPL.ck[k]&&PPL.ck[k].Walk);return Math.random()<.65&&q.length?pick(q):pick(['michelle','rpm','rpm'])}
+function civNew(){const v=realBody(civKind());v.g.userData.pv=v;v.real.pool=true;return v}
 function civReset(v){const r=v.real;r.dead=false;r.wave=0;r.held=false;r.spd=null;r.acc=0;r.yOff=0;r.m.position.y=r.my;v.b.quaternion.identity();v.b.position.set(0,0,0);v.g.rotation.set(0,0,0);v.g.visible=true;
   for(const k in r.act){r.w[k]=k==='walk'?1:0;r.act[k].setEffectiveWeight(r.w[k]);r.act[k].time=rand(0,r.act[k].getClip().duration)}}
 /* os corpos são montados aos poucos enquanto o menu está aberto, não no meio da fase */
@@ -5352,9 +5354,14 @@ function skClone(src){const sL=new Map(),cL=new Map(),c=src.clone();
   (function par(a,b){sL.set(b,a);cL.set(a,b);for(let i=0;i<a.children.length;i++)par(a.children[i],b.children[i])})(src,c);
   c.traverse(n=>{if(!n.isSkinnedMesh)return;const sm=sL.get(n);n.skeleton=sm.skeleton.clone();n.bindMatrix.copy(sm.bindMatrix);n.skeleton.bones=sm.skeleton.bones.map(b=>cL.get(b));n.bind(n.skeleton,n.bindMatrix)});return c}
 function pplLoad(){if(!window.GLBP||typeof GLTFLoader==='undefined')return;const keys=Object.keys(GLBP);let n=0;
+  /* modelos extras (Quaternius): animações próprias, sem precisar copiar do soldado */
+  const Q=window.GLBQ||{},qk=Object.keys(Q);PPL.qclips={};let qn=0;const tot=keys.length+qk.length;const fin=()=>{if(++n===tot)pplReady()};
+  qk.forEach(k=>{try{new GLTFLoader().parse(Uint8Array.from(atob(Q[k]),c=>c.charCodeAt(0)).buffer,'',g=>{
+      if(k==='anims'){for(const a of g.animations){const q=a.clone();q.tracks=q.tracks.filter(t=>t.name.endsWith('.quaternion'));PPL.qclips[a.name]=q}}else PPL.T['q_'+k]=g;fin()},e=>{console.warn('pessoa q',k,e);fin()})}catch(e){console.warn('pessoa q',k,e);fin()}});
+  if(!keys.length)return;
   keys.forEach(k=>{try{new GLTFLoader().parse(Uint8Array.from(atob(GLBP[k]),c=>c.charCodeAt(0)).buffer,'',g=>{PPL.T[k]=g;
       if(k==='soldier')for(const a of g.animations){const q=a.clone();q.tracks=q.tracks.filter(t=>t.name.endsWith('.quaternion'));PPL.clips[a.name]=q}
-      if(++n===keys.length)pplReady()},e=>{console.warn('pessoa',k,e);if(++n===keys.length)pplReady()})}catch(e){console.warn('pessoa',k,e);if(++n===keys.length)pplReady()}})}
+      fin()},e=>{console.warn('pessoa',k,e);fin()})}catch(e){console.warn('pessoa',k,e);fin()}})}
 /* para onde o modelo olha (dos calcanhares para as pontas dos pés) */
 function faceDir(root){root.updateMatrixWorld(true);const f=new V(),a=new V(),b=new V();let n=0;
   root.traverse(o=>{if(o.isBone&&/(Left|Right)ToeBase$/.test(o.name)&&o.parent&&o.parent.isBone){o.getWorldPosition(b);o.parent.getWorldPosition(a);f.add(b.sub(a));n++}});
@@ -5380,14 +5387,14 @@ function retarget0(src,clip,dst,strip,sb,db){
   ac.stop();mx.uncacheRoot(src);for(const [b,l] of sLoc)b.quaternion.copy(l);src.updateMatrixWorld(true);
   const tracks=db.map(b=>new THREE.QuaternionKeyframeTrack(b.name+'.quaternion',times,vals.get(b)));return new THREE.AnimationClip(clip.name,clip.duration,tracks)}
 function pplReady(){if(!PPL.clips.Walk)return;
-  PPL.ck={};const src=PPL.T.soldier.scene;for(const k in PPL.T){if(k==='soldier'){PPL.ck[k]=PPL.clips;continue}PPL.ck[k]={};for(const c of ['Idle','Walk','Run'])if(PPL.clips[c])try{PPL.ck[k][c]=retarget(src,PPL.clips[c],PPL.T[k].scene)}catch(e){console.warn('retarget',k,c,e)}}  const v=new V();
+  PPL.ck={};const src=PPL.T.soldier.scene;for(const k in PPL.T){if(k==='soldier'){PPL.ck[k]=PPL.clips;continue}if(k.startsWith('q_')){PPL.ck[k]=PPL.qclips;continue}PPL.ck[k]={};for(const c of ['Idle','Walk','Run'])if(PPL.clips[c])try{PPL.ck[k][c]=retarget(src,PPL.clips[c],PPL.T[k].scene)}catch(e){console.warn('retarget',k,c,e)}}  const v=new V();
   for(const k in PPL.T){const s=PPL.T[k].scene;s.updateMatrixWorld(true);let top=null,lo=1e9;
     s.traverse(o=>{if(!o.isBone)return;o.getWorldPosition(v);if(/HeadTop_End$/.test(o.name))top=v.y;if(/(Toe_End|ToeBase)$/.test(o.name))lo=Math.min(lo,v.y)});
-    if(lo===1e9)lo=0;if(top==null){const bb=new THREE.Box3().setFromObject(s);top=bb.max.y}PPL[k+'I']={h:Math.max(.01,top-lo),y0:lo}}
+    if(lo===1e9||k.startsWith('q_')){const bb=new THREE.Box3().setFromObject(s);lo=bb.min.y;if(top==null||k.startsWith('q_'))top=bb.max.y}if(top==null){const bb=new THREE.Box3().setFromObject(s);top=bb.max.y}PPL[k+'I']={h:Math.max(.01,top-lo),y0:lo}}
   PPL.ready=true;
   PPL.loco={};for(const k in PPL.T)try{PPL.loco[k]=locoMeasure(k)}catch(e){console.warn('passada',k,e)}
   try{civPrewarm()}catch(e){console.warn(e)}
-  try{const tmp=[];for(const k of ['michelle','rpm','soldier'])if(PPL.T[k]){const r=realBody(k);r.g.position.copy(H.pos).add(new V(0,-30,0));S.add(r.g);tmp.push(r.g)}R.compile(S,cam);tmp.forEach(g=>S.remove(g))}catch(e){console.warn(e)}}
+  try{const tmp=[];for(const k of ['michelle','rpm','soldier','q_m_suit','q_m_swat'])if(PPL.T[k]){const r=realBody(k);r.g.position.copy(H.pos).add(new V(0,-30,0));S.add(r.g);tmp.push(r.g)}R.compile(S,cam);tmp.forEach(g=>S.remove(g))}catch(e){console.warn(e)}}
 function realBody(kind,o){o=o||{};const T=PPL.T[kind],info=PPL[kind+'I'];
   const m=skClone(T.scene);const tgt=o.h||(kind==='michelle'?rand(1.58,1.72):rand(1.72,1.88));const k=tgt/info.h;
   const g=new THREE.Group(),b=new THREE.Group();g.add(b);b.add(m);m.scale.multiplyScalar(k);m.position.y-=info.y0*k;
@@ -5399,11 +5406,13 @@ function realBody(kind,o){o=o||{};const T=PPL.T[kind],info=PPL[kind+'I'];
     else if(/Skin|Wolf3D_Body/.test(nm))mt.color.setScalar(skinK);
     else if(kind==='michelle')mt.color.setRGB(bri,bri*rand(.92,1.04),bri*rand(.9,1.06));
     if(o.tint&&!/Skin|Eye|Visor/.test(nm))mt.color.multiply(new THREE.Color(o.tint));
+    if(kind.startsWith('q_')){const mn=mt.name||'';if(/^Skin/.test(mn))mt.color.lerp(new THREE.Color(0x4a2c1a),(1-skinK)*.9);else if(/Hair/.test(mn))mt.color.setHex(pick([0x1a120c,0x2a1a10,0x4a2e18,0x0e0e0e,0x8a6a3a,0x5a5a5a]));
+      else if(o.cloth!=null&&!/Eye|Visor|Earring|Moustache|Black/.test(mn))mt.color.setHex(o.cloth).multiplyScalar(rand(.85,1.05))}
     if('envMapIntensity' in mt)mt.envMapIntensity=.55});
   const mixer=new THREE.AnimationMixer(m),C=PPL.ck[kind]||PPL.clips,act={};
   for(const [a,c] of [['idle','Idle'],['walk','Walk'],['run','Run']]){if(!C[c])continue;const x=mixer.clipAction(C[c]);x.play();x.setEffectiveWeight(0);x.time=rand(0,c==='Run'?.7:1);act[a]=x}
   const rig={g,mixer,act,tw:o.anim||'walk',ts:1,w:{idle:0,walk:0,run:0},acc:0,kind,h:tgt,m,my:m.position.y,spd:null,yOff:0,wave:0};rig.w[rig.tw]=1;act[rig.tw]&&act[rig.tw].setEffectiveWeight(1);RIGS.push(rig);
-  rig.bn={};m.traverse(q=>{if(q.isBone){const n=q.name.replace(/^mixamorig:?/,'');if(/^(Hips|Spine|Spine1|Spine2|Neck|Head|LeftArm|RightArm|LeftForeArm|RightForeArm|LeftUpLeg|RightUpLeg|LeftLeg|RightLeg)$/.test(n)&&!rig.bn[n])rig.bn[n]=q}});
+  rig.bn={};const QA={UpperArmL:'LeftArm',UpperArmR:'RightArm',LowerArmL:'LeftForeArm',LowerArmR:'RightForeArm',UpperLegL:'LeftUpLeg',UpperLegR:'RightUpLeg',LowerLegL:'LeftLeg',LowerLegR:'RightLeg',Abdomen:'Spine',Torso:'Spine1',Chest:'Spine2'};m.traverse(q=>{if(q.isBone){let n=q.name.replace(/^mixamorig:?/,'');n=QA[n]||n;if(/^(Hips|Spine|Spine1|Spine2|Neck|Head|LeftArm|RightArm|LeftForeArm|RightForeArm|LeftUpLeg|RightUpLeg|LeftLeg|RightLeg)$/.test(n)&&!rig.bn[n])rig.bn[n]=q}});
   const dm=()=>new THREE.Object3D();return{g,b,A:[dm(),dm()],L:[dm(),dm()],F:[dm(),dm()],bm:new THREE.MeshStandardMaterial(),e0:0,real:rig}}
 /* ===================== animação dos civis =====================
    - os pés acompanham o chão: a velocidade da animação é calculada a partir da passada medida de cada modelo (nada de "patinar")
@@ -5417,6 +5426,8 @@ function boneRot(bone,frameQ,ax,ang){if(!bone||!ang)return;bone.parent.updateWor
 const RAX_X=new V(1,0,0),RAX_Y=new V(0,1,0),RAX_Z=new V(0,0,1);
 function locoMeasure(kind){const r=realBody(kind,{h:1.75}).real,g=r.g,mx=r.mixer,feet=[];
   r.m.traverse(o=>{if(o.isBone&&/(Toe_End|ToeBase)$/.test(o.name))feet.push(o)});
+  /* esqueleto Quaternius: o "pé" é um alvo solto; o tornozelo de verdade fica na ponta da canela */
+  if(!feet.length)r.m.traverse(o=>{if(o.isBone&&/^LowerLeg[LR]$/.test(o.name)){const mk=new THREE.Object3D();mk.position.set(0,o.position.length()*1.04,0);o.add(mk);feet.push(mk)}});
   const res={},P=new V();
   for(const an of ['idle','walk','run']){const A=r.act[an];if(!A)continue;for(const k in r.act){r.act[k].setEffectiveWeight(k===an?1:0);r.act[k].timeScale=1;r.act[k].time=0}
     const D=A.getClip().duration,N=72,dt=D/N,Y=[],X=[];mx.update(0);
@@ -5425,7 +5436,7 @@ function locoMeasure(kind){const r=realBody(kind,{h:1.75}).real,g=r.g,mx=r.mixer
     const vs=[];for(let i=0;i<N;i++){let bi=0;for(let j=1;j<feet.length;j++)if(Y[i][j].y<Y[i][bi].y)bi=j;const a=Y[i][bi],b=Y[i+1][bi];if(a.y<lo+.035)vs.push(Math.hypot(b.x-a.x,b.z-a.z)/dt)}
     vs.sort((a,b)=>a-b);res[an]={lo,v:vs.length?vs[vs.length>>1]/1.75:0,D}}
   RIGS.splice(RIGS.indexOf(r),1);mx.stopAllAction();
-  const o=a=>res[a]?clamp(res[a].lo,-.08,.2)/1.75:0;
+  const b0=kind.startsWith('q_')&&res.idle?res.idle.lo:0,o=a=>res[a]?clamp(res[a].lo-b0,-.08,.2)/1.75:0;
   return{walk:clamp(res.walk?res.walk.v:.9,.6,1.3),run:clamp(res.run?res.run.v:2.6,1.8,3.4),offI:o('idle'),offW:o('walk'),offR:o('run')}}
 const FRU=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();let fruT=-1;
 function inView(p,r,y){if(fruT!==tt){fruT=tt;cam.updateMatrixWorld();_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(_fm)}_fs.center.set(p.x,p.y+(y||0),p.z);_fs.radius=r;return FRU.intersectsSphere(_fs)}
@@ -5461,14 +5472,17 @@ function updRigs(dt){const cp=cam.position;
 const _mt2=new V();
 /* morte de civil com corpo de verdade: o golpe arremessa, o corpo gira no ar, cai e fica largado (braços e pernas soltos) */
 /* capangas com corpo de verdade: atiradores viram soldados táticos; brigões viram presos/arruaceiros com roupa da cor do grupo */
-function minReal(m,type,col){const T=m.T,v=m.v,gun=type==='gunner',kind=gun?'soldier':'rpm';if(!PPL.T[kind])return;
-  const rb=realBody(kind,{h:(T.scale||1)*(gun?1.82:1.8)}),r=rb.real;r.spd=0;
+function minReal(m,type,col){const T=m.T,v=m.v,gun=type==='gunner';const ok=k=>PPL.T[k]&&PPL.ck[k]&&PPL.ck[k].Walk;
+  let kind=gun?(ok('q_m_swat')?pick(ok('q_f_soldier')?['q_m_swat','q_m_swat','q_f_soldier']:['q_m_swat']):'soldier'):(ok('q_m_punk')?pick(['q_m_punk','q_m_worker','q_f_punk','rpm']):'rpm');if(!PPL.T[kind])return;
+  const q=kind.startsWith('q_'),cloth=!gun&&q?(col!=null?col:(T.body||0xd0500e)):null;
+  const rb=realBody(kind,{h:(T.scale||1)*(gun?1.82:1.8),cloth}),r=rb.real;r.spd=0;
   rb.g.traverse(q=>{if(!q.isMesh)return;const mt=q.material,nm=(mt.name||'')+' '+q.name;
-    if(gun)mt.color.multiplyScalar(.55).lerp(new THREE.Color(T.body||0x1a1c22),.35);
+    if(gun){if(!q)mt.color.multiplyScalar(.55).lerp(new THREE.Color(T.body||0x1a1c22),.35);else if(/Swat/.test(mt.name||''))mt.color.multiplyScalar(.7)}
+    else if(q)return;
     else if(/Outfit_Top/.test(nm))mt.color.setHex(col!=null?col:(T.body||0xd0500e));else if(/Outfit_Bottom/.test(nm))mt.color.setHex(col!=null?col:(T.pants||T.body||0xc04a0c));else if(/Headwear/.test(nm))q.visible=false});
   v.g.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false});v.b.add(rb.g);rb.g.traverse(o=>{if(o.isMesh)o.visible=o.visible!==false&&!/Teeth|EyeLeft|EyeRight/.test(o.name)});
   if(!gun)rb.g.traverse(o=>{if(o.isMesh&&/Headwear/.test((o.material.name||'')+' '+o.name))o.visible=false});
-  if(gun){let hand=null;r.m.traverse(o=>{if(!hand&&o.isBone&&/RightHand$/.test(o.name))hand=o});if(hand){r.m.updateMatrixWorld(true);const ws=hand.getWorldScale(new V()).x||1;
+  if(gun){let hand=null;r.m.traverse(o=>{if(!hand&&o.isBone&&/(RightHand|WristR)$/.test(o.name))hand=o});if(hand){r.m.updateMatrixWorld(true);const ws=hand.getWorldScale(new V()).x||1;
     const gn=new THREE.Group();gn.scale.setScalar(1/ws);hand.add(gn);const gm=SM(0x141416,.4,.7);bx(gn,.07,.16,.62,gm,0,-.02,.22,0,false);bx(gn,.06,.2,.08,gm,0,-.14,.04,0,false);cy(gn,.025,.025,.3,gm,0,0,.66,6).rotation.x=PI/2}}
   r.root=v.g;v.real=r}
 function civFall(c,dt){const v=c.v,r=v.real,p=c.p;
