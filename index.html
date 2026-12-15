@@ -2484,6 +2484,8 @@ function nextBtn(won){const n=$('next');n.hidden=!(won&&EDS[ED+1]);if(!n.hidden)
 function startEd(n){try{fieldGround(n===7)}catch(e){console.warn(e)}if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
   setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=Math.round(E.hp*1.6);
   setWorld(E.world);setLook(E.look);ASG.visible=n===7;FALL.forEach(f=>S.remove(f.m));FALL.length=0;fallT=4;reset();
+  /* a Torre do Sentinela faz parte da cidade em todas as edições (na #1 ela só aparece quando a história chega nela) */
+  try{if(E.world==='city'&&n!==1){if(TW.parent!==CITY)CITY.add(TW);towerOn(1);STORY.twK=1}else if(TW.parent!==E1)E1.add(TW)}catch(e){console.warn('torre',e)}
   if(E.spawn){H.pos.set(E.spawn[0],1.86,E.spawn[1]);H.ground=true;yaw=E.spawn[2]}if(E.fly){H.pos.y=40;H.ground=false}
   setBob(!!E.bob);ORDER=E.ord;
   state='play';$('intro').hidden=true;$('end').hidden=true;$('hud').hidden=false;$('help').style.opacity=1;goStep(0);lock();warmUp();setTimeout(()=>{if(state==='play')warmUp()},2500)}
@@ -5390,7 +5392,9 @@ function pplReady(){if(!PPL.clips.Walk)return;
   PPL.ck={};const src=PPL.T.soldier.scene;for(const k in PPL.T){if(k==='soldier'){PPL.ck[k]=PPL.clips;continue}if(k.startsWith('q_')){PPL.ck[k]=PPL.qclips;continue}PPL.ck[k]={};for(const c of ['Idle','Walk','Run'])if(PPL.clips[c])try{PPL.ck[k][c]=retarget(src,PPL.clips[c],PPL.T[k].scene)}catch(e){console.warn('retarget',k,c,e)}}  const v=new V();
   for(const k in PPL.T){const s=PPL.T[k].scene;s.updateMatrixWorld(true);let top=null,lo=1e9;
     s.traverse(o=>{if(!o.isBone)return;o.getWorldPosition(v);if(/HeadTop_End$/.test(o.name))top=v.y;if(/(Toe_End|ToeBase)$/.test(o.name))lo=Math.min(lo,v.y)});
-    if(lo===1e9||k.startsWith('q_')){const bb=new THREE.Box3().setFromObject(s);lo=bb.min.y;if(top==null||k.startsWith('q_'))top=bb.max.y}if(top==null){const bb=new THREE.Box3().setFromObject(s);top=bb.max.y}PPL[k+'I']={h:Math.max(.01,top-lo),y0:lo}}
+    /* modelos Quaternius: a caixa da malha não bate com o corpo de verdade (por isso flutuavam). Mede pelos vértices já deformados pelo esqueleto */
+    if(k.startsWith('q_')){let mn=1e9,mx=-1e9;const t=new V();s.traverse(o=>{if(!o.isSkinnedMesh)return;const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=2){t.fromBufferAttribute(pa,i);o.boneTransform(i,t);t.applyMatrix4(o.matrixWorld);if(t.y<mn)mn=t.y;if(t.y>mx)mx=t.y}});if(mn<1e9){lo=mn;top=mx}}
+    if(lo===1e9){const bb=new THREE.Box3().setFromObject(s);lo=bb.min.y;if(top==null)top=bb.max.y}if(top==null){const bb=new THREE.Box3().setFromObject(s);top=bb.max.y}PPL[k+'I']={h:Math.max(.01,top-lo),y0:lo}}
   PPL.ready=true;
   PPL.loco={};for(const k in PPL.T)try{PPL.loco[k]=locoMeasure(k)}catch(e){console.warn('passada',k,e)}
   try{civPrewarm()}catch(e){console.warn(e)}
