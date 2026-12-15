@@ -354,9 +354,15 @@ const GRADE={
   dark:{exp:.92,bloom:.42,thr:.95,sat:.95,con:1.08,lift:[.016,.002,.012],gain:[1.04,.95,1],vig:.6,grain:.05},
   siege:{exp:.96,bloom:.3,thr:1.1,sat:1.04,con:1.07,lift:[.016,.006,0],gain:[1.06,.99,.9],vig:.45,grain:.04}};
 function postLook(n){const G=GRADE[n]||GRADE.night;POST.tg=G}
+/* se o PC não segurar 50 quadros por segundo por alguns segundos, o antisserrilhado fica mais leve (4x -> 2x -> sem);
+   a resolução nunca muda. Só desce, nunca fica trocando para cima e para baixo */
+POST.ft=1/60;POST.slow=0;
+function postAdapt(){const dt=POST.dt||1/60;if(dt>.2||document.hidden)return;POST.ft+=(dt-POST.ft)*.03;
+  if(state!=='play'){POST.slow=0;return}if(POST.ft>1/50)POST.slow+=dt;else POST.slow=Math.max(0,POST.slow-dt*.5);
+  if(POST.slow>4&&POST.main.samples>0){const n=POST.main.samples>2?2:0;POST.main.dispose();POST.main=new THREE.WebGLRenderTarget(POST.w,POST.h,{type:THREE.HalfFloatType,samples:n});POST.slow=0;POST.ft=1/55}}
 function postRender(){
   if(!POST.on){R.setRenderTarget(null);R.render(S,cam);return}
-  postSize();const G=POST.tg||GRADE.night,g=POST.g,F=POST.fin.uniforms,k=Math.min(1,(POST.dt||.016)*2.5);
+  postSize();postAdapt();const G=POST.tg||GRADE.night,g=POST.g,F=POST.fin.uniforms,k=Math.min(1,(POST.dt||.016)*2.5);
   /* troca de fase com transição suave da cor */
   g.exp+=(G.exp-g.exp)*k;g.bloom+=(G.bloom-g.bloom)*k;g.thr+=(G.thr-g.thr)*k;g.sat+=(G.sat-g.sat)*k;g.con+=(G.con-g.con)*k;g.vig+=(G.vig-g.vig)*k;g.grain+=(G.grain-g.grain)*k;
   g.lift.x+=(G.lift[0]-g.lift.x)*k;g.lift.y+=(G.lift[1]-g.lift.y)*k;g.lift.z+=(G.lift[2]-g.lift.z)*k;g.gain.x+=(G.gain[0]-g.gain.x)*k;g.gain.y+=(G.gain[1]-g.gain.y)*k;g.gain.z+=(G.gain[2]-g.gain.z)*k;
@@ -2100,8 +2106,12 @@ function wquat(o){return o.getWorldQuaternion(new THREE.Quaternion())}
 function rigOf(m){
   m.updateMatrixWorld(true);const B=[],byN=new Map();m.traverse(o=>{if(o.isBone){B.push(o);if(!byN.has(o.name))byN.set(o.name,[]);byN.get(o.name).push(o)}});
   const rep=[...byN.values()].map(a=>a[0]);const bb=new THREE.Box3();m.traverse(o=>{if(o.isMesh&&o.visible)bb.expandByObject(o)});
-  const H=bb.max.y-bb.min.y,cx=(bb.min.x+bb.max.x)/2,y0=bb.min.y;
-  const copies=b=>b?B.filter(o=>o.name===b.name||(/[a-z]$/i.test(b.name)&&o.name.startsWith(b.name+'_')&&/^_\d+$/.test(o.name.slice(b.name.length)))):[];
+  /* o centro do corpo vem do quadril (se existir): objetos soltos, como o escudo do Capitão, não podem deslocar o centro e trocar o lado dos braços */
+  const pel=rep.find(o=>/(^|_|:)(pelvis|hips)$/i.test(o.name));
+  const H=bb.max.y-bb.min.y,cx=pel?wpos(pel).x:(bb.min.x+bb.max.x)/2,y0=bb.min.y;
+  /* no esqueleto "Biped" (Bip001), a pele do braço fica presa no osso de torção (LUpArmTwist), irmão do UpperArm: os dois têm de girar juntos */
+  const twin=n=>{const m=/^(.*)_([LR])_UpperArm$/.exec(n);return m?m[1]+'_'+m[2]+'UpArmTwist':null};
+  const copies=b=>b?B.filter(o=>o.name===b.name||o.name===twin(b.name)||(/[a-z]$/i.test(b.name)&&o.name.startsWith(b.name+'_')&&/^_\d+$/.test(o.name.slice(b.name.length)))):[];
   const nm=(re,s)=>rep.find(o=>re.test(o.name)&&Math.sign(wpos(o).x-cx)===s);
   const R={H,cx,y0,arms:[],legs:[],B};
   for(const s of[-1,1]){
@@ -2136,6 +2146,11 @@ function makeActor(key,height,opt){opt=opt||{};const A={g:new THREE.Group(),read
   loadModel(key,m=>{A.m=m;const R0=rigOf(m),k=height/R0.H;m.scale.setScalar(k);m.updateMatrixWorld(true);const R=rigOf(m);m.position.set(-R.cx,-R.y0,0);A.g.add(m);A.g.updateMatrixWorld(true);A.R=rigOf(m);
     if(opt.armsDown!=null)for(const a of A.R.arms){const d1=new V(a.s*Math.sin(opt.armsDown),-Math.cos(opt.armsDown),.06).normalize(),d2=new V(a.s*Math.sin(opt.armsDown)*.6,-1,.22).normalize();
       if(a.fo&&a.fo!==a.tip){const sg=(b,c,d)=>{m.updateMatrixWorld(true);const p0=wpos(b),p1=wpos(c);const q=new THREE.Quaternion().setFromUnitVectors(p1.sub(p0).normalize(),d);setWQ(b,q.multiply(wquat(b)),A.R.copies(b))};sg(a.up,a.fo,d1);sg(a.fo,a.tip,d2);m.updateMatrixWorld(true)}else aimArm(A.R,a,d1)}
+    /* escudo do Capitão: no modelo original ele fica solto do lado do quadril (voando). Vai para as costas, preso no tronco */
+    if(key==='cap'){const sb=A.R.B.find(b=>b.name==='Bone001'),sp=A.R.B.find(b=>/Spine1$/.test(b.name));if(sb&&sp){A.g.updateMatrixWorld(true);
+      const gq=wquat(A.g),lp=A.g.worldToLocal(wpos(sp)).add(new V(0,-.08,-.2)),wp=A.g.localToWorld(lp);
+      const q=gq.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new V(0,1,0),PI)).multiply(gq.clone().invert()).multiply(wquat(sb));
+      for(const c of A.R.copies(sb)){setWQ(c,q,[c]);c.parent.updateMatrixWorld(true);c.position.copy(c.parent.worldToLocal(wp.clone()))}m.updateMatrixWorld(true)}}
     A.rest=new Map();A.R.B.forEach(b=>A.rest.set(b,b.quaternion.clone()));A.mats=[];m.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(x=>A.mats.push(x))});
     A.ready=true;if(opt.onReady)opt.onReady(A)});return A}
 /* liga um ator a um esqueleto que já se mexe no jogo (rotação relativa de cada osso) */
@@ -4227,12 +4242,20 @@ function updCab(){for(const m of MIN)if(m.cab)driveUpdate(m.cab)}
 /* ===================== sem engasgos nas cenas =====================
    O three.js recompila todos os shaders quando o número de luzes muda (chefe aparecendo, torre surgindo, cena final).
    Aqui o número de luzes fica sempre igual: luzes "vazias" completam o que faltar. E tudo é pré-compilado no começo da edição. */
-const MAXP=TOUCH?10:14,MAXS=4,DUMP=[],DUMS=[];
-for(let i=0;i<MAXP;i++){const l=new THREE.PointLight(0,0,1,2);l.position.set(0,-9999,0);S.add(l);DUMP.push(l)}
-for(let i=0;i<MAXS;i++){const l=new THREE.SpotLight(0,0,1,.1);l.position.set(0,-9999,0);S.add(l);S.add(l.target);DUMS.push(l)}
+const MAXP=TOUCH?6:8,MAXS=3,DUMP=[],DUMS=[];
+for(let i=0;i<MAXP;i++){const l=new THREE.PointLight(0,0,1,2);l.position.set(0,-9999,0);l.userData.dum=1;S.add(l);DUMP.push(l)}
+for(let i=0;i<MAXS;i++){const l=new THREE.SpotLight(0,0,1,.1);l.position.set(0,-9999,0);l.userData.dum=1;S.add(l);S.add(l.target);DUMS.push(l)}
 function lightCount(){let p=0,s=0;const walk=o=>{if(!o.visible)return;if(o.isPointLight)p++;else if(o.isSpotLight)s++;const c=o.children;for(let i=0;i<c.length;i++)walk(c[i])};walk(S);return [p,s]}
-function balanceLights(){for(const l of DUMP)l.visible=false;for(const l of DUMS)l.visible=false;const [p,s]=lightCount();
-  for(let i=0;i<Math.max(0,MAXP-p)&&i<DUMP.length;i++)DUMP[i].visible=true;for(let i=0;i<Math.max(0,MAXS-s)&&i<DUMS.length;i++)DUMS[i].visible=true}
+/* cada luz extra pesa em todos os pixels da tela. Agora entram no cálculo só as luzes mais perto da câmera
+   (as de longe quase não iluminam nada), e o número fica sempre o mesmo, para não recompilar shaders no meio do jogo */
+const _lp=[],_ls=[],_lv=new V();
+function pickLights(L,N,D){const cp=cam.position;
+  if(L.length>N){for(const l of L){_lv.setFromMatrixPosition(l.matrixWorld);const d=_lv.distanceTo(cp),r=l.distance||400;l.userData.ls=(l.intensity>0?0:1e6)+Math.max(0,d-r)+d*.02}L.sort((a,b)=>a.userData.ls-b.userData.ls)}
+  for(let i=0;i<L.length;i++){if(i<N)L[i].layers.set(0);else L[i].layers.disableAll()}
+  for(let i=0;i<D.length;i++)D[i].visible=i<N-Math.min(N,L.length)}
+function balanceLights(){_lp.length=0;_ls.length=0;
+  const walk=o=>{if(!o.visible)return;if(o.isPointLight){if(!o.userData.dum)_lp.push(o)}else if(o.isSpotLight){if(!o.userData.dum)_ls.push(o)}const c=o.children;for(let i=0;i<c.length;i++)walk(c[i])};walk(S);
+  pickLights(_lp,MAXP,DUMP);pickLights(_ls,MAXS,DUMS)}
 /* pré-carrega texturas e shaders do que pode aparecer depois (chefes, capangas, efeitos, destroços) */
 let warmed=false;
 function warmUp(){if(typeof updEds==='function')updEds(0,time);const hid=[];const show=o=>{if(o&&!o.visible){o.visible=true;hid.push(o)}};
@@ -4944,7 +4967,7 @@ const CIV={list:[],max:(matchMedia('(pointer:coarse)').matches?14:34),t:0};
 const CIVCOAT=[0x2a2c34,0x3a2418,0x5a1c1c,0x1c2c4a,0x4a4a50,0x6a5a3a,0x2a3a2a,0x8a7a60,0x1a1a1e,0x7a2a4a,0x2a4a6a,0xb0a080];
 const CIVPANTS=[0x2a3a5a,0x34466a,0x22304a,0x1a1c24,0x2a2c34,0x3a3024,0x1c2a3a,0x111114,0x4a4038];
 function civEdOk(){return WORLD==='city'&&!INDOOR&&(ED===1||ED===4||ED===5||ED===6)&&state==='play'}
-function civMk(){if(PPL.ready)return realBody(pick(['michelle','rpm','rpm']));const T={body:pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)};const v=civBody(T);
+function civMk(){if(PPL.ready){const v=CPOOL.pop()||civNew();civReset(v);return v}const T={body:pick(CIVCOAT),pants:pick(CIVPANTS),head:pick(SKINC)};const v=civBody(T);
   const r=Math.random();
   if(r<.3){const bp=new THREE.Mesh(rgeo(.3,.38,.14,.05,3),SM(pick([0x1a1a1e,0x3a2a1a,0x1c2c4a,0x8a1c1c]),.8));bp.position.set(0,1.24,-.19);v.b.add(bp)}
   else if(r<.55){const bg=new THREE.Mesh(rgeo(.26,.2,.08,.03,2),SM(pick([0x2a1a10,0x5a3a20,0x111114]),.45));bg.position.set(0,-.38,.02);v.F[0].add(bg)}
@@ -4961,7 +4984,7 @@ function civSpawn(){const s=civSpot();if(!s)return;const v=civMk();S.add(v.g);v.
   const c=CIV.list[CIV.list.length-1];if(v.real){if(s.ax==='x')c.vel.set(dir*c.sp,0,0);else c.vel.set(0,0,dir*c.sp);v.g.rotation.y=Math.atan2(c.vel.x,c.vel.z)}}
 function civDanger(p){let d=1e9,src=null;if(BS.alive&&!BS.dormant){const k=hDist(p,BS.pos);if(k<d){d=k;src=BS.pos}}for(const m of MIN){if(!m.alive)continue;const k=hDist(p,m.pos);if(k<d){d=k;src=m.pos}}if(FX&&FX.length>0&&shake>.8){const k=hDist(p,H.pos);if(k<d){d=k;src=H.pos}}return{d,src}}
 function updCiv(dt){updRigs(dt);updBlobs();if(!civEdOk()){if(CIV.list.length){for(const c of CIV.list)civDel(c.v.g);CIV.list.length=0}return}
-  CIV.t-=dt;if(CIV.t<=0&&CIV.list.length<CIV.max){CIV.t=.1;civSpawn()}
+  CIV.t-=dt;if(CIV.t<=0&&CIV.list.length<CIV.max){CIV.t=.16;civSpawn()}
   for(let i=CIV.list.length-1;i>=0;i--){const c=CIV.list[i],v=c.v,p=c.p;
     if(!c.alive){c.dT-=dt;
       if(v.real){v.real.dead=true;if(c.dT<1)p.y-=dt*.5;civFall(c,dt)}
@@ -5122,7 +5145,13 @@ function civBody(T){const g=new THREE.Group(),b=new THREE.Group();g.add(b);
   g.traverse(o=>{if(o.isMesh)o.castShadow=false});civMerge(b);civMerge(hd);A.forEach(civMerge);F.forEach(civMerge);L.forEach(civMerge);g.traverse(o=>{if(o.isMesh)o.castShadow=false});return{g,b,A,L,F,bm:top,e0:0}}
 function civMerge(par){const by=new Map();for(const o of [...par.children]){if(!o.isMesh)continue;const k=o.material.uuid;if(!by.has(k))by.set(k,[]);by.get(k).push(o)}
   for(const arr of by.values()){if(arr.length<2)continue;const gs=arr.map(o=>{o.updateMatrix();const q=o.geometry.clone();q.applyMatrix4(o.matrix);return q});const m=new THREE.Mesh(merge(gs),arr[0].material);m.userData.own=1;gs.forEach(q=>q.dispose());arr.forEach(o=>par.remove(o));par.add(m)}}
-function civDel(g){S.remove(g);g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}
+function civDel(g){S.remove(g);const v=g.userData.pv;if(v){if(CPOOL.length<60)CPOOL.push(v);return}g.traverse(o=>{if(o.isMesh&&o.userData.own)o.geometry.dispose()})}
+const CPOOL=[];
+function civNew(){const v=realBody(pick(['michelle','rpm','rpm']));v.g.userData.pv=v;v.real.pool=true;return v}
+function civReset(v){const r=v.real;r.dead=false;r.wave=0;r.held=false;r.spd=null;r.acc=0;r.yOff=0;r.m.position.y=r.my;v.b.quaternion.identity();v.b.position.set(0,0,0);v.g.rotation.set(0,0,0);v.g.visible=true;
+  for(const k in r.act){r.w[k]=k==='walk'?1:0;r.act[k].setEffectiveWeight(r.w[k]);r.act[k].time=rand(0,r.act[k].getClip().duration)}}
+/* os corpos são montados aos poucos enquanto o menu está aberto, não no meio da fase */
+function civPrewarm(){if(!PPL.ready)return;let n=0;const step=()=>{for(let k=0;k<2&&CPOOL.length<CIV.max;k++)CPOOL.push(civNew());if(CPOOL.length<CIV.max&&++n<60)setTimeout(step,80)};setTimeout(step,200)}
 
 function upgradeCrowd(){const R0=Math.random;Math.random=()=>.6;let v;try{v=civBody({body:0xff0000,pants:0x00ff00,head:0x0000ff})}finally{Math.random=R0}
   const G={b:[],l:[],s:[],h:[]};v.g.updateMatrixWorld(true);
@@ -5207,6 +5236,7 @@ function pplReady(){if(!PPL.clips.Walk)return;
     if(lo===1e9)lo=0;if(top==null){const bb=new THREE.Box3().setFromObject(s);top=bb.max.y}PPL[k+'I']={h:Math.max(.01,top-lo),y0:lo}}
   PPL.ready=true;
   PPL.loco={};for(const k in PPL.T)try{PPL.loco[k]=locoMeasure(k)}catch(e){console.warn('passada',k,e)}
+  try{civPrewarm()}catch(e){console.warn(e)}
   try{const tmp=[];for(const k of ['michelle','rpm','soldier'])if(PPL.T[k]){const r=realBody(k);r.g.position.copy(H.pos).add(new V(0,-30,0));S.add(r.g);tmp.push(r.g)}R.compile(S,cam);tmp.forEach(g=>S.remove(g))}catch(e){console.warn(e)}}
 function realBody(kind,o){o=o||{};const T=PPL.T[kind],info=PPL[kind+'I'];
   const m=skClone(T.scene);const tgt=o.h||(kind==='michelle'?rand(1.58,1.72):rand(1.72,1.88));const k=tgt/info.h;
@@ -5251,7 +5281,7 @@ const FRU=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();let
 function inView(p,r,y){if(fruT!==tt){fruT=tt;cam.updateMatrixWorld();_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(_fm)}_fs.center.set(p.x,p.y+(y||0),p.z);_fs.radius=r;return FRU.intersectsSphere(_fs)}
 const SS3=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 function updRigs(dt){const cp=cam.position;
-  for(let i=RIGS.length-1;i>=0;i--){const r=RIGS[i];if(!r.g.parent){r.mixer.stopAllAction();RIGS.splice(i,1);continue}if(r.dead)continue;
+  for(let i=RIGS.length-1;i>=0;i--){const r=RIGS[i];if(!r.g.parent){if(r.pool)continue;r.mixer.stopAllAction();RIGS.splice(i,1);continue}if(r.dead)continue;
     r.acc+=dt;const wp=r.g.getWorldPosition(_mt2);const d2=wp.distanceToSquared(cp);
     /* fora da tela: some e não anima (quando voltar, a animação continua de onde estaria) */
     const vis=r.held||d2<16||inView(wp,1.4,.9);if(r.cull!==false){if(r.g.visible!==vis)r.g.visible=vis}
