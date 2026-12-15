@@ -364,7 +364,8 @@ function postRender(){
   if(!POST.on){R.setRenderTarget(null);R.render(S,cam);return}
   postSize();postAdapt();const G=POST.tg||GRADE.night,g=POST.g,F=POST.fin.uniforms,k=Math.min(1,(POST.dt||.016)*2.5);
   /* troca de fase com transição suave da cor */
-  g.exp+=(G.exp-g.exp)*k;g.bloom+=(G.bloom-g.bloom)*k;g.thr+=(G.thr-g.thr)*k;g.sat+=(G.sat-g.sat)*k;g.con+=(G.con-g.con)*k;g.vig+=(G.vig-g.vig)*k;g.grain+=(G.grain-g.grain)*k;
+  /* nas cenas: mais vinheta, contraste e brilho, cara de filme */
+  const cn=(typeof state!=='undefined'&&state==='cine')?1:0;g.exp+=(G.exp-g.exp)*k;g.bloom+=(G.bloom+cn*.12-g.bloom)*k;g.thr+=(G.thr-cn*.1-g.thr)*k;g.sat+=(G.sat-cn*.06-g.sat)*k;g.con+=(G.con+cn*.06-g.con)*k;g.vig+=(G.vig+cn*.2-g.vig)*k;g.grain+=(G.grain-g.grain)*k;
   g.lift.x+=(G.lift[0]-g.lift.x)*k;g.lift.y+=(G.lift[1]-g.lift.y)*k;g.lift.z+=(G.lift[2]-g.lift.z)*k;g.gain.x+=(G.gain[0]-g.gain.x)*k;g.gain.y+=(G.gain[1]-g.gain.y)*k;g.gain.z+=(G.gain[2]-g.gain.z)*k;
   R.setRenderTarget(POST.main);R.render(S,cam);
   const ac=R.autoClear;R.autoClear=false;
@@ -1753,7 +1754,7 @@ function updKB(dt){
 
 /* ---------- cenas finais ---------- */
 const CINE={t:0,type:null,lie:null,ev:{}};
-function caption(txt){const e=document.createElement('div');e.className='capb';e.textContent=txt;$('cap').appendChild(e);setTimeout(()=>e.classList.add('on'),30)}
+function caption(txt){const old=[...$('cap').children];old.forEach(o=>{o.classList.remove('on');setTimeout(()=>o.remove(),600)});const e=document.createElement('div');e.className='capb';e.textContent=txt;$('cap').appendChild(e);setTimeout(()=>e.classList.add('on'),30)}
 function startCine(type){
   if(state!=='play')return;state='cine';clearDlg();$('obj').hidden=true;$('comp').hidden=true;LOCK.style.opacity=0;SENSE.style.opacity=0;CBW.classList.remove('on');H.fin=null;WPM.visible=false;CINE.choice=null;CINE.type=type;CINE.t=0;CINE.ev={};CINE.lie=null;CINE.ang=null;CINE.look=null;$('cap').innerHTML='';
   try{document.exitPointerLock()}catch(_){}
@@ -5015,7 +5016,7 @@ function grabScene(){const C=W4P.arena.clone(),hp0=BS.pos.clone(),h0=H.pos.clone
   const dir0=hp0.clone().sub(h0).setY(0);if(dir0.lengthSq()<.01)dir0.set(1,0,0);dir0.normalize();
   const out=new V(1,0,-.05).normalize();const E=new V(C.x+98,20,C.z-12),F=new V(C.x+430,24,C.z-30),G=new V(C.x+470,150,C.z-30),Hh=new V(C.x+230,170,C.z+10);
   const ev=crossings(E,F,16);let evI=0;const route=(a,b,k)=>a.clone().lerp(b,k);
-  const carry=(hero,d)=>{H.pos.copy(hero);H.vel.copy(d).multiplyScalar(60);H.ground=false;H.cyaw=Math.atan2(d.x,d.z);BS.pos.copy(hero).addScaledVector(d,4.6);BS.pos.y=hero.y-3.2;BS.yaw=Math.atan2(-d.x,-d.z);BS.spd=0;BM.g.rotation.x=-1.05;
+  const carry=(hero,d)=>{H.pos.copy(hero);H.vel.copy(d).multiplyScalar(60);H.ground=false;H.cyaw=Math.atan2(d.x,d.z);BS.pos.copy(hero).addScaledVector(d,4.6);BS.pos.y=hero.y-3.2;BS.yaw=Math.atan2(-d.x,-d.z);BS.spd=0;BM.g.rotation.x=-1.05;BS.stag=Math.max(BS.stag||0,.3);
     if(Math.random()<.35)bleed(BS.pos.clone().add(new V(0,5,0)),d.clone().negate(),2,'red',false)};
   const chase=(p,d,back,side,up)=>{const s=new V(-d.z,0,d.x);return p.clone().addScaledVector(d,-back).addScaledVector(s,side).add(new V(0,up,0))};
   return{start(){BS.act=null;BS.state='rush';whiteV=.4},
@@ -5025,15 +5026,15 @@ function grabScene(){const C=W4P.arena.clone(),hp0=BS.pos.clone(),h0=H.pos.clone
       {d:.9,enter(){hitStop=.12;heavy(.3,.2,1.6,16);impactFrame(.12);whiteV=.7;shake=1.6;sfx.boom(BS.pos);sfx.roar(BS.pos,1);bleed(BS.pos.clone().add(new V(0,6,0)),dir0,26,'red',true);rocks(BS.pos.clone(),12,16);crater(BS.pos.clone().setY(0),6)},
         on(k){const p=hp0.clone().addScaledVector(dir0,-4.6).setY(hp0.y+4+k*2);carry(p,dir0)},cam:k=>({p:chase(hp0,dir0,-8,9,3),l:hp0.clone().add(new V(0,5,0))})},
       {d:1.5,say:['hulk','SOLTA HULK!',1.4],on(k){const a=hp0.clone().setY(hp0.y+6),d=E.clone().sub(a).setY(0).normalize();const p=a.clone().lerp(E,k*k);carry(p,d);speedV=1;if(!this.w&&p.distanceTo(C)>80){this.w=1;smashThrough(p.clone(),[d.x,d.z]);rocks(p.clone(),24,26);dust(p,18,10)}},
-        cam:k=>{const a=hp0.clone().setY(hp0.y+6),p=a.clone().lerp(E,k*k),d=E.clone().sub(a).setY(0).normalize();return{p:chase(p,d,14,-9,4),l:p.clone().addScaledVector(d,8)}},ck:9},
+        cam:k=>{const a=hp0.clone().setY(hp0.y+6),p=a.clone().lerp(E,k*k),d=E.clone().sub(a).setY(0).normalize();return{p:chase(p,d,3,-8,1.6),l:p.clone().add(new V(0,-1.4,0))}},ck:30},
       {d:3.4,cap:'O Sentry arrastou o Hulk através de seis quarteirões de Manhattan.',on(k){const d=F.clone().sub(E).normalize();const p=route(E,F,k);carry(p,d);speedV=1;shake=Math.max(shake,.5);
           while(evI<ev.length&&ev[evI].t<=k){const e=ev[evI++];const q=E.clone().lerp(F,e.t);smashThrough(q,e.n)}},
-        cam:(k,t)=>{const d=F.clone().sub(E).normalize();const p=route(E,F,k);const s=Math.sin(t*.8);return{p:chase(p,d,16-s*4,7+s*5,3+s*2),l:p.clone().addScaledVector(d,10)}},ck:10},
+        cam:(k,t)=>{const d=F.clone().sub(E).normalize();const p=route(E,F,k);const s=Math.sin(t*.8);return{p:chase(p,d,-(7.5+s*1.5),2.6+s*1.8,.6+s*.6),l:p.clone().add(new V(0,-1.4,0))}},ck:40},
       {d:1.6,say:['void','Mais alto, Bob. Mostra pra eles quem você é.',1.6],on(k){const p=F.clone().lerp(G,Math.sin(k*PI/2));const d=G.clone().sub(F).normalize();carry(p,d.clone().setY(0).lengthSq()?d:new V(1,0,0))},
-        cam:k=>({p:F.clone().add(new V(-30,-10,40)),l:F.clone().lerp(G,Math.sin(k*PI/2))}),ck:5},
-      {d:1.4,on(k){const p=G.clone().lerp(Hh,k);const d=Hh.clone().sub(G).setY(0).normalize();carry(p,d)},cam:k=>{const p=G.clone().lerp(Hh,k);return{p:p.clone().add(new V(20,25,40)),l:p}},ck:5},
+        cam:k=>{const q=F.clone().lerp(G,Math.sin(k*PI/2));return{p:q.clone().add(new V(-12,-7+k*4,16)),l:q}},ck:12},
+      {d:1.4,on(k){const p=G.clone().lerp(Hh,k);const d=Hh.clone().sub(G).setY(0).normalize();carry(p,d)},cam:k=>{const p=G.clone().lerp(Hh,k);return{p:p.clone().add(new V(9,6,15)),l:p}},ck:12},
       {d:1.3,enter(){tSlow=.6;tScale=.5},on(k){const T=C.clone().setY(8);const p=Hh.clone().lerp(T,k*k);const d=T.clone().sub(Hh).normalize();H.pos.copy(p);H.cyaw=Math.atan2(d.x,d.z);H.ground=false;BS.pos.copy(p).addScaledVector(d,5);BS.yaw=Math.atan2(-d.x,-d.z);BM.g.rotation.x=-1.4;speedV=1},
-        cam:k=>({p:C.clone().add(new V(60,14,60)),l:Hh.clone().lerp(C,k*k)}),ck:4},
+        cam:k=>({p:C.clone().add(new V(28,9,28)),l:Hh.clone().lerp(C,k*k)}),ck:6},
       {d:2.6,enter(){const p=C.clone();BS.pos.copy(p);hitStop=.2;heavy(.5,.25,2.2,22);impactFrame(.2);whiteV=1;flashL=1;shake=2.2;sfx.slam(p);sfx.boom(p);sfx.thunder&&sfx.thunder(1);crater(p,16);rocks(p,40,34);dust(p,30,18);ring(p.clone().setY(.5),0xffd070,40,.9);
           bleed(p.clone().add(new V(0,3,0)),new V(0,1,0),40,'red',true);for(let i=0;i<6;i++)splat(p.clone().add(new V(rand(-6,6),0,rand(-6,6))),rand(3,6),0x7a0606);H.pos.copy(p).add(new V(6,10,6));H.cyaw=Math.atan2(-1,-1);BM.g.rotation.x=-1.5},
         on(k){H.pos.y=p0y(k)},cap:'Ninguém em Nova York tinha visto alguém fazer isso com o Hulk.',cam:k=>({p:C.clone().add(new V(Math.cos(k*.8)*26,6+k*6,Math.sin(k*.8)*26)),l:C.clone().add(new V(0,2,0))}),ck:3}
@@ -5527,7 +5528,7 @@ function loop(){
   tt+=dt;
   if(ifT>0){ifT-=rdt;if(ifT<=0)cv.style.filter=BASEF}
   const sv0=speedV;speedV=Math.max(0,speedV-rdt*2.2);if(sv0>0||speedV>0)$('speed').style.opacity=speedV;
-  fovKick=Math.max(0,fovKick-rdt*22);const fv=58+fovKick;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
+  fovKick=Math.max(0,fovKick-rdt*22);const fv=(state==='cine'?(CINE.fov||46):58)+fovKick;if(Math.abs(cam.fov-fv)>.01){cam.fov=fv;cam.updateProjectionMatrix()}
   if(state==='play'){update(dt);sceneHooks(dt)}else if(state==='cine')updCine(dt);else idle(tt);
   if(state!=='play'&&WPD.style.display!=='none')WPD.style.display='none';
   if(WORLD!=='forest'&&BS.alive&&!INDOOR&&CINE.type!=='scene'){const kb0=BS.kb.clone(),sp=kb0.length();if(bodyCity(BS.pos,Math.min(4,(BCFG.rad||2)*.8),BS.kb)&&sp>14&&state==='play'&&!(BS.wsT>tt)){BS.wsT=tt+.8;wallSlam(BS.pos,kb0,true,true);hitBeast(sp*3,BS.pos.clone().add(new V(0,4,0)),true)}}
