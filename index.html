@@ -4146,6 +4146,7 @@ function minionAt(p,pad){pad=pad||0;for(const m of MIN){if(!m.alive)continue;con
 function spawnMin(type,p,opt){const T=MINT[type];
   const m=Object.assign({type,T,hp:T.hp,max:T.hp,pos:p.clone(),vel:new V(),kb:new V(),yaw:rand(0,7),st:'run',cd:rand(.6,1.8),t:0,ph:rand(0,7),alive:true,stun:0,flash:0},opt||{});
   m.v=T.stat?towerMesh():T.fly?heliMesh():minMesh(T,opt&&opt.col);m.v.g.position.copy(p);S.add(m.v.g);MIN.push(m);
+  if(PPL.ready&&(type==='gunner'||type==='thug'))try{minReal(m,type,opt&&opt.col)}catch(e){console.warn('capanga',e)}
   if(T.shadow){cabDress(m);burst(p.clone().add(new V(0,1,0)),0x30303a,4,.5,.6);sfx.voidPop(p)}return m}
 function hurtMin(m,dm,dir,big,kbk){if(!m.alive)return;m.hp-=dm;m.flash=.12;{const bk=minBloodKind(m);if(bk!=='none'){bleed(minC(m),dir,big?12:5,bk,big||m.hp<=0);if(m.hp<=0)splat(m.pos.clone(),rand(2,3.5),bloodCol(bk))}}if(kbk==null)kbk=1;
   if(!m.T.stat&&!m.T.fly){const d=dir.clone();d.y=0;if(d.lengthSq())d.normalize();const air=m.pos.y>groundAt(_mt.copy(m.pos).setY(m.pos.y+1.2))+.6;
@@ -4187,7 +4188,7 @@ function shoot(from,col,spd,dmg){const to=H.pos.clone().add(H.vel.clone().multip
 const _mt=new V();
 function updMin(dt,t){
   for(let i=MIN.length-1;i>=0;i--){const m=MIN[i],T=m.T,v=m.v;m.t+=dt;m.flash-=dt;
-    if(!m.alive){m.dT-=dt;
+    if(!m.alive){m.dT-=dt;if(v.real)v.real.dead=true;
       if(T.stat){m.tilt=Math.min(1.5,(m.tilt||0)+dt*(.3+(m.tilt||0)*2));v.g.setRotationFromAxisAngle(m.fall.normalize(),m.tilt);v.lamp.material.opacity=0;if(m.tilt>=1.5&&!m.boom){m.boom=1;dust(m.pos,8,5);sfx.slam(m.pos);shake=Math.max(shake,.5)}}
       else{m.vel.y-=30*dt;m.pos.addScaledVector(m.vel,dt);if(WORLD!=='forest'&&!T.fly)bodyCity(m.pos,.45,m.vel);const gy=groundAt(m.pos);if(m.pos.y<gy){m.pos.y=gy;if(T.fly&&!m.boom){m.boom=1;burst(m.pos,0xff8a30,22,1.2,.9);shell(m.pos,0xffa040,18,.7,.3);crater(m.pos,6);rocks(m.pos,12,14);sfx.boom&&sfx.boom(m.pos);shake=1.2;dust(m.pos,10,6)}
           m.vel.multiplyScalar(.45);m.vel.y=Math.abs(m.vel.y)*.25}
@@ -4246,6 +4247,7 @@ function updMin(dt,t){
     v.L[0].rotation.x=lL;v.L[1].rotation.x=lR;v.A[0].rotation.x=aL;v.A[1].rotation.x=aR;v.A[0].rotation.z=zL;v.A[1].rotation.z=zR;
     if(F){F[0].rotation.x=eL;F[1].rotation.x=eR}
     v.b.rotation.x=lean;v.b.rotation.y=twist;v.b.position.y=bob-crouch;
+    if(v.real){v.real.spd=mv;const P=v.real.pose||(v.real.pose={});P.aL=aL;P.aR=aR;P.eL=eL;P.eR=eR;P.lL=lL;P.lR=lR;v.b.position.y=-crouch}
     if(m.st==='wind'&&!T.shadow){v.bm.emissive&&v.bm.emissive.setHex(Math.sin(t*26)>0?0x3a0c06:v.e0)}
     else if(v.bm.emissive&&!T.shadow)v.bm.emissive.setHex(m.flash>0?0x505050:v.e0)}
   /* tiros e pedras */
@@ -5429,7 +5431,7 @@ const FRU=new THREE.Frustum(),_fm=new THREE.Matrix4(),_fs=new THREE.Sphere();let
 function inView(p,r,y){if(fruT!==tt){fruT=tt;cam.updateMatrixWorld();_fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);FRU.setFromProjectionMatrix(_fm)}_fs.center.set(p.x,p.y+(y||0),p.z);_fs.radius=r;return FRU.intersectsSphere(_fs)}
 const SS3=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 function updRigs(dt){const cp=cam.position;
-  for(let i=RIGS.length-1;i>=0;i--){const r=RIGS[i];if(!r.g.parent){if(r.pool)continue;r.mixer.stopAllAction();RIGS.splice(i,1);continue}if(r.dead)continue;
+  for(let i=RIGS.length-1;i>=0;i--){const r=RIGS[i];if(!r.g.parent||(r.root&&!r.root.parent)){if(r.pool&&!r.root)continue;r.mixer.stopAllAction();RIGS.splice(i,1);continue}if(r.dead)continue;
     r.acc+=dt;const wp=r.g.getWorldPosition(_mt2);const d2=wp.distanceToSquared(cp);
     /* fora da tela: some e não anima (quando voltar, a animação continua de onde estaria) */
     const vis=r.held||d2<16||inView(wp,1.4,.9);if(r.cull!==false){if(r.g.visible!==vis)r.g.visible=vis}
@@ -5449,12 +5451,26 @@ function updRigs(dt){const cp=cam.position;
     else{for(const k in r.act){const t=k===r.tw?1:0;r.w[k]+=(t-r.w[k])*Math.min(1,d*7);r.act[k].setEffectiveWeight(r.w[k]);r.act[k].timeScale=k==='idle'?1:r.ts}
       if(L){const off=(r.w.idle*L.offI+r.w.walk*L.offW+r.w.run*L.offR)*r.h;r.m.position.y=r.my-off}}
     r.mixer.update(d);
+    /* capangas: socos, mira e defesa por cima da animação de andar/correr */
+    if(r.pose&&r.bn.LeftArm){r.g.updateWorldMatrix(true,false);r.m.getWorldQuaternion(_rfq);const P=r.pose;
+      boneRot(r.bn.LeftArm,_rfq,RAX_X,P.aL*.85);boneRot(r.bn.RightArm,_rfq,RAX_X,P.aR*.85);boneRot(r.bn.LeftForeArm,_rfq,RAX_X,(P.eL+.25)*.8);boneRot(r.bn.RightForeArm,_rfq,RAX_X,(P.eR+.25)*.8)}
     /* gente presa acenando pedindo socorro */
     if(r.wave>.01&&r.bn.LeftArm){r.g.updateWorldMatrix(true,false);r.m.getWorldQuaternion(_rfq);const t=tt*7.5+r.h*9,w=r.wave;
       boneRot(r.bn.LeftArm,_rfq,RAX_Z,w*(2.45+Math.sin(t)*.32));boneRot(r.bn.RightArm,_rfq,RAX_Z,-w*(2.3+Math.sin(t+1.7)*.32));
       boneRot(r.bn.LeftForeArm,_rfq,RAX_Z,w*Math.sin(t)*.35);boneRot(r.bn.RightForeArm,_rfq,RAX_Z,-w*Math.sin(t+1.7)*.35);boneRot(r.bn.Head,_rfq,RAX_X,-w*.25)}}}
 const _mt2=new V();
 /* morte de civil com corpo de verdade: o golpe arremessa, o corpo gira no ar, cai e fica largado (braços e pernas soltos) */
+/* capangas com corpo de verdade: atiradores viram soldados táticos; brigões viram presos/arruaceiros com roupa da cor do grupo */
+function minReal(m,type,col){const T=m.T,v=m.v,gun=type==='gunner',kind=gun?'soldier':'rpm';if(!PPL.T[kind])return;
+  const rb=realBody(kind,{h:(T.scale||1)*(gun?1.82:1.8)}),r=rb.real;r.spd=0;
+  rb.g.traverse(q=>{if(!q.isMesh)return;const mt=q.material,nm=(mt.name||'')+' '+q.name;
+    if(gun)mt.color.multiplyScalar(.55).lerp(new THREE.Color(T.body||0x1a1c22),.35);
+    else if(/Outfit_Top/.test(nm))mt.color.setHex(col!=null?col:(T.body||0xd0500e));else if(/Outfit_Bottom/.test(nm))mt.color.setHex(col!=null?col:(T.pants||T.body||0xc04a0c));else if(/Headwear/.test(nm))q.visible=false});
+  v.g.traverse(o=>{if(o.isMesh||o.isSprite)o.visible=false});v.b.add(rb.g);rb.g.traverse(o=>{if(o.isMesh)o.visible=o.visible!==false&&!/Teeth|EyeLeft|EyeRight/.test(o.name)});
+  if(!gun)rb.g.traverse(o=>{if(o.isMesh&&/Headwear/.test((o.material.name||'')+' '+o.name))o.visible=false});
+  if(gun){let hand=null;r.m.traverse(o=>{if(!hand&&o.isBone&&/RightHand$/.test(o.name))hand=o});if(hand){r.m.updateMatrixWorld(true);const ws=hand.getWorldScale(new V()).x||1;
+    const gn=new THREE.Group();gn.scale.setScalar(1/ws);hand.add(gn);const gm=SM(0x141416,.4,.7);bx(gn,.07,.16,.62,gm,0,-.02,.22,0,false);bx(gn,.06,.2,.08,gm,0,-.14,.04,0,false);cy(gn,.025,.025,.3,gm,0,0,.66,6).rotation.x=PI/2}}
+  r.root=v.g;v.real=r}
 function civFall(c,dt){const v=c.v,r=v.real,p=c.p;
   if(!c.fall){const kd=(c.kd&&c.kd.lengthSq()>.01?c.kd.clone():new V(rand(-1,1),0,rand(-1,1))).setY(0).normalize();const pw=c.kp||1;
     c.fall={v:kd.clone().multiplyScalar(rand(5,9)*pw).setY(rand(3.5,6.5)*pw),a:0,w:rand(5,8)*pw,ground:false,k:0,kd,base:{}};
