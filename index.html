@@ -262,7 +262,7 @@ body.cine #skip{opacity:1}
   <p id="ed"></p><div id="es"></div>
   <button id="next" hidden>Continuar: Edição #2</button><button id="again">Jogar de novo</button><button id="tomenu" class="ghost">Menu</button>
 </div></div>
-<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script><script src="m_doom.js"></script>
+<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script><script src="m_doom.js"></script><script src="m_crowd.js"></script>
 <script src="m_cable.js"></script><script src="m_people.js"></script><script src="m_people2.js"></script><script src="hulk_data.js"></script>
 <script>
 {
@@ -1105,8 +1105,38 @@ function facadeW(st,v){v=v||'night';
       float ox=fract(mm[3].x*0.0731+mm[3].z*0.0419)*${CW};
       if(abs(wn.y)>0.5)vUv=vec2(0.004,0.996);
       else{float u=abs(wn.x)>0.5?wp.z:wp.x;vUv=vec2((u+ox)/${CW},wp.y/${CH});}
-    }`)};
-  m.customProgramCacheKey=()=>'facW'+st;
+      vWPf=wp.xyz;vWNf=wn;
+    }`).replace('#include <common>','#include <common>\nvarying vec3 vWPf;varying vec3 vWNf;');
+    /* janelas com interior de verdade ("interior mapping"): cada janela mostra um cômodo em 3D (paredes, chão, teto, cortina),
+       com reflexo de vidro por cima. A luz acesa vem do mapa de janelas acesas */
+    const R=[[.26,.74,.2,.76],[.14,.86,.14,.78],[.02,.98,.02,.81]][st],cwm=[3.2,3.6,2.6][st],chm=[3.4,3.8,4][st];
+    const f=x=>x.toFixed(3);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec3 vWPf;varying vec3 vWNf;float winM=0.;vec3 roomC=vec3(0.);
+      float hh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}`)
+    .replace('#include <map_fragment>',`#include <map_fragment>
+      { vec3 n=normalize(vWNf);
+        if(abs(n.y)<.5){vec2 cu=vUv*${N}.0;vec2 cid=floor(cu);vec2 fc=fract(cu);float fy=1.-fc.y;float e=.012;
+          if(fc.x>${f(R[0])}+e&&fc.x<${f(R[1])}-e&&fy>${f(R[2])}+e&&fy<${f(R[3])}-e){
+            winM=1.;vec3 T=normalize(cross(vec3(0.,1.,0.),n));vec3 V=normalize(vWPf-cameraPosition);
+            vec3 d=vec3(dot(V,T)/${f(cwm/2)},V.y/${f(chm/2)},dot(V,-n)/${f(cwm/2)});d.z=max(d.z,1e-3);
+            vec3 o=vec3(fc.x*2.-1.,fc.y*2.-1.,0.);float D=2.4+hh(cid+7.)*.8;
+            float tx=(sign(d.x)-o.x)/(abs(d.x)<1e-4?1e-4:d.x),ty=(sign(d.y)-o.y)/(abs(d.y)<1e-4?1e-4:d.y),tz=D/d.z;
+            float t=min(tx,min(ty,tz));vec3 h=o+d*t;float r=hh(cid+floor(vWPf.xz*.013));
+            vec3 wall=mix(vec3(.62,.56,.48),vec3(.78,.74,.66),r);if(r>.8)wall=vec3(.45,.52,.6);
+            vec3 c;
+            if(t==tz){c=wall*.9;float sh=hh(cid+11.);if(sh>.5&&h.y<-.2&&abs(h.x-(sh-.75)*2.)<.5)c*=.35;if(sh<.3&&h.y>-.1&&h.y<.5&&abs(h.x+.3)<.35)c=mix(c,vec3(.2,.25,.3),.8);}
+            else if(t==ty){c=d.y<0.?vec3(.32,.22,.14)*(.7+.6*hh(cid+3.)):vec3(.86,.85,.82);}
+            else c=wall;
+            c*=1.-.5*clamp(h.z/D,0.,1.);
+            float cur=hh(cid+5.);if(cur>.55){float q=(fc.x-${f(R[0])})/${f(R[1]-R[0])};float cw2=.18+.1*cur;if(q<cw2||q>1.-cw2)c=mix(vec3(.75,.68,.55),vec3(.5,.55,.62),hh(cid+9.))*(.75+.25*sin(q*60.));}
+            roomC=c;diffuseColor.rgb=vec3(.015);
+          }}}`)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.04,winM);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,0.,winM);')
+    .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+      if(winM>.5){float fr=pow(1.-abs(dot(normalize(vWPf-cameraPosition),normalize(vWNf))),4.);totalEmissiveRadiance=roomC*(vec3(${v==='day'?'.16,.165,.17':v==='war'?'.02,.015,.01':'.02,.022,.03'})+totalEmissiveRadiance*1.6)*(1.-fr*.85);}`)};
+  m.customProgramCacheKey=()=>'facW'+st+v;
   return m}
 const FAC=[facadeW(0),facadeW(1),facadeW(2)],FACV={night:FAC};function facFor(v){return FACV[v]||(FACV[v]=[0,1,2].map(s=>facadeW(s,v)))}
 function bGeo(){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const uv=g.attributes.uv;for(let i=8;i<16;i++)uv.setXY(i,.5,.992);return g}
@@ -2620,15 +2650,15 @@ function carEnv(){if(CARM.env)return CARM.env;const t=txtTex(256,128,(x,w,h)=>{c
     for(let i=0;i<6;i++){x.fillStyle='rgba(255,250,235,.9)';x.fillRect(rand(0,w),rand(6,24),rand(10,30),3)}});
   t.mapping=THREE.EquirectangularReflectionMapping;return CARM.env=t}
 function carMats(){if(CARM.glass)return CARM;const env=carEnv();
-  CARM.glass=new THREE.MeshPhysicalMaterial({color:0x0a1018,roughness:.04,metalness:.2,clearcoat:1,clearcoatRoughness:.02,envMap:env,envMapIntensity:1.6});
-  CARM.dark=new THREE.MeshStandardMaterial({color:0x121214,roughness:.8,envMap:env,envMapIntensity:.25});
-  CARM.chrome=new THREE.MeshStandardMaterial({color:0xe0e4ea,roughness:.12,metalness:1,envMap:env,envMapIntensity:1.4});
+  CARM.glass=new THREE.MeshPhysicalMaterial({color:0x0a1018,roughness:.03,metalness:.1,clearcoat:1,clearcoatRoughness:.02,envMap:env,envMapIntensity:1.6});
+  CARM.dark=new THREE.MeshStandardMaterial({color:0x121214,roughness:.8,envMapIntensity:.4});
+  CARM.chrome=new THREE.MeshStandardMaterial({color:0xe0e4ea,roughness:.1,metalness:1,envMap:env,envMapIntensity:1.4});
   CARM.head=new THREE.MeshPhysicalMaterial({color:0xfff6dc,emissive:0xfff0c8,emissiveIntensity:1.5,clearcoat:1,roughness:.1});
   CARM.tail=new THREE.MeshPhysicalMaterial({color:0x8a0a08,emissive:0xff1a10,emissiveIntensity:1.2,clearcoat:1,roughness:.15});
   CARM.plate=new THREE.MeshStandardMaterial({map:txtTex(128,40,(x,w,h)=>{x.fillStyle='#f4f0e4';x.fillRect(0,0,w,h);x.strokeStyle='#1a3a8a';x.lineWidth=3;x.strokeRect(2,2,w-4,h-4);x.fillStyle='#1a3a8a';x.font='9px sans-serif';x.textAlign='center';x.fillText('NEW YORK',w/2,11);x.fillStyle='#111';x.font='bold 20px monospace';x.fillText('SNT-'+rnd(100,999),w/2,33)}),roughness:.5});
   return CARM}
 function paintM(c,burnt){const k=c+'_'+(burnt?1:0);if(!CARM[k])CARM[k]=burnt?new THREE.MeshStandardMaterial({color:new THREE.Color(c).multiplyScalar(.35),roughness:.95,metalness:.15}):
-  new THREE.MeshPhysicalMaterial({color:c,roughness:.38,metalness:.45,clearcoat:1,clearcoatRoughness:.06,envMap:carEnv(),envMapIntensity:1.1});return CARM[k]}
+  new THREE.MeshPhysicalMaterial({color:c,roughness:.32,metalness:.35,clearcoat:1,clearcoatRoughness:.04,envMap:carEnv(),envMapIntensity:1.15});return CARM[k]}
 let taxiSignM=null;
 function carModel(c,o){o=o||{};const G=carGeos(),M=carMats(),g=new THREE.Group();
   const add=(geo,m,sh)=>{const x=new THREE.Mesh(geo,m);if(sh){x.castShadow=true;x.receiveShadow=true}g.add(x);return x};
@@ -2666,7 +2696,7 @@ const BLD=CB.filter(b=>!b.prop&&b.w>8&&b.d>8&&b.h>10&&Math.hypot(b.x,b.z)>12);
   for(let i=CARP.length-1;i>=0;i--)if(Math.hypot(CARP[i].x,CARP[i].z)>470)CARP.splice(i,1);
   CARP.forEach(p=>{p.ry+=rnd()<.5?PI:0;col(p.x,p.z,p.ry%PI?4.7:2.1,p.ry%PI?2.1:4.7,1.5)});
   const arr=CARP.map(p=>[p.x,0,p.z,p.ry]);
-  const pm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.38,metalness:.45,clearcoat:1,clearcoatRoughness:.06,envMap:carEnv(),envMapIntensity:1.1});
+  const pm=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.32,metalness:.35,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.1});
   const body=IM(G.paint,pm,arr,true),c=new THREE.Color();CARP.forEach((p,n)=>body.setColorAt(n,c.setHex(pick(cols))));
   IM(G.glass,M.glass,arr);IM(G.dark,M.dark,arr,true);IM(G.chrome,M.chrome,arr);
   IM(G.head,new THREE.MeshStandardMaterial({color:0xd8d0c0,roughness:.15,metalness:.3}),arr);IM(G.tail,new THREE.MeshStandardMaterial({color:0x6a0a08,roughness:.2}),arr);
@@ -3242,13 +3272,34 @@ function crowd(g,n,col,area,opt){const body=new THREE.InstancedMesh(crBodyG,crBo
     P.push(Object.assign({p:p.clone(),home:p.clone(),tgt:p.clone(),ph:rand(0,7),spd:rand(1.4,3.2),yaw:rand(0,7),area},opt||{}))}
   CRW.push({g,body,head,hair,P})}
 const SKINC0=[0xc8a080,0x8a6040,0x5a3a24,0xe0c0a0];const _cq=new THREE.Quaternion(),_ce=new THREE.Euler(),_cs=new V(1,1,1),_cp=new V();
-function updCrowd(dt){for(const C of CRW){if(!C.g.visible)continue;
+/* multidão de verdade: corpos humanos completos (Quaternius, CC0) em poses fixas (parado, andando, torcendo), já reduzidos para ~900 triângulos.
+   Cada pessoa tem roupa na cor do grupo; pele e cabelo ficam com a cor original */
+const CQG={};let CQM=null;
+function cqGeo(k){if(CQG[k])return CQG[k];const d=window.CROWDQ&&CROWDQ[k];if(!d)return null;const u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+  const pb=u8(d.p),ib=u8(d.i),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(pb.buffer),3));
+  g.setAttribute('color',new THREE.BufferAttribute(u8(d.c),4,true));g.setIndex(new THREE.BufferAttribute(new Uint16Array(ib.buffer),1));g.computeVertexNormals();g.computeBoundingSphere();return CQG[k]=g}
+function cqMat(){if(CQM)return CQM;CQM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.82,metalness:0});
+  CQM.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <color_vertex>',`vColor=vec4(1.);
+    #ifdef USE_COLOR_ALPHA
+    vec3 bc=pow(color.rgb,vec3(2.2));vColor=vec4(bc,1.);
+    #ifdef USE_INSTANCING_COLOR
+    vColor.rgb=mix(bc,bc*.45+instanceColor*.42,color.a*.85);
+    #endif
+    #endif`)};CQM.customProgramCacheKey=()=>'crowdQ';return CQM}
+const CQK=['m_suit','m_worker','m_casual','m_hoodie','m_punk','f_casual','f_formal','f_suit','f_worker','f_punk'];
+function crowdQ(C){C.q=1;if(!window.CROWDQ)return;const cheer=C.P.length&&C.P[0].cheer;const poses=cheer?['cheer','idle']:['walk'];const vars=[];
+  for(const k of CQK)for(const ps of poses)if(cqGeo(k+'_'+ps))vars.push(k+'_'+ps);if(!vars.length)return;
+  const cnt=new Array(vars.length).fill(0);C.vi=[];C.vj=[];for(let i=0;i<C.P.length;i++){const v=(Math.random()*vars.length)|0;C.vi.push(v);C.vj.push(cnt[v]++)}
+  const cc=new THREE.Color(),sc=new V();C.vm=vars.map((k,v)=>{if(!cnt[v])return null;const m=new THREE.InstancedMesh(cqGeo(k),cqMat(),cnt[v]);m.frustumCulled=false;m.castShadow=false;m.receiveShadow=true;C.g.add(m);return m});
+  for(let i=0;i<C.P.length;i++){const m=C.vm[C.vi[i]];C.body.getColorAt(i,cc);m.setColorAt(C.vj[i],cc);C.P[i].sc=rand(.93,1.07)}
+  C.body.visible=C.head.visible=C.hair.visible=false;if(C.legs)C.legs.visible=false}
+function updCrowd(dt){for(const C of CRW){if(!C.g.visible)continue;if(!C.q)crowdQ(C);
   for(let i=0;i<C.P.length;i++){const c=C.P[i],p=c.p;let bob=0,lean=0;
     if(c.cheer){c.ph+=dt*6;bob=Math.max(0,Math.sin(c.ph))*.25}
     else{let to=c.tgt.clone().sub(p);to.y=0;const fl=c.flee&&BS.alive&&!BS.dormant&&hDist(p,BS.pos)<30;if(fl){to=p.clone().sub(BS.pos);to.y=0;to.setLength(8)}
       if(to.length()<.6)c.tgt=c.area();else{const v=Math.min(to.length(),c.spd*dt*(fl?2.4:1));to.normalize();p.addScaledVector(to,v);c.yaw=Math.atan2(to.x,to.z);c.ph+=dt*c.spd*3.2;bob=Math.abs(Math.sin(c.ph))*.07;lean=fl?.25:.06}}
-    _cq.setFromEuler(_ce.set(lean,c.yaw,0));_m.compose(_cp.set(p.x,p.y+bob,p.z),_cq,_cs);C.body.setMatrixAt(i,_m);C.head.setMatrixAt(i,_m);C.hair.setMatrixAt(i,_m);if(C.legs)C.legs.setMatrixAt(i,_m)}if(C.legs)C.legs.instanceMatrix.needsUpdate=true;
-  C.body.instanceMatrix.needsUpdate=C.head.instanceMatrix.needsUpdate=C.hair.instanceMatrix.needsUpdate=true}}
+    _cq.setFromEuler(_ce.set(lean,c.yaw,0));_m.compose(_cp.set(p.x,p.y+bob,p.z),_cq,c.sc?_cs.setScalar(c.sc):_cs.setScalar(1));if(C.vm){C.vm[C.vi[i]].setMatrixAt(C.vj[i],_m);continue}C.body.setMatrixAt(i,_m);C.head.setMatrixAt(i,_m);C.hair.setMatrixAt(i,_m);if(C.legs)C.legs.setMatrixAt(i,_m)}if(C.legs)C.legs.instanceMatrix.needsUpdate=true;
+  if(C.vm){for(const m of C.vm)if(m)m.instanceMatrix.needsUpdate=true;continue}C.body.instanceMatrix.needsUpdate=C.head.instanceMatrix.needsUpdate=C.hair.instanceMatrix.needsUpdate=true}}
 
 function S_go(ch,title,lines,pf,label,o,near,after){return{enter(){if(ch){clearDlg();chapter(ch,title)}hideBeast();lines.forEach(l=>say(l[0],l[1],l[2]));const p=typeof pf==='function'?pf():pf.clone();STORY.gp=p;setWp(p,label);obj(o)},
   check(){return H.pos.distanceTo(STORY.gp)<(near||14)},done(){setWp(null);if(after)after()}}}
