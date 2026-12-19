@@ -262,7 +262,7 @@ body.cine #skip{opacity:1}
   <p id="ed"></p><div id="es"></div>
   <button id="next" hidden>Continuar: Edição #2</button><button id="again">Jogar de novo</button><button id="tomenu" class="ghost">Menu</button>
 </div></div>
-<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script><script src="m_doom.js"></script><script src="m_crowd.js"></script>
+<script src="three.min.js"></script><script src="fbxlib.js"></script><script src="sentry_assets.js"></script><script src="gltflib.js"></script><script src="m_thor.js"></script><script src="m_hulk.js"></script><script src="m_carn.js"></script><script src="m_meph.js"></script><script src="m_gob.js"></script><script src="m_cap.js"></script><script src="m_doom.js"></script><script src="m_crowd.js"></script><script src="m_ground.js"></script>
 <script src="m_cable.js"></script><script src="m_people.js"></script><script src="m_people2.js"></script><script src="hulk_data.js"></script>
 <script>
 {
@@ -1144,6 +1144,39 @@ function bGeo(){const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);const u
 const cityGround=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.MeshStandardMaterial({map:asphT,bumpMap:asphB,bumpScale:.08,roughness:.4,metalness:.25,color:0x9aa0aa}));
 cityGround.rotation.x=-PI/2;cityGround.receiveShadow=true;CITY.add(cityGround);
 const pave=new THREE.Mesh(new THREE.PlaneGeometry(178,178),new THREE.MeshStandardMaterial({map:tex(paveC,22,22),roughness:.55,metalness:.1}));pave.rotation.x=-PI/2;pave.position.y=.05;pave.receiveShadow=true;CITY.add(pave);
+/* chão realista: texturas PBR geradas em alta resolução (cor, relevo e aspereza), com variação grande para não repetir,
+   manchas e poças de verdade quando chove (a poça fica lisa e espelha a cidade) */
+function gtx(k,srgb,rep){const d=window.GTEX&&GTEX[k];if(!d)return null;const t=new THREE.Texture();const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src=d;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);if(srgb)t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(16,R.capabilities.getMaxAnisotropy());return t}
+const GWET={value:0};
+function pbrGround(mat,k,rep,o){o=o||{};const c=gtx(k+'_c',true,rep);if(!c)return mat;mat.map=c;mat.normalMap=gtx(k+'_n',false,rep);mat.roughnessMap=gtx(k+'_r',false,rep);
+  mat.bumpMap=null;mat.color.setHex(o.col||0xffffff);mat.roughness=1;mat.metalness=0;mat.normalScale.set(o.ns||1,o.ns||1);const pud=o.pud||0,mac=o.mac==null?.35:o.mac;
+  mat.onBeforeCompile=sh=>{sh.uniforms.uWet=GWET;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vGW;').replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
+      { vec4 gw=vec4(transformed,1.);
+        #ifdef USE_INSTANCING
+        gw=instanceMatrix*gw;
+        #endif
+        vGW=(modelMatrix*gw).xz; }`);
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec2 vGW;uniform float uWet;float pudM=0.;
+      float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.5),b=fract(sin(dot(i+vec2(1,0),vec2(127.1,311.7)))*43758.5),
+        c=fract(sin(dot(i+vec2(0,1),vec2(127.1,311.7)))*43758.5),d=fract(sin(dot(i+vec2(1,1),vec2(127.1,311.7)))*43758.5);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}
+      float gf(vec2 p){return gn(p)*.5+gn(p*2.03)*.25+gn(p*4.1)*.125+gn(p*8.3)*.0625;}`)
+    .replace('#include <map_fragment>',`#ifdef USE_MAP
+      vec4 tA=texture2D(map,vUv);vec2 uv2=mat2(.8,-.6,.6,.8)*vUv*.73+vec2(.37,.11);vec4 tB=texture2D(map,uv2);
+      float bl=smoothstep(.38,.62,gf(vGW*.045));vec4 sampledDiffuseColor=mix(tA,tB,bl);
+      float mac=gf(vGW*.012);float mac2=gf(vGW*.11+7.);
+      sampledDiffuseColor.rgb*=1.+(${mac.toFixed(2)})*(mac-.5)*1.6-(${mac.toFixed(2)})*.35*smoothstep(.62,.8,mac2);
+      diffuseColor*=sampledDiffuseColor;
+      #endif
+      pudM=uWet*${pud.toFixed(2)}*smoothstep(.56,.64,gf(vGW*.06)*.75+gf(vGW*.35)*.35);diffuseColor.rgb*=1.-pudM*.45;`)
+    .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
+      roughnessFactor=mix(roughnessFactor*(1.-uWet*.45),.03,pudM);`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      normal=normalize(mix(normal,normalize(vNormal),pudM*.95+uWet*.25));`)};
+  mat.customProgramCacheKey=()=>'pbrG'+k;mat.needsUpdate=true;return mat}
+pbrGround(cityGround.material,'asph',1200,{pud:1,mac:.4,ns:1.1,col:0x6a6a70});pbrGround(pave.material,'pave',89,{pud:.6,mac:.25,col:0x9a9a9a});
 /* quarteirões e prédios */
 const BL=[[],[],[]],SW=[],LPOS=[],CARP=[];
 for(let i=-CN;i<=CN;i++)for(let j=-CN;j<=CN;j++){
@@ -1159,7 +1192,7 @@ for(let i=-CN;i<=CN;i++)for(let j=-CN;j<=CN;j++){
 const BIM=BL.map((arr,k)=>{const im=new THREE.InstancedMesh(bGeo(),FAC[k],arr.length);const c=new THREE.Color();
   arr.forEach((b,n)=>{_m.compose(new V(b.x,0,b.z),_q.identity(),new V(b.w,b.h,b.d));im.setMatrixAt(n,_m);im.setColorAt(n,c.setHSL(rnd(.05,.62),rnd(.03,.14),rnd(.6,.9)))});
   im.castShadow=im.receiveShadow=true;CITY.add(im);return im});
-const SWIM=new THREE.InstancedMesh(new THREE.BoxGeometry(46,.3,46),new THREE.MeshStandardMaterial({map:concT,roughness:.85,color:0x9a9aa0}),SW.length);
+const SWIM=new THREE.InstancedMesh(new THREE.BoxGeometry(46,.3,46),pbrGround(new THREE.MeshStandardMaterial({map:concT,roughness:.85,color:0x9a9aa0}),'conc',15.333,{pud:.35,mac:.3,ns:.9,col:0xa8a8a8}),SW.length);
 SW.forEach(([x,z],n)=>{_m.compose(new V(x,.15,z),_q.identity(),_one);SWIM.setMatrixAt(n,_m)});SWIM.receiveShadow=true;CITY.add(SWIM);
 /* telhados: caixas de ar, caixas d'água, antenas com luz vermelha */
 {const ac=[],tk=[],an=[],red=[];
@@ -2705,7 +2738,10 @@ const BLD=CB.filter(b=>!b.prop&&b.w>8&&b.d>8&&b.h>10&&Math.hypot(b.x,b.z)>12);
 {const st=[],stop=[];for(let i=-CN-1;i<=CN;i++)for(let j=-CN-1;j<=CN;j++){if(Math.hypot(i,j)>9)continue;const X=(i+.5)*CP,Z=(j+.5)*CP;
     for(let k=-6;k<=6;k++){const o=k*1.25;st.push([X+o,.035,Z+11,0],[X+o,.035,Z-11,0],[X+11,.035,Z+o,PI/2],[X-11,.035,Z+o,PI/2])}
     stop.push([X+4.5,.035,Z+13.4,0],[X-4.5,.035,Z-13.4,0],[X+13.4,.035,Z-4.5,PI/2],[X-13.4,.035,Z+4.5,PI/2])}
-  const zg=new THREE.PlaneGeometry(.7,3.4);zg.rotateX(-PI/2);const wm=new THREE.MeshStandardMaterial({color:0xd8d4c8,roughness:.7,emissive:0x1a1a18});
+  const zg=new THREE.PlaneGeometry(.7,3.4);zg.rotateX(-PI/2);const wornC=cnv(256,256,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);const id=x.getImageData(0,0,w,h),d=id.data;
+    for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=(y*w+X)*4,n=Math.sin(X*.09+Math.sin(y*.05)*3)*.5+Math.sin(y*.13+X*.02)*.5+(rnd()-.5)*1.6;const a=n>.85?0:n>.55?140:255;d[i+3]=a;const g=225+rnd(-25,15);d[i]=g;d[i+1]=g-3;d[i+2]=g-10}x.putImageData(id,0,0);
+    x.globalCompositeOperation='destination-out';for(let i=0;i<60;i++){x.globalAlpha=rnd(.3,1);x.beginPath();x.ellipse(rnd(0,w),rnd(0,h),rnd(2,14),rnd(1,6),rnd(0,3),0,7);x.fill()}x.globalCompositeOperation='source-over';x.globalAlpha=1});
+  const wm=new THREE.MeshStandardMaterial({color:0xb8b4aa,roughness:.75,map:tex(wornC,1,1),alphaTest:.35,transparent:false});
   IM(zg,wm,st);const sg=new THREE.PlaneGeometry(8.6,.45);sg.rotateX(-PI/2);IM(sg,wm,stop)}
 /* ---------- calçadas: árvores, bancos, lixeiras, caixas de jornal, pontos de ônibus, placas de rua ---------- */
 {const tr=[],pit=[],bn=[],ts=[],nb=[],nbC=[],sh=[],ad=[],gl=[],sgn=[],scf=[],scP=[];
@@ -5717,7 +5753,7 @@ const LFXT={
 function lookFX(n){const L=LFXT[n]||LFXT.night,O=LOOKS[n];if(!O)return;LFX.hl=L.hl;
   if(O.mi0==null){O.mi0=O.mi;O.hi0=O.hi}O.mi=O.mi0*L.sun;O.hi=O.hi0*L.hemi;moon.intensity=O.mi;
   moon.shadow.normalBias=.035;moon.shadow.bias=-.0004;if(moon.shadow.camera.far<700){moon.shadow.camera.far=700;moon.shadow.camera.updateProjectionMatrix()}
-  try{const m=cityGround.material;m.roughness=.4+(1-L.wet)*.48;m.metalness=.25*L.wet+.03;m.bumpScale=.08+(1-L.wet)*.05;
+  try{const m=cityGround.material;GWET.value=L.wet||0;if(!m.roughnessMap){m.roughness=.4+(1-L.wet)*.48;m.metalness=.25*L.wet+.03;m.bumpScale=.08+(1-L.wet)*.05}
     poolIM.material.opacity=L.lamps?.3:0;poolIM.visible=!!L.lamps;headIM.material.color.setHex(L.lamps?0xffdcaa:0x9a9890)}catch(e){}}
 const SUND=new V(40,90,25),_su=new V(),_sv2=new V(),_sd=new V();
 function sunFollow(p){const C=moon.shadow.camera,ts=(C.right-C.left)/moon.shadow.mapSize.x;
