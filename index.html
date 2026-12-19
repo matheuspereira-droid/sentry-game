@@ -1232,6 +1232,14 @@ SW.forEach(([x,z],n)=>{_m.compose(new V(x,.15,z),_q.identity(),_one);SWIM.setMat
     window.ADB={am,boards};const ua=ag.attributes.uv;
     window.updAds=dt=>{tick.offset.x+=dt*.05;let ch=false;for(const a of boards){if(!a.sw)continue;a.t-=dt;if(a.t<0){a.t=6+Math.random()*5;a.ad=(a.ad+1+Math.floor(Math.random()*11))%12;const [u0,v0,u1,v1]=cellUV(a.ad);
         const uv=[[u0,v0],[u1,v0],[u1,v1],[u0,v0],[u1,v1],[u0,v1]];for(let k=0;k<6;k++)ua.setXY(a.o/2+k,uv[k][0],uv[k][1]);ch=true}}if(ch)ua.needsUpdate=true}}}
+/* luz das vitrines caindo na calçada à noite (uma malha só para a cidade toda) */
+{const P=[],U=[];const quad=(cx,cz,ry,w,d)=>{const c=Math.cos(ry),s2=Math.sin(ry);const pts=[[-w/2,0],[w/2,0],[w/2,d],[-w/2,0],[w/2,d],[-w/2,d]],uv=[[0,1],[1,1],[1,0],[0,1],[1,0],[0,0]];
+    pts.forEach(([a,b],k)=>{P.push(cx+a*c+b*s2,.33,cz-a*s2+b*c);U.push(uv[k][0],uv[k][1])})};
+  for(const [cx,cz] of SW){if(Math.hypot(cx,cz)>7*CP)continue;quad(cx,cz+20.2,0,38,3.2);quad(cx,cz-20.2,PI,38,3.2);quad(cx+20.2,cz,PI/2,38,3.2);quad(cx-20.2,cz,-PI/2,38,3.2)}
+  const t=txtTex(64,64,(x,w,h)=>{const g=x.createLinearGradient(0,h,0,0);g.addColorStop(0,'rgba(255,190,120,1)');g.addColorStop(.5,'rgba(255,170,100,.35)');g.addColorStop(1,'rgba(255,160,90,0)');x.fillStyle=g;x.fillRect(0,0,w,h);
+    const gx=x.createLinearGradient(0,0,w,0);x.globalCompositeOperation='destination-in';gx.addColorStop(0,'rgba(0,0,0,0)');gx.addColorStop(.06,'#000');gx.addColorStop(.94,'#000');gx.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gx;x.fillRect(0,0,w,h)});
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.computeBoundingSphere();
+  const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.8,toneMapped:false,polygonOffset:true,polygonOffsetFactor:-2}));m.renderOrder=2;CITY.add(m);window.SHOPGLOW=m}
 /* coroas: pirâmide de metal, agulha com antena ou topo escalonado, com faixa de luz colorida à noite */
 {const M4c=(x,y,z,rx,ry,rz)=>new THREE.Matrix4().compose(new V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx||0,ry||0,rz||0)),new V(1,1,1));const parts=[],glow=[[],[],[]];for(const c of CROWN){const r=Math.min(c.w,c.d)/2,t=brn(),k=Math.floor(brn()*3);
     if(t<.4){parts.push([new THREE.ConeGeometry(r*1.38,r*2.2,4,1),M4c(c.x,c.y+r*1.1,c.z,0,PI/4,0)]);glow[k].push([new THREE.CylinderGeometry(r*1.02,r*1.02,1.2,4,1,true),M4c(c.x,c.y+.7,c.z,0,PI/4,0)])}
@@ -2380,7 +2388,7 @@ const LOOKS={
 };
 let LOOK=LOOKS.forest;
 function setLook(n){LOOK=LOOKS[n];window.__lookN=n;try{postLook(n);lookFX(n)}catch(_){}try{skyLook(n)}catch(_){}FOG.setHex(LOOK.fog);S.fog.density=LOOK.d;hemi.color.setHex(LOOK.hs);hemi.groundColor.setHex(LOOK.hg);moon.color.setHex(LOOK.mc);moon.intensity=LOOK.mi;rain.visible=LOOK.rain;
-  {const fv=facFor({war:'war',day:'day',dark:'dark'}[n]||'night');BIM.forEach((im,k)=>{im.material=fv[k]});fv.forEach(m=>m.emissiveIntensity=LOOK.win!=null?LOOK.win:1.15)}try{(window.CROWNL||[]).forEach(m=>{if(m)m.material.emissiveIntensity=LOOK.win!=null?.25:2.2})}catch(_){}lgPts.material.opacity=LOOK.win!=null?.15:.75;flashL=0}
+  {const fv=facFor({war:'war',day:'day',dark:'dark'}[n]||'night');BIM.forEach((im,k)=>{im.material=fv[k]});fv.forEach(m=>m.emissiveIntensity=LOOK.win!=null?LOOK.win:1.15)}try{(window.CROWNL||[]).forEach(m=>{if(m)m.material.emissiveIntensity=LOOK.win!=null?.25:2.2});if(window.SHOPGLOW)SHOPGLOW.visible=!!LOOK.light}catch(_){}lgPts.material.opacity=LOOK.win!=null?.15:.75;flashL=0}
 /* Asgard flutuando e pedras caindo (Edição #7) */
 const ASG=new THREE.Group();ASG.visible=false;ASG.position.set(40,175,-420);S.add(ASG);
 { /* Asgard: ilha de rocha flutuando, cidade dourada, palácio de Odin, Bifrost e cachoeiras caindo no vazio */
@@ -3406,6 +3414,11 @@ function lifeBuild(){if(LIFE.built)return;LIFE.built=1;CITY.add(LIFE.g);const G=
     ln.cars.push(car);LIFE.cars.push(car)}});
   /* ônibus em índice próprio, caminhões em outro */
   let ib=0,it=0;for(const car of LIFE.cars)if(car.big===1){car.ib=ib++;car.col=pick([0x1a4aa0,0xe0e0e0,0xc8a020])}else if(car.big===2){car.it=it++;car.col=pick([0xe8e8e8,0x8a1c1c,0x2a2a2a,0x1c4a2a])}
+  {const ht=txtTex(64,128,(x,w,h)=>{x.clearRect(0,0,w,h);for(const sx of[.3,.7]){const g=x.createRadialGradient(w*sx,h,1,w*sx,h*.95,h*.85);g.addColorStop(0,'rgba(255,245,220,.9)');g.addColorStop(.35,'rgba(255,235,200,.35)');g.addColorStop(1,'rgba(255,230,190,0)');x.fillStyle=g;x.beginPath();x.moveTo(w*sx,h);x.lineTo(w*sx-w*.42,0);x.lineTo(w*sx+w*.42,0);x.closePath();x.fill()}});
+    const tt=txtTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(w/2,h/2,1,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,40,20,1)');g.addColorStop(1,'rgba(255,20,10,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+    const hg=new THREE.PlaneGeometry(4.2,10);hg.rotateX(-PI/2);hg.rotateY(PI);hg.translate(0,.06,7.4);const tg=new THREE.PlaneGeometry(2.6,2);tg.rotateX(-PI/2);tg.translate(0,.06,-3.2);
+    const mk=(g,t,o)=>{const m=new THREE.InstancedMesh(g,new THREE.MeshBasicMaterial({map:t,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:o,toneMapped:false}),N);m.frustumCulled=false;m.renderOrder=3;LIFE.g.add(m);return m};
+    LIFE.beam=mk(hg,ht,.5);LIFE.tglow=mk(tg,tt,.45)}
   LIFE.nCar=ci;LIFE.big[0].count=LIFE.big[1].count=ib;LIFE.big[3].count=LIFE.big[4].count=it;LIFE.big[2].count=ib+it;LIFE.ib=ib;
   /* pedestres: corpos da multidão (pose andando) dando a volta nos quarteirões pela calçada */
   if(window.CROWDQ){const vars=CQK.map(k=>k+'_walk').filter(k=>cqGeo(k));const blocks=SW.filter(([x,z])=>Math.hypot(x,z)<4.2*CP);const NP=620;
@@ -3416,7 +3429,7 @@ function lifeBuild(){if(LIFE.built)return;LIFE.built=1;CITY.add(LIFE.g);const G=
 const _lcc=new THREE.Color();
 const _lfq=new THREE.Quaternion(),_lfs=new V(),_lfp=new V(),_lfup=new V(0,1,0);
 function lifeOn(on){if(on)lifeBuild();LIFE.on=on;LIFE.g.visible=on}
-function updLife(dt){if(!LIFE.on||!LIFE.g.visible)return;LIFE.t+=dt;let kb=0,kt=0;const kc=[0,0,0];const L=LIFE.L,ph=LIFE.t%28,gx=ph<12,gz=ph>=14&&ph<26;const park5=ED===5;
+function updLife(dt){if(!LIFE.on||!LIFE.g.visible)return;LIFE.t+=dt;let kb=0,kt=0;const kc=[0,0,0];LIFE.bk=0;const L=LIFE.L,ph=LIFE.t%28,gx=ph<12,gz=ph>=14&&ph<26;const park5=ED===5;
   for(const ln of LIFE.lanes){const cs=ln.cars;cs.sort((a,b)=>(a.s-b.s)*ln.d);
     for(let i=cs.length-1;i>=0;i--){const car=cs[i],ah=cs[i+1];let tv=car.vmax;
       if(ah){let gap=(ah.s-car.s)*ln.d;if(gap<0)gap+=2*L;tv=Math.min(tv,Math.max(0,(gap-car.len*.5-ah.len*.5-2.5)*1.2))}
@@ -3428,9 +3441,11 @@ function updLife(dt){if(!LIFE.on||!LIFE.g.visible)return;LIFE.t+=dt;let kb=0,kt=
       const x=ln.ax==='x'?car.s:ln.c,z=ln.ax==='x'?ln.c:car.s;const hide=(Math.abs(x)<100&&Math.abs(z)<100)||(park5&&Math.abs(ln.rc+32)<4&&ln.ax==='z')||hDist(_lfp.set(x,0,z),H.pos)>300;
       const yaw=ln.ax==='x'?(ln.d>0?PI/2:-PI/2):(ln.d>0?0:PI);_lfq.setFromAxisAngle(_lfup,yaw);
       if(hide)continue;
+      if(LIFE.bk<LIFE.beam.instanceMatrix.count){_lfs.set(1,1,1);_m.compose(_lfp.set(ln.ax==='x'?car.s:ln.c,0,ln.ax==='x'?ln.c:car.s),_lfq,_lfs);LIFE.beam.setMatrixAt(LIFE.bk,_m);LIFE.tglow.setMatrixAt(LIFE.bk,_m);LIFE.bk++}
       if(car.big===0){_lfs.set(1,1,1);_m.compose(_lfp.set(x,0,z),_lfq,_lfs);const st=LIFE.sets[car.ty],k=kc[car.ty]++;for(const m of st)m.setMatrixAt(k,_m);st[0].setColorAt(k,_lcc.setHex(car.col))}
       else{_lfs.set(1,1,1);_m.compose(_lfp.set(x,0,z),_lfq,_lfs);if(car.big===1){LIFE.big[0].setMatrixAt(kb,_m);LIFE.big[1].setMatrixAt(kb,_m);LIFE.big[0].setColorAt(kb,_lcc.setHex(car.col));kb++}
         else{LIFE.big[3].setMatrixAt(kt,_m);LIFE.big[4].setMatrixAt(kt,_m);LIFE.big[3].setColorAt(kt,_lcc.setHex(car.col));kt++}LIFE.big[2].setMatrixAt(kb+kt-1,_m)}}}
+  {const nt=!!(typeof LOOK!=='undefined'&&LOOK&&LOOK.light);LIFE.beam.visible=LIFE.tglow.visible=nt;if(nt){LIFE.beam.count=LIFE.tglow.count=LIFE.bk;LIFE.beam.instanceMatrix.needsUpdate=LIFE.tglow.instanceMatrix.needsUpdate=true}}
   LIFE.sets.forEach((st,i)=>{st.forEach(m=>m.count=kc[i]);if(st[0].instanceColor)st[0].instanceColor.needsUpdate=true});LIFE.big[0].count=LIFE.big[1].count=kb;LIFE.big[3].count=LIFE.big[4].count=kt;LIFE.big[2].count=kb+kt;[0,3].forEach(i=>{if(LIFE.big[i].instanceColor)LIFE.big[i].instanceColor.needsUpdate=true});
   for(const st of LIFE.sets)for(const m of st)m.instanceMatrix.needsUpdate=true;for(const m of LIFE.big)m.instanceMatrix.needsUpdate=true;
   if(LIFE.pm){const kp=LIFE.pm.map(()=>0);for(const p of LIFE.peds){p.t=(p.t+p.sp*dt*p.dir+4)%4;const sd=Math.floor(p.t),f=p.t-sd,o=p.off,a=-o+f*2*o;let x,z,yaw;
