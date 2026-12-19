@@ -302,6 +302,9 @@ if(POST.on){try{
   R.toneMapping=THREE.NoToneMapping;
   const HT=THREE.HalfFloatType;
   POST.main=new THREE.WebGLRenderTarget(4,4,{type:HT,samples:(navigator.maxTouchPoints>1||matchMedia('(pointer:coarse)').matches)?2:4});
+  POST.main.depthTexture=new THREE.DepthTexture(4,4);POST.main.depthTexture.type=THREE.UnsignedIntType;
+  const LBT=()=>{const t=new THREE.WebGLRenderTarget(4,4,{depthBuffer:false});t.texture.minFilter=t.texture.magFilter=THREE.LinearFilter;t.texture.generateMipmaps=false;return t};
+  POST.ao=LBT();POST.ao2=LBT();POST.ray=new THREE.WebGLRenderTarget(4,4,{type:HT,depthBuffer:false});POST.ray.texture.minFilter=POST.ray.texture.magFilter=THREE.LinearFilter;
   for(let i=0;i<5;i++){const t=new THREE.WebGLRenderTarget(4,4,{type:HT,depthBuffer:false});t.texture.minFilter=t.texture.magFilter=THREE.LinearFilter;POST.mips.push(t)}
   POST.cam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);POST.sc=new THREE.Scene();
   POST.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2));POST.quad.frustumCulled=false;POST.sc.add(POST.quad);
@@ -318,14 +321,39 @@ if(POST.on){try{
     vec3 c=texture2D(tex,vUv+vec2(-h.x*2.,0.)).rgb+texture2D(tex,vUv+vec2(-h.x,h.y)).rgb*2.+texture2D(tex,vUv+vec2(0.,h.y*2.)).rgb+texture2D(tex,vUv+vec2(h.x,h.y)).rgb*2.
      +texture2D(tex,vUv+vec2(h.x*2.,0.)).rgb+texture2D(tex,vUv+vec2(h.x,-h.y)).rgb*2.+texture2D(tex,vUv+vec2(0.,-h.y*2.)).rgb+texture2D(tex,vUv+vec2(-h.x,-h.y)).rgb*2.;gl_FragColor=vec4(c/12.*w,1.);}`,
     {tex:{value:null},px:{value:new THREE.Vector2()},w:{value:1}},{blending:THREE.AdditiveBlending,transparent:true});
+  /* oclusão de ambiente (SSAO): cantos, frestas e o chão perto das paredes e pessoas ficam mais escuros, como na vida real */
+  POST.aoM=mk(`uniform sampler2D dep;uniform float near,far,rad,inten;uniform vec2 pj;varying vec2 vUv;
+    float vz(vec2 uv){float d=texture2D(dep,uv).x*2.-1.;return 2.*near*far/(far+near-d*(far-near));}
+    vec3 vp(vec2 uv){float z=vz(uv);return vec3((uv*2.-1.)*pj*z,-z);}
+    float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+    void main(){float d=texture2D(dep,vUv).x;if(d>.99995){gl_FragColor=vec4(1.);return;}
+      vec3 P=vp(vUv);vec3 N=normalize(cross(dFdx(P),dFdy(P)));if(dot(N,P)>0.)N=-N;
+      float z=-P.z;vec2 r=vec2(rad/(z*pj.x*2.),rad/(z*pj.y*2.));r=min(r,vec2(.12));
+      float a0=h(gl_FragCoord.xy)*6.2831,occ=0.;
+      for(int i=0;i<10;i++){float t=(float(i)+.5)/10.;float a=a0+float(i)*2.39996;vec2 o=vec2(cos(a),sin(a))*r*(.15+t*.85);
+        vec3 v=vp(vUv+o)-P;float l=length(v);occ+=max(0.,dot(N,v/max(l,1e-4))-.12)*(1.-smoothstep(rad*.6,rad*1.8,l));}
+      float ao=1.-inten*occ/10.*(1.-smoothstep(90.,220.,z));gl_FragColor=vec4(vec3(clamp(ao,0.,1.)),1.);}`,
+    {dep:{value:null},near:{value:.1},far:{value:1000},rad:{value:1.4},inten:{value:1.6},pj:{value:new THREE.Vector2(1,1)}},{extensions:{derivatives:true}});
+  POST.aoB=mk(`uniform sampler2D tex,dep;uniform vec2 dir;uniform float near,far;varying vec2 vUv;
+    float vz(vec2 uv){float d=texture2D(dep,uv).x*2.-1.;return 2.*near*far/(far+near-d*(far-near));}
+    void main(){float z0=vz(vUv),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 uv=vUv+dir*float(i);float k=exp(-abs(vz(uv)-z0)/(z0*.04+.05))*(4.-abs(float(i)));s+=texture2D(tex,uv).r*k;w+=k;}
+      gl_FragColor=vec4(vec3(s/max(w,1e-4)),1.);}`,{tex:{value:null},dep:{value:null},dir:{value:new THREE.Vector2()},near:{value:.1},far:{value:1000}});
+  /* raios de sol (luz atravessando a neblina e os prédios), a partir das partes claras perto do sol */
+  POST.rayM=mk(`uniform sampler2D tex,dep;uniform vec2 sp;uniform float dens;varying vec2 vUv;
+    void main(){vec2 d=(vUv-sp)/40.*dens;vec2 uv=vUv;vec3 c=vec3(0.);float il=1.;
+      for(int i=0;i<40;i++){uv-=d;vec2 q=clamp(uv,0.,1.);float sky=step(.9999,texture2D(dep,q).x);c+=texture2D(tex,q).rgb*sky*il;il*=.965;}
+      gl_FragColor=vec4(c/40.,1.);}`,{tex:{value:null},dep:{value:null},sp:{value:new THREE.Vector2(.5,.5)},dens:{value:1}});
   /* 3) junta tudo: cena + brilho, ACES, cor da fase, vinheta, granulado e dither */
-  POST.fin=mk(`uniform sampler2D tex,blm;uniform float uBloom,uExp,uSat,uCon,uVig,uGrain,uT,uAsp;uniform vec3 uLift,uGain;varying vec2 vUv;
+  POST.fin=mk(`uniform sampler2D tex,blm,aoT,rayT;uniform float uAO,uRay,uSharp;uniform vec2 uPx;uniform vec3 uRayC;uniform float uBloom,uExp,uSat,uCon,uVig,uGrain,uT,uAsp;uniform vec3 uLift,uGain;varying vec2 vUv;
     vec3 fit(vec3 v){vec3 a=v*(v+.0245786)-.000090537;vec3 b=v*(.983729*v+.4329510)+.238081;return a/b;}
     vec3 aces(vec3 c){const mat3 I=mat3(vec3(.59719,.07600,.02840),vec3(.35458,.90834,.13383),vec3(.04823,.01566,.83777));
       const mat3 O=mat3(vec3(1.60475,-.10208,-.00327),vec3(-.53108,1.10813,-.07276),vec3(-.07367,-.00605,1.07602));c*=uExp/.6;return clamp(O*fit(I*c),0.,1.);}
     vec3 srgb(vec3 c){return mix(c*12.92,1.055*pow(c,vec3(.41666))-.055,step(.0031308,c));}
     float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-    void main(){vec3 c=texture2D(tex,vUv).rgb+texture2D(blm,vUv).rgb*uBloom;
+    void main(){vec3 c0=texture2D(tex,vUv).rgb;
+      vec3 nb=texture2D(tex,vUv+vec2(uPx.x,0.)).rgb+texture2D(tex,vUv-vec2(uPx.x,0.)).rgb+texture2D(tex,vUv+vec2(0.,uPx.y)).rgb+texture2D(tex,vUv-vec2(0.,uPx.y)).rgb;
+      vec3 df=c0-nb*.25;c0=max(c0+clamp(df,-.25*c0-.02,.25*c0+.02)*uSharp,0.);
+      vec3 c=c0*mix(1.,texture2D(aoT,vUv).r,uAO)+texture2D(blm,vUv).rgb*uBloom+texture2D(rayT,vUv).rgb*uRayC*uRay;
       c=aces(c);
       c=uGain*(c+uLift*(1.-c));
       float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,uSat),0.);
@@ -335,31 +363,32 @@ if(POST.on){try{
       float n=h(floor(gl_FragCoord.xy*.75)+floor(uT*24.)*vec2(17.3,41.9))-.5;c+=n*uGrain*(1.1-c);
       c+=(h(gl_FragCoord.xy+fract(uT)*91.)-.5)/255.;
       gl_FragColor=vec4(c,1.);}`,
-    {tex:{value:null},blm:{value:null},uBloom:{value:.3},uExp:{value:1},uSat:{value:1},uCon:{value:1},uVig:{value:.5},uGrain:{value:.04},uT:{value:0},uAsp:{value:1},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3(1,1,1)}});
+    {tex:{value:null},blm:{value:null},aoT:{value:null},rayT:{value:null},uAO:{value:0},uRay:{value:0},uRayC:{value:new THREE.Vector3(1,.9,.75)},uSharp:{value:.3},uPx:{value:new THREE.Vector2(1,1)},uBloom:{value:.3},uExp:{value:1},uSat:{value:1},uCon:{value:1},uVig:{value:.5},uGrain:{value:.04},uT:{value:0},uAsp:{value:1},uLift:{value:new THREE.Vector3()},uGain:{value:new THREE.Vector3(1,1,1)}});
   /* o compile antecipado tem de mirar a imagem HDR, senão os shaders seriam montados de novo no primeiro quadro (engasgo) */
   const cmp=R.compile.bind(R);R.compile=(s,c)=>{const o=R.getRenderTarget();R.setRenderTarget(POST.main);try{return cmp(s,c)}finally{R.setRenderTarget(o)}};
 }catch(e){console.warn('pós-processamento desligado',e);POST.on=false;R.toneMapping=THREE.ACESFilmicToneMapping}}
 if(!POST.on){R.toneMapping=THREE.ACESFilmicToneMapping}
-const _pv=new THREE.Vector2();
-function postSize(){R.getDrawingBufferSize(_pv);const w=Math.max(4,_pv.x|0),h=Math.max(4,_pv.y|0);if(w===POST.w&&h===POST.h)return;POST.w=w;POST.h=h;POST.main.setSize(w,h);
+const _pv=new THREE.Vector2(),_rv=new THREE.Vector3(),_rv2=new THREE.Vector3(),_rv3=new THREE.Vector3();
+if(POST.on){POST.white=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);POST.white.needsUpdate=true;POST.black=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);POST.black.needsUpdate=true}
+function postSize(){R.getDrawingBufferSize(_pv);const w=Math.max(4,_pv.x|0),h=Math.max(4,_pv.y|0);if(w===POST.w&&h===POST.h)return;POST.w=w;POST.h=h;POST.main.setSize(w,h);POST.ao.setSize(w>>1,h>>1);POST.ao2.setSize(w>>1,h>>1);POST.ray.setSize(w>>2,h>>2);
   let mw=w>>1,mh=h>>1;for(const t of POST.mips){t.setSize(Math.max(2,mw),Math.max(2,mh));mw>>=1;mh>>=1}}
 function pass(m,dst,clear){POST.quad.material=m;R.setRenderTarget(dst);if(clear)R.clear(true,false,false);R.render(POST.sc,POST.cam)}
 /* cor de cada fase: exposição, brilho, saturação, contraste, sombras (lift) e luzes (gain) */
 const GRADE={
-  forest:{exp:1,bloom:.42,thr:.9,sat:.92,con:1.1,lift:[.005,.014,.012],gain:[.96,1.02,1],vig:.62,grain:.05},
-  night:{exp:.9,bloom:.4,thr:.95,sat:1,con:1.12,lift:[.002,.006,.018],gain:[1.04,1,.94],vig:.62,grain:.045},
-  alarm:{exp:.92,bloom:.42,thr:.95,sat:1.02,con:1.08,lift:[.02,.004,.008],gain:[1.06,.97,.95],vig:.58,grain:.045},
-  war:{exp:.88,bloom:.32,thr:1.05,sat:.86,con:1.14,lift:[.01,.007,.002],gain:[1.05,1,.9],vig:.6,grain:.05},
-  day:{exp:.92,bloom:.22,thr:1.25,sat:1.08,con:1.05,lift:[0,.004,.012],gain:[1.03,1.01,.98],vig:.32,grain:.03},
-  dark:{exp:.92,bloom:.42,thr:.95,sat:.95,con:1.08,lift:[.016,.002,.012],gain:[1.04,.95,1],vig:.6,grain:.05},
-  siege:{exp:.96,bloom:.3,thr:1.1,sat:1.04,con:1.07,lift:[.016,.006,0],gain:[1.06,.99,.9],vig:.45,grain:.04}};
+  forest:{ao:0.75,ray:0.22,exp:1,bloom:.42,thr:.9,sat:.92,con:1.1,lift:[.005,.014,.012],gain:[.96,1.02,1],vig:.62,grain:.05},
+  night:{ao:0.7,ray:0.08,exp:.9,bloom:.4,thr:.95,sat:1,con:1.12,lift:[.002,.006,.018],gain:[1.04,1,.94],vig:.62,grain:.045},
+  alarm:{ao:0.7,ray:0.06,exp:.92,bloom:.42,thr:.95,sat:1.02,con:1.08,lift:[.02,.004,.008],gain:[1.06,.97,.95],vig:.58,grain:.045},
+  war:{ao:0.8,ray:0.35,exp:.88,bloom:.32,thr:1.05,sat:.86,con:1.14,lift:[.01,.007,.002],gain:[1.05,1,.9],vig:.6,grain:.05},
+  day:{ao:0.85,ray:0.42,exp:.92,bloom:.22,thr:1.25,sat:1.08,con:1.05,lift:[0,.004,.012],gain:[1.03,1.01,.98],vig:.32,grain:.03},
+  dark:{ao:0.7,ray:0.06,exp:.92,bloom:.42,thr:.95,sat:.95,con:1.08,lift:[.016,.002,.012],gain:[1.04,.95,1],vig:.6,grain:.05},
+  siege:{ao:0.8,ray:0.55,exp:.96,bloom:.3,thr:1.1,sat:1.04,con:1.07,lift:[.016,.006,0],gain:[1.06,.99,.9],vig:.45,grain:.04}};
 function postLook(n){const G=GRADE[n]||GRADE.night;POST.tg=G}
 /* se o PC não segurar 50 quadros por segundo por alguns segundos, o antisserrilhado fica mais leve (4x -> 2x -> sem);
    a resolução nunca muda. Só desce, nunca fica trocando para cima e para baixo */
 POST.ft=1/60;POST.slow=0;
 function postAdapt(){const dt=POST.dt||1/60;if(dt>.2||document.hidden)return;POST.ft+=(dt-POST.ft)*.03;
   if(state!=='play'){POST.slow=0;return}if(POST.ft>1/50)POST.slow+=dt;else POST.slow=Math.max(0,POST.slow-dt*.5);
-  if(POST.slow>4&&POST.main.samples>0){const n=POST.main.samples>2?2:0;POST.main.dispose();POST.main=new THREE.WebGLRenderTarget(POST.w,POST.h,{type:THREE.HalfFloatType,samples:n});POST.slow=0;POST.ft=1/55}}
+  if(POST.slow>4&&POST.aoOn!==false){POST.aoOn=false;POST.slow=0;POST.ft=1/55}else if(POST.slow>4&&POST.main.samples>0){const n=POST.main.samples>2?2:0;POST.main.dispose();const dt0=POST.main.depthTexture;POST.main=new THREE.WebGLRenderTarget(POST.w,POST.h,{type:THREE.HalfFloatType,samples:n});POST.main.depthTexture=dt0;POST.slow=0;POST.ft=1/55}}
 function postRender(){
   if(!POST.on){R.setRenderTarget(null);R.render(S,cam);return}
   postSize();postAdapt();const G=POST.tg||GRADE.night,g=POST.g,F=POST.fin.uniforms,k=Math.min(1,(POST.dt||.016)*2.5);
@@ -372,7 +401,16 @@ function postRender(){
   const M=POST.mips;POST.pre.uniforms.tex.value=POST.main.texture;POST.pre.uniforms.px.value.set(1/POST.w,1/POST.h);POST.pre.uniforms.thr.value=g.thr;pass(POST.pre,M[0],false);
   for(let i=1;i<M.length;i++){const u=POST.down.uniforms;u.tex.value=M[i-1].texture;u.px.value.set(1/M[i-1].width,1/M[i-1].height);pass(POST.down,M[i],false)}
   for(let i=M.length-1;i>0;i--){const u=POST.up.uniforms;u.tex.value=M[i].texture;u.px.value.set(1/M[i].width,1/M[i].height);u.w.value=1;pass(POST.up,M[i-1],false)}
-  F.tex.value=POST.main.texture;F.blm.value=M[0].texture;F.uBloom.value=g.bloom*.6;F.uExp.value=g.exp*(R.toneMappingExposure||1);F.uSat.value=g.sat;F.uCon.value=g.con;F.uVig.value=g.vig;F.uGrain.value=g.grain;
+  /* SSAO em meia resolução + desfoque que respeita a profundidade */
+  const AOon=POST.aoOn!==false&&G.ao>0;
+  if(AOon){const A=POST.aoM.uniforms,D=POST.main.depthTexture;A.dep.value=D;A.near.value=cam.near;A.far.value=cam.far;const th=Math.tan(cam.fov*PI/360);A.pj.value.set(th*cam.aspect,th);
+    pass(POST.aoM,POST.ao,false);const B=POST.aoB.uniforms;B.dep.value=D;B.near.value=cam.near;B.far.value=cam.far;
+    B.tex.value=POST.ao.texture;B.dir.value.set(1.5/POST.ao.width,0);pass(POST.aoB,POST.ao2,false);B.tex.value=POST.ao2.texture;B.dir.value.set(0,1.5/POST.ao.height);pass(POST.aoB,POST.ao,false)}
+  /* raios de sol: só quando o sol está na frente da câmera */
+  let rayK=0;try{if(G.ray>0&&!INDOOR){_rv.copy(SUND).normalize().multiplyScalar(500).add(cam.position);_rv.project(cam);const fw=cam.getWorldDirection(_rv2).dot(_rv3.copy(SUND).normalize());
+    if(fw>.05){const off=Math.max(Math.abs(_rv.x),Math.abs(_rv.y));rayK=G.ray*Math.min(1,fw*3)*(1-Math.min(1,Math.max(0,(off-1)/.6)));if(typeof moon!=='undefined')F.uRayC.value.set(moon.color.r,moon.color.g,moon.color.b);const RU=POST.rayM.uniforms;RU.tex.value=M[1].texture;RU.dep.value=POST.main.depthTexture;RU.sp.value.set(_rv.x*.5+.5,_rv.y*.5+.5);pass(POST.rayM,POST.ray,false)}}}catch(_){}
+  F.aoT.value=AOon?POST.ao.texture:POST.white;F.uAO.value=AOon?G.ao:0;F.rayT.value=rayK>0?POST.ray.texture:POST.black;F.uRay.value=rayK*3.2;
+  F.uPx.value.set(1/POST.w,1/POST.h);F.tex.value=POST.main.texture;F.blm.value=M[0].texture;F.uBloom.value=g.bloom*.6;F.uExp.value=g.exp*(R.toneMappingExposure||1);F.uSat.value=g.sat;F.uCon.value=g.con;F.uVig.value=g.vig;F.uGrain.value=g.grain;
   F.uLift.value.copy(g.lift);F.uGain.value.copy(g.gain);F.uT.value=(POST.t+=POST.dt||.016);F.uAsp.value=POST.w/POST.h;
   pass(POST.fin,null,false);R.autoClear=ac}
 
