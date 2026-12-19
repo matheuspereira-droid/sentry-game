@@ -2788,11 +2788,21 @@ const BLD=CB.filter(b=>!b.prop&&b.w>8&&b.d>8&&b.h>10&&Math.hypot(b.x,b.z)>12);
       if(rnd()<.12){const t=rnd(-4,4),[x,z,r]=side(cx,cz,s,t,21.6);sh.push([x,.3,z,r]);const [ax,az]=side(cx,cz,s,t+2,21.6);ad.push([ax,.3,az,r]);gl.push([x,.3,z,r]);col(x,z,s<2?4.2:1.8,s<2?1.8:4.2,2.6)}
     }
     sgn.push([cx+22.6,.3,cz-22.6,rnd(0,.1)],[cx-22.6,.3,cz+22.6,PI/2+rnd(0,.1)])}
-  /* árvore: tronco, galhos e copa de várias bolas de folhas */
-  const trunk=mergeG([[new THREE.CylinderGeometry(.13,.22,3.4,7),M4(0,1.7,0)],[new THREE.CylinderGeometry(.05,.09,1.7,5),M4(.1,4,.45,.7,0,.1)],[new THREE.CylinderGeometry(.05,.08,1.6,5),M4(-.2,4.1,-.45,-.7,0,-.2)],[new THREE.CylinderGeometry(.04,.07,1.4,5),M4(0,4.6,0,0,0,.15)],[new THREE.CylinderGeometry(.06,.1,1.6,5),M4(.4,3.4,0,0,0,-.6)],[new THREE.CylinderGeometry(.06,.1,1.5,5),M4(-.35,3.5,.2,.3,0,.6)]]);
-  IM(trunk,new THREE.MeshStandardMaterial({color:0x3a2a1e,roughness:.95}),tr,true);
-  const leafG=leafCanopy(2.4,1.8,2.4,38,4.9);
-  const leafIM=IM(leafG,leafMat(),tr,false);const lc=new THREE.Color();tr.forEach((a,n)=>leafIM.setColorAt(n,lc.setHSL(rnd(.17,.3),rnd(.15,.4),rnd(.6,.85))));
+  /* árvores geradas como de verdade: tronco que se divide em galhos e raminhos, com tufos de folhas só nas pontas.
+     3 formatos diferentes, para a rua não ter árvores iguais */
+  const treeGen=seed=>{let sd=seed;const rr=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};const W=[],Lf=[],up=new V(0,1,0),qq=new THREE.Quaternion();
+    const cyl=(a,d,len,r0,r1)=>{const g=new THREE.CylinderGeometry(r1,r0,len,6,1);qq.setFromUnitVectors(up,d);W.push([g,new THREE.Matrix4().compose(a.clone().addScaledVector(d,len/2),qq.clone(),new V(1,1,1))])};
+    const leaf=(p,n)=>{for(let k=0;k<n;k++){const g=new THREE.PlaneGeometry(1,1);const sc=rr(.9,1.5);const o=p.clone().add(new V(rr(-.6,.6),rr(-.3,.5),rr(-.6,.6)));
+        Lf.push([g,new THREE.Matrix4().compose(o,new THREE.Quaternion().setFromEuler(new THREE.Euler(rr(-1.2,1.2),rr(0,6.3),rr(-1.2,1.2))),new V(sc,sc,sc))])}};
+    const br=(a,d,len,r,dep)=>{cyl(a,d,len,r,r*.62);const e=a.clone().addScaledVector(d,len);if(dep>=3){leaf(e,7);return}if(dep===2)leaf(a.clone().addScaledVector(d,len*.6),3);
+      const n=dep===0?rr(3,5)|0:3;for(let k=0;k<n;k++){const ax=new V(rr(-1,1),0,rr(-1,1)).normalize();const nd=d.clone().applyAxisAngle(ax,rr(.45,.95)).add(new V(0,rr(.15,.4),0)).normalize();
+        br(e.clone().addScaledVector(d,-len*rr(0,.25)),nd,len*rr(.6,.78),r*.6,dep+1)}};
+    const th=rr(2.6,3.4);cyl(new V(0,0,0),up,th,.24,.17);br(new V(0,th,0),new V(rr(-.1,.1),1,rr(-.1,.1)).normalize(),rr(1.6,2.1),.17,0);
+    const wood=mergeG(W),lv=mergeG(Lf);lv.computeBoundingBox();const cc=lv.boundingBox.getCenter(new V());const pa=lv.attributes.position,na=lv.attributes.normal,t=new V();
+    for(let k=0;k<pa.count;k++){t.fromBufferAttribute(pa,k).sub(cc);t.y*=.6;t.normalize();na.setXYZ(k,t.x,t.y+.25,t.z)}na.needsUpdate=true;return {wood,lv}};
+  const TV=[treeGen(11),treeGen(4242),treeGen(90217)];const barkTM=new THREE.MeshStandardMaterial({color:0x2a2018,roughness:.95});const lmat=leafMat().clone();lmat.side=THREE.DoubleSide;
+  TV.forEach((tv,k)=>{const sub=tr.filter((a,n)=>n%3===k);if(!sub.length)return;const sc=sub.map(a=>{const f=rnd(.9,1.25);return [a[0],a[1],a[2],rnd(0,6.3),f,f*rnd(.9,1.1),f]});
+    IM(tv.wood,barkTM,sc,true);const L=IM(tv.lv,lmat,sc,false);const lc=new THREE.Color();sc.forEach((a,n)=>L.setColorAt(n,lc.setHSL(rnd(.2,.3),rnd(.25,.45),rnd(.55,.8))))});
   const pitG=new THREE.PlaneGeometry(1.7,1.7);pitG.rotateX(-PI/2);IM(pitG,new THREE.MeshStandardMaterial({color:0x1e1610,roughness:1}),pit);
   const fen=mergeG([[B(1.8,.05,.05),M4(0,.45,.88)],[B(1.8,.05,.05),M4(0,.45,-.88)],[B(.05,.05,1.8),M4(.88,.45,0)],[B(.05,.05,1.8),M4(-.88,.45,0)],...[[.88,.88],[-.88,.88],[.88,-.88],[-.88,-.88]].map(([x,z])=>[B(.05,.48,.05),M4(x,.24,z)])]);
   const ironM=new THREE.MeshStandardMaterial({color:0x1a1c1e,roughness:.45,metalness:.7});IM(fen,ironM,pit);
