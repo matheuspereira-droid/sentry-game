@@ -317,6 +317,7 @@ body.cine #skip{opacity:1}
       <div class="row"><span>Inverter eixo Y</span><input id="s_inv" type="checkbox"><span></span></div>
       <div class="row"><span>Volume geral</span><input id="s_vol" type="range" min="0" max="1" step=".05"><span id="s_volv"></span></div>
       <div class="row"><span>Som ambiente</span><input id="s_amb" type="range" min="0" max="1" step=".05"><span id="s_ambv"></span></div>
+      <div class="row"><span>Música</span><input id="s_mus" type="range" min="0" max="1" step=".05"><span id="s_musv"></span></div>
       <div class="row"><span>Teclas</span><button id="s_keys" class="pc" style="padding:6px 10px">Trocar teclas…</button><span></span></div>
       <div id="keysp" hidden class="stat" style="margin:6px 0 10px"></div>
       <div class="row"><span>Mostrar FPS</span><input id="s_fps" type="checkbox"><span></span></div>
@@ -1730,6 +1731,7 @@ let AC=null,master=null,NB=null;
 function initAudio(){
   try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(_){return}
   master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+  setTimeout(()=>{try{musInit()}catch(e){console.warn('música',e)}},0);
   NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   AMBG=AC.createGain();AMBG.gain.value=(typeof SET!=='undefined'?SET.amb:1);AMBG.connect(master);try{master.gain.value=SET.vol}catch(e){}
   const loop=(type,f,v)=>{const s=AC.createBufferSource();s.buffer=NB;s.loop=true;const fl=AC.createBiquadFilter();fl.type=type;fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl).connect(g).connect(AMBG);s.start()};
@@ -6909,8 +6911,83 @@ function updMinFin(dt){const F=H.finM,m=F.m;F.t+=dt;if(!m.alive&&F.k<9){F.k=9}co
         impact(hp,true);hitFx(hp,to,2);heavy(.12,.3,.5,10);sfx.thunder(1);addCombo(2)}}}
   if(F.t>1.15||(F.k>=9&&F.t>.4)){beamOff();H.finM=null}}
 
+/* ---------- trilha sonora gerada pelo código (Web Audio) ----------
+   Não tem nenhum arquivo de música: cada clima tem progressão de acordes, andamento e instrumentos sintetizados próprios,
+   e a melodia é sorteada nota a nota dentro da escala, então nunca toca igual. Quando a situação muda (chefe aparece,
+   muda o clima, final) a música atual some devagar e a nova entra. Volume em Pausa → Configurações → Música. */
+const MOODS={
+  menu:  {bpm:76, root:50,scale:[0,2,4,7,9], prog:[[0,4,7],[9,12,16],[5,9,12],[7,11,14]],cb:2,pad:.15,bass:'half',lead:'slow',drums:null,  bright:2200,brass:false,choir:true},
+  calm:  {bpm:72, root:45,scale:[0,2,3,7,8], prog:[[0,3,7],[8,12,15],[3,7,10],[10,14,17]],cb:2,pad:.13,bass:'half',lead:'slow',drums:null,  bright:1500},
+  hero:  {bpm:100,root:50,scale:[0,2,4,7,9], prog:[[0,4,7],[7,11,14],[9,12,16],[5,9,12]], cb:1,pad:.13, bass:'8th', lead:'arp', drums:'light',bright:3200,brass:true},
+  tense: {bpm:112,root:48,scale:[0,2,3,7,8], prog:[[0,3,7],[8,12,15],[3,7,10],[7,11,14]], cb:1,pad:.12,bass:'ost', lead:'sparse',drums:'toms',bright:1300},
+  boss:  {bpm:134,root:40,scale:[0,2,3,7,10],prog:[[0,3,7],[8,12,15],[10,14,17],[7,11,14]],cb:1,pad:.08,bass:'8th', lead:'arp', drums:'full', bright:2600,brass:true},
+  sad:   {bpm:60, root:53,scale:[0,2,4,7,9], prog:[[0,4,7],[9,12,16],[10,14,17],[7,11,14]],cb:2,pad:.13,bass:'whole',lead:'piano',drums:null, bright:1700,choir:true},
+  void:  {bpm:62, root:38,scale:[0,1,3,6,7], prog:[[0,3,7],[1,4,8],[0,3,7],[-1,3,6]],   cb:2,pad:.12,bass:'drone',lead:'bell', drums:'pulse',bright:900, choir:true},
+  forest:{bpm:92, root:52,scale:[0,3,5,7,10],prog:[[0,3,7],[5,8,12],[3,7,10],[10,14,17]],cb:1,pad:.08,bass:'half',lead:'marimba',drums:'shaker',bright:2400}};
+const MUS={bus:null,out:null,rev:null,dly:null,mood:null,want:'menu',fading:false,step:0,next:0,last:72,iv:0,chk:0};
+const mf=m=>440*Math.pow(2,(m-69)/12);
+function musInit(){if(MUS.bus||!AC)return;
+  MUS.out=AC.createGain();MUS.out.gain.value=(typeof SET!=='undefined'&&SET.mus!=null)?SET.mus:.55;MUS.out.connect(master);
+  MUS.bus=AC.createGain();MUS.bus.gain.value=0;MUS.bus.connect(MUS.out);
+  /* reverb: resposta de sala feita de ruído que decai */
+  const L=AC.sampleRate*2.6,ir=AC.createBuffer(2,L,AC.sampleRate);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<L;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/L,2.6)}
+  MUS.rev=AC.createConvolver();MUS.rev.buffer=ir;const rg=AC.createGain();rg.gain.value=.38;MUS.rev.connect(rg).connect(MUS.bus);
+  /* eco para a melodia */
+  MUS.dly=AC.createDelay(2);const fb=AC.createGain();fb.gain.value=.32;const dl=AC.createBiquadFilter();dl.type='lowpass';dl.frequency.value=2600;MUS.dly.connect(dl).connect(fb).connect(MUS.dly);const dg=AC.createGain();dg.gain.value=.3;dl.connect(dg).connect(MUS.bus);
+  MUS.iv=setInterval(musTick,40)}
+/* um envelope de volume simples */
+function menv(g,t,a,peak,d,sus,r,end){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.setTargetAtTime(peak*sus,t+a,d/3);g.gain.setTargetAtTime(0,end,r/3)}
+function voice(type,f,t,dur,vol,o){o=o||{};const g=AC.createGain(),os=AC.createOscillator();os.type=type;os.frequency.setValueAtTime(f,t);if(o.det)os.detune.value=o.det;if(o.slide)os.frequency.exponentialRampToValueAtTime(o.slide,t+dur);
+  let n=os;if(o.lp){const fl=AC.createBiquadFilter();fl.type=o.bp?'bandpass':'lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.q)fl.Q.value=o.q;if(o.sweep)fl.frequency.exponentialRampToValueAtTime(o.sweep,t+dur);os.connect(fl);n=fl}
+  if(o.vib){const l=AC.createOscillator(),lg=AC.createGain();l.frequency.value=o.vib;lg.gain.value=f*.006;l.connect(lg).connect(os.frequency);l.start(t);l.stop(t+dur+(o.r||.3)+.1)}
+  n.connect(g);g.connect(MUS.bus);if(o.rev)g.connect(MUS.rev);if(o.dly)g.connect(MUS.dly);
+  menv(g,t,o.a||.005,vol,o.d||.15,o.s==null?.6:o.s,o.r||.2,t+dur);os.start(t);os.stop(t+dur+(o.r||.2)*2+.05)}
+function hit(kind,t,v){const g=AC.createGain();g.connect(MUS.bus);
+  if(kind==='kick'||kind==='tom'||kind==='pulse'){const o=AC.createOscillator();o.type='sine';const f0=kind==='kick'?130:kind==='tom'?110:70;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(kind==='kick'?42:f0*.6,t+.18);
+    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+(kind==='tom'?.35:.28));o.connect(g);o.start(t);o.stop(t+.4);if(kind==='tom')g.connect(MUS.rev);return}
+  const s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();
+  if(kind==='snare'){fl.type='bandpass';fl.frequency.value=1900;fl.Q.value=.7;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);g.connect(MUS.rev);voice('triangle',190,t,.05,v*.5,{d:.05,s:0,r:.05})}
+  else{fl.type='highpass';fl.frequency.value=kind==='hat'?7500:5200;const L=kind==='hat'?.05:.09;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+L)}
+  s.connect(fl).connect(g);s.start(t,rand(0,1.5),.3)}
+/* um passo de 1/16: decide o que toca neste instante */
+function musStep(M,st,t){const spb=60/M.bpm,beat=st%16,bar=Math.floor(st/16),ci=Math.floor(bar/M.cb)%M.prog.length,ch=M.prog[ci],newCh=beat===0&&bar%M.cb===0,R=M.root;
+  const chordLen=spb*4*M.cb;
+  if(newCh){for(const n of ch){voice('sawtooth',mf(R+12+n),t,chordLen*.95,M.pad*.5,{det:-7,lp:M.bright*.45,a:.9,d:1,s:.8,r:1.4,rev:1});voice('sawtooth',mf(R+12+n),t,chordLen*.95,M.pad*.5,{det:7,lp:M.bright*.45,a:.9,d:1,s:.8,r:1.4,rev:1})}
+    if(M.choir)for(const n of ch)voice('triangle',mf(R+24+n),t,chordLen*.9,M.pad*.35,{a:1.4,d:1,s:.9,r:1.8,vib:5,lp:1100,bp:1,q:1.2,rev:1});
+    if(M.brass)for(const n of ch)voice('sawtooth',mf(R+12+n),t,.45,.07,{lp:600,sweep:3200,a:.02,d:.2,s:.5,r:.25,rev:1})}
+  const root=R+ch[0];
+  switch(M.bass){case 'half':if(beat%8===0)voice('triangle',mf(root),t,spb*1.8,.32,{d:.4,s:.5,r:.3});break;
+    case 'whole':if(beat===0)voice('sine',mf(root),t,spb*3.8,.16,{a:.1,d:1,s:.7,r:.6});break;
+    case '8th':if(beat%2===0)voice('sawtooth',mf(root+(beat%8===6?7:0)),t,spb*.42,.2,{lp:520,d:.08,s:.4,r:.08});break;
+    case 'ost':if(beat%2===0)voice('sawtooth',mf(root+[0,0,12,0,7,0,12,3][(beat/2)|0]),t,spb*.38,.16,{lp:700,d:.06,s:.3,r:.06});break;
+    case 'drone':if(beat===0&&bar%M.cb===0){voice('sine',mf(root),t,chordLen,.3,{a:2,d:1,s:.9,r:2});voice('sine',mf(root+7),t,chordLen,.12,{a:3,d:1,s:.9,r:2})}break}
+  const sc=M.scale,pick2=()=>{MUS.last=clamp(MUS.last+Math.round(rand(-2.4,2.4)),0,11);const k=MUS.last;return R+24+sc[k%sc.length]+12*Math.floor(k/sc.length)};
+  switch(M.lead){case 'slow':if(beat%4===0&&Math.random()<.55)voice('triangle',mf(pick2()),t,spb*rand(1,2.5),.13,{a:.05,d:.6,s:.5,r:.8,dly:1,rev:1,vib:4});break;
+    case 'arp':{const k=[0,1,2,1][beat%4]+(beat%8>=4?3:0),n=ch[k%3]+12*Math.floor(k/3);voice('square',mf(R+24+n),t,spb*.2,.045,{lp:M.bright,d:.06,s:.2,r:.08,dly:1});
+      if(beat%8===0&&Math.random()<.6)voice('sawtooth',mf(pick2()),t,spb*1.6,.06,{lp:2200,a:.03,d:.3,s:.6,r:.3,rev:1,vib:5})}break;
+    case 'piano':if(beat%2===0&&Math.random()<(beat%4===0?.8:.35)){const f=mf(pick2());voice('triangle',f,t,spb*1.5,.14,{d:.5,s:.15,r:.6,rev:1,dly:1});voice('sine',f*2,t,spb,.04,{d:.3,s:.1,r:.4})}break;
+    case 'marimba':if(Math.random()<(beat%2===0?.55:.2)){const f=mf(pick2());voice('sine',f,t,.25,.16,{d:.12,s:0,r:.12,rev:1});voice('sine',f*4,t,.08,.04,{d:.04,s:0,r:.05})}break;
+    case 'bell':if(beat===0&&Math.random()<.6){const f=mf(pick2()+12);voice('sine',f,t,2.5,.08,{d:1.4,s:.1,r:1.6,rev:1,dly:1});voice('sine',f*2.76,t,1.2,.03,{d:.6,s:0,r:.8,rev:1})}break;
+    case 'sparse':if(beat%8===4&&Math.random()<.5)voice('triangle',mf(pick2()),t,spb*2,.1,{a:.1,d:.6,s:.5,r:.8,rev:1,dly:1});break}
+  switch(M.drums){case 'full':if(beat===0||beat===8||beat===10)hit('kick',t,.55);if(beat===4||beat===12)hit('snare',t,.32);if(beat%2===0)hit('hat',t,beat%4===0?.1:.06);if(beat===15&&bar%4===3)hit('tom',t,.4);break;
+    case 'light':if(beat===0||beat===8)hit('kick',t,.4);if(beat===12)hit('snare',t,.2);if(beat%4===2)hit('hat',t,.06);break;
+    case 'toms':if([0,3,6,10,12].includes(beat))hit('tom',t,beat===0?.5:.32);if(beat%4===2)hit('hat',t,.04);break;
+    case 'shaker':hit('shk',t,beat%4===0?.07:.035);if(beat===0||beat===10)hit('tom',t,.18);break;
+    case 'pulse':if(beat===0||beat===8)hit('pulse',t,.32);break}}
+/* qual música combina com o momento */
+function musPick(){try{if(!ED||state==='menu'||state==='intro')return 'menu';if(state==='end')return ED===8?'sad':'hero';
+    if(BS.alive&&!BS.dormant&&!$('boss').hidden)return 'boss';
+    const n=window.__lookN||'night';if(n==='day')return 'hero';if(n==='forest')return 'forest';if(n==='white'||n==='lab')return 'sad';if(n==='nul'||n==='dark')return 'void';
+    if(n==='siege'||n==='war'||n==='storm'||n==='alarm'||n==='fire')return 'tense';if(ED===8)return 'sad';if(ED===6)return 'void';return 'calm'}catch(e){return MUS.mood||'menu'}}
+function musTick(){if(!AC||!MUS.bus)return;const now=AC.currentTime;
+  if(now>MUS.chk){MUS.chk=now+.8;MUS.want=musPick()}
+  if(MUS.want!==MUS.mood&&!MUS.fading){MUS.fading=true;const g=MUS.bus.gain;g.cancelScheduledValues(now);g.setValueAtTime(g.value,now);g.linearRampToValueAtTime(0,now+(MUS.mood?1.4:.05));
+    setTimeout(()=>{MUS.mood=MUS.want;MUS.step=0;MUS.last=6;MUS.next=AC.currentTime+.1;const t=AC.currentTime,g2=MUS.bus.gain;g2.cancelScheduledValues(t);g2.setValueAtTime(0,t);g2.linearRampToValueAtTime(1,t+(MUS.mood==='boss'?.6:2.5));MUS.fading=false},MUS.mood?1450:60)}
+  const M=MOODS[MUS.mood];if(!M)return;if(MUS.next<now-.5)MUS.next=now+.05;
+  while(MUS.next<now+.18){try{musStep(M,MUS.step,MUS.next)}catch(e){}MUS.next+=60/M.bpm/4;MUS.step++}}
+
 /* ===================== pausa, configurações, salvamento automático, capítulos e estatísticas ===================== */
-const SET=Object.assign({q:2,sens:1,inv:false,vol:.9,amb:1,fps:false,dif:1},(()=>{try{return JSON.parse(localStorage.getItem('sentry_set')||'{}')}catch(e){return{}}})());
+const SET=Object.assign({q:2,sens:1,inv:false,vol:.9,amb:1,mus:.55,fps:false,dif:1},(()=>{try{return JSON.parse(localStorage.getItem('sentry_set')||'{}')}catch(e){return{}}})());
 if(!localStorage.getItem('sentry_set')&&(navigator.maxTouchPoints>1||(navigator.hardwareConcurrency||8)<=4))SET.q=1;
 function setSave(){try{localStorage.setItem('sentry_set',JSON.stringify(SET))}catch(e){}}
 function applySet(){
@@ -6918,7 +6995,7 @@ function applySet(){
   if(POST.on&&POST.main){const want=q===0?0:q===1?2:4;if(POST.main.samples!==want){const d=POST.main.depthTexture;POST.main.dispose();POST.main=new THREE.WebGLRenderTarget(POST.w||4,POST.h||4,{type:THREE.HalfFloatType,samples:want});POST.main.depthTexture=d}}
   try{const ms=q>=3?4096:q===2?2048:q===1?1536:1024;if(moon.shadow.mapSize.x!==ms){moon.shadow.mapSize.set(ms,ms);if(moon.shadow.map){moon.shadow.map.dispose();moon.shadow.map=null}}}catch(e){}
   try{PRCAP=[.75,1,1.25,2][q];const np=Math.min(devicePixelRatio||1,PRCAP);if(Math.abs(np-PR)>.01){PR=np;R.setPixelRatio(PR);resize()}}catch(e){}
-  window.SET_DIF=SET.dif;if(master&&!muted)master.gain.value=SET.vol;if(AMBG)AMBG.gain.value=SET.amb;
+  window.SET_DIF=SET.dif;if(master&&!muted)master.gain.value=SET.vol;if(AMBG)AMBG.gain.value=SET.amb;try{if(MUS.out)MUS.out.gain.value=SET.mus}catch(e){}
   try{fpsOn=!!SET.fps;FPS.style.display=fpsOn?'block':'none'}catch(e){}}
 let AMBG=null,PRCAP=1.25;
 const SAVE={step(i){if(!ED)return;try{localStorage.setItem('sentry_save',JSON.stringify({ed:ED,i,t:Date.now()}));const k='sentry_parts_'+ED,m=+(localStorage.getItem(k)||0);if(i>m)localStorage.setItem(k,i)}catch(e){}menuCont()},
@@ -6945,7 +7022,7 @@ function pzPanel(id){for(const s2 of document.querySelectorAll('#pause .pp secti
   if(id==='pz_st')$('pz_stl').innerHTML=STAT.list();
   if(id==='pz_ch'){const mx=Math.max(SAVE.parts(ED),STORY.i||0);$('pz_chl').innerHTML=ORDER.map((k,i)=>`<button class="pc ${i>mx?'off':''}" data-i="${i}">${i+1}. ${i>mx?'???':stepTitle(i)}</button>`).join('');
     for(const b of $('pz_chl').querySelectorAll('button'))b.onclick=()=>{const i=+b.dataset.i;pauseOff();try{clearDlg();killMins&&killMins();hideBeast&&hideBeast()}catch(e){}goStep(i)}}
-  if(id==='pz_sk')skDraw();if(id==='pz_set'){$('s_dif').value=SET.dif;$('s_q').value=SET.q;$('s_sens').value=SET.sens;$('s_inv').checked=SET.inv;$('s_vol').value=SET.vol;$('s_amb').value=SET.amb;$('s_fps').checked=SET.fps;setLbl()}}
+  if(id==='pz_sk')skDraw();if(id==='pz_set'){$('s_dif').value=SET.dif;$('s_q').value=SET.q;$('s_sens').value=SET.sens;$('s_inv').checked=SET.inv;$('s_vol').value=SET.vol;$('s_amb').value=SET.amb;$('s_mus').value=SET.mus;$('s_fps').checked=SET.fps;setLbl()}}
 /* árvore de habilidades: Solar (poder), Combate (golpes), Divino (energia, voo e resistência) */
 /* árvore de habilidades: 3 ramos com 4 evoluções diferentes cada, compradas em ordem.
    Pontos vêm só de partes da história CONCLUÍDAS (objetivo cumprido). Pular de parte, continuar ou escolher capítulo não conta.
@@ -6985,11 +7062,11 @@ const kRemap=(e)=>{if(!e.isTrusted)return;if(KWAIT&&e.type==='keydown'){e.preven
   if(to){e.stopImmediatePropagation();e.preventDefault();window.dispatchEvent(new KeyboardEvent(e.type,{code:to,key:to,repeat:e.repeat}));return}
   if(M[e.code]){e.stopImmediatePropagation()}};
 window.addEventListener('keydown',kRemap,true);window.addEventListener('keyup',kRemap,true);
-function setLbl(){$('s_sensv').textContent=(+SET.sens).toFixed(2);$('s_volv').textContent=Math.round(SET.vol*100)+'%';$('s_ambv').textContent=Math.round(SET.amb*100)+'%'}
+function setLbl(){$('s_sensv').textContent=(+SET.sens).toFixed(2);$('s_volv').textContent=Math.round(SET.vol*100)+'%';$('s_ambv').textContent=Math.round(SET.amb*100)+'%';$('s_musv').textContent=Math.round(SET.mus*100)+'%'}
 for(const b of document.querySelectorAll('#pause .pn button[data-pp]'))b.onclick=()=>pzPanel(b.dataset.pp);
 $('pz_res').onclick=pauseOff;$('pz_menu').onclick=()=>{$('pause').hidden=true;state='end';try{AC&&AC.resume()}catch(e){}toMenu()};
 $('pz_rst').onclick=()=>{pauseOff();try{clearDlg();killMins&&killMins()}catch(e){}goStep(STORY.i||0)};
-[['s_dif','dif',v=>+v],['s_q','q',v=>+v],['s_sens','sens',v=>+v],['s_vol','vol',v=>+v],['s_amb','amb',v=>+v]].forEach(([id,k,f])=>$(id).addEventListener('input',e=>{SET[k]=f(e.target.value);setLbl();applySet();setSave()}));
+[['s_dif','dif',v=>+v],['s_q','q',v=>+v],['s_sens','sens',v=>+v],['s_vol','vol',v=>+v],['s_amb','amb',v=>+v],['s_mus','mus',v=>+v]].forEach(([id,k,f])=>$(id).addEventListener('input',e=>{SET[k]=f(e.target.value);setLbl();applySet();setSave()}));
 $('s_inv').onchange=e=>{SET.inv=e.target.checked;setSave()};$('s_fps').onchange=e=>{SET.fps=e.target.checked;applySet();setSave()};
 addEventListener('keydown',e=>{if(e.code==='KeyP'||(e.code==='Escape'&&state==='pause')){if(state==='play')pauseOn();else if(state==='pause')pauseOff()}});
 /* o navegador solta o mouse quando a pessoa aperta Esc: isso vira a pausa */
