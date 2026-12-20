@@ -219,7 +219,7 @@ body.cine #skip{opacity:1}
   <div id="tot" hidden><b id="tn">0/5</b><span>totens do sol</span></div>
   <div id="boss" hidden><b id="bname">Hulk</b><div class="bar bs"><i id="bhp"></i></div></div>
   <div id="msg"></div><div id="obj" hidden><span>OBJETIVO</span><p id="objt"></p></div><div id="combo"><span id="cbl"></span><b id="cbn">0</b><span>COMBO</span></div><div id="lock"></div>
-  <div id="help">WASD andar e voar · Espaço decolar · Clique soco e investida · Segure soco: Punho Solar · No ar C+soco: Meteoro · Shift esquiva (no sinal branco: perfeita) · X finalizador · G cura · E raio · Q onda · M som</div>
+  <div id="help">WASD andar e voar · Espaço decolar · Clique soco e investida · Segure soco: Punho Solar · No ar C+soco: Meteoro · V rajada · Z lança · T agarrar · Shift esquiva (no sinal branco: perfeita) · X finalizador · G cura · E raio · Q onda · M som</div>
   <svg id="cross" viewBox="0 0 46 46"><circle cx="23" cy="23" r="7" stroke="#fffa" stroke-width="2"/><circle id="prog" cx="23" cy="23" r="19" stroke="#f5b52a" stroke-dasharray="0 200" transform="rotate(-90 23 23)"/></svg>
 </div>
 <div id="intro" class="scr menu"><div class="mwrap">
@@ -269,7 +269,7 @@ body.cine #skip{opacity:1}
         <li><kbd>G</kbd> recuperar vida (gasta 1 de Foco)</li>
         <li><kbd>Direito / E</kbd> segurar: raio de energia</li>
         <li><kbd>Q</kbd> onda solar</li>
-        <li><kbd>R</kbd> Mil Sóis</li><li><kbd>Segurar clique / F</kbd> Punho Solar (soco carregado)</li><li><kbd>No ar: C + soco</kbd> Meteoro, cai como um meteoro e explode no chão</li><li><kbd>X perto de capanga</kbd> finalizador próprio de cada tipo</li><li><kbd>P / Esc</kbd> pausa e configurações</li><li><kbd>M</kbd> liga / desliga o som</li>
+        <li><kbd>R</kbd> Mil Sóis</li><li><kbd>Segurar clique / F</kbd> Punho Solar (soco carregado)</li><li><kbd>No ar: C + soco</kbd> Meteoro, cai como um meteoro e explode no chão</li><li><kbd>X perto de capanga</kbd> finalizador próprio de cada tipo</li><li><kbd>V</kbd> Rajada de Mil Socos</li><li><kbd>Z</kbd> Lança de Luz (atravessa vários inimigos)</li><li><kbd>T</kbd> agarrar e arremessar um capanga</li><li><kbd>P / Esc</kbd> pausa e configurações</li><li><kbd>M</kbd> liga / desliga o som</li>
       </ul>
       <p class="tipm">Encha o Foco batendo sem apanhar e esquivando na hora certa. Golpes seguidos aumentam o combo e o dano. Acerte o inimigo no ar para mantê-lo lá em cima.</p>
     </section>
@@ -1786,7 +1786,7 @@ addEventListener('keydown',e=>{
   if(e.repeat){K[e.code]=true;return}
   if(state==='play'&&e.code==='Space'&&H.ground&&!e.repeat&&!H.bob){H.ground=false;H.landT=0;H.vel.y=18;dust(new V(H.pos.x,hgt(H.pos.x,H.pos.z),H.pos.z),5,2.2);sfx.dash()}
   K[e.code]=true;if(state==='cine'&&!$('choice').hidden){if(e.code==='Digit1')choose('hero');if(e.code==='Digit2')choose('void');return}if(state==='cine'&&CINE.type!=='scene'&&CINE.t>1.5&&(CINE.type!=='win'||CINE.choice)&&['Enter','Space','Escape'].includes(e.code)){if(CINE.type==='dream')wakeUp();else if(CINE.type[0]==='v')endVoid(CINE.type==='vwin');else endScreen(CINE.type==='win');return}if(state!=='play'||H.bob)return;
-  if(e.code==='KeyQ')wave();if(e.code==='KeyF')punch();if(e.code==='KeyR')ultimate();if(e.code==='KeyX')finisher();if(e.code==='KeyG')healFocus();
+  if(e.code==='KeyQ')wave();if(e.code==='KeyF')punch();if(e.code==='KeyV')barrage();if(e.code==='KeyZ')lightSpear();if(e.code==='KeyT')grabThrow();if(e.code==='KeyR')ultimate();if(e.code==='KeyX')finisher();if(e.code==='KeyG')healFocus();
   if(e.code==='ShiftLeft'||e.code==='ShiftRight')dash();
 });
 addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='KeyF')chargeRelease()});
@@ -4810,7 +4810,7 @@ function update(dt){
   const f=cam3(),r=rightV();
   yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.2*dt;pitch=clamp(pitch+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*1.6*dt,-1.2,1.2);
   H.cdP-=dt;H.cdB-=dt;H.cdQ-=dt;H.cdD-=dt;H.dashT-=dt;H.pT-=dt;H.pA=(H.pA||0)-dt;H.waveT=(H.waveT||0)-dt;H.ultRel=(H.ultRel||0)-dt;H.hurtT+=dt;H.slowT-=dt;warnT-=dt;
-  H.en=Math.min(100,H.en+16*dt);chargeTick(dt);try{bossTaunts(dt);bossPhases()}catch(e){}
+  H.en=Math.min(100,H.en+16*dt);chargeTick(dt);try{updAtk2(dt)}catch(e){console.warn(e)}try{bossTaunts(dt);bossPhases()}catch(e){}
   if(H.hurtT>5)H.hp=Math.min(H.max,H.hp+5*dt);
 
   /* movimento */
@@ -6115,6 +6115,38 @@ function bossTaunts(dt){if(!BS.alive||BS.dormant||state!=='play'||ED===2)return;
 function bossPhases(){if(!BS.alive||BS.dormant||BS.kind==='void'||BS.kind==='hulk'||!BCFG)return;
   if(BS.phase===1&&BS.hp<BS.max*.66){BS.phase=2;BS.act=null;startAct('roar');shake=Math.max(shake,.8)}
   else if(BS.phase===2&&BS.hp<BS.max*.33){BS.phase=3;BS.act=null;startAct('roar');shake=Math.max(shake,1)}}
+
+/* ===================== mais golpes do Sentry: rajada de mil socos (V), lança de luz (Z), agarrar e arremessar (T) ===================== */
+const SPEARS=[];
+function atkCol(){return VOIDON?0x9a4aff:0xffd060}
+/* RAJADA: dezenas de socos em sequência num cone à frente, empurra todo mundo e termina com um soco gigante */
+function barrage(){if(state!=='play'||H.fin||H.chP||H.slam||H.bar||H.en<45||(H.cdV||0)>0)return;H.en-=45;H.cdV=5;H.bar={t:0,k:0};flashLabel('Rajada de Mil Socos');sfx.dash();heavy(.04,.6,.9,6)}
+function barTick(dt){const B=H.bar;B.t+=dt;const f=cam3();f.y*=.3;f.normalize();H.vel.multiplyScalar(.5);
+  while(B.k<18&&B.t>B.k*.05){B.k++;H.arm^=1;H.pA=.42;H.bigP=B.k===18;const fin=B.k===18;const hp=H.pos.clone().addScaledVector(f,2+Math.random()*1.5).add(new V(rand(-.8,.8),rand(-.6,.8),rand(-.8,.8)));
+    burst(hp,atkCol(),fin?6:1.6,.25,.7);if(!fin&&Math.random()<.5)ring(hp,0xffffff,2.5,.18,cam.position);sfx.hit();
+    for(const m of MIN){if(!m.alive)continue;const c=minC(m),to=c.clone().sub(H.pos),d=to.length();if(d>(fin?12:8))continue;if(to.normalize().dot(f)<.35)continue;hurtMin(m,fin?140:14,to,fin,fin?2.4:.25)}
+    if(BS.alive&&!BS.dormant){const bc=beastCenter(),to=bc.clone().sub(H.pos),d=to.length();if(d<(fin?14:10)&&to.normalize().dot(f)>.3){hitBeast(fin?120:9,hp);if(fin){BS.kb.addScaledVector(to.setY(0).normalize(),30);BS.stag=Math.max(BS.stag,1)}}}
+    addCombo(1);if(fin){impact(hp,true);hitFx(hp,f,2,'BOOM!',30);shell(hp,atkCol(),12,.4,.2);shake=Math.max(shake,1.1);heavy(.12,.3,.4,12);sfx.thunder(1)}else shake=Math.max(shake,.2)}
+  if(B.t>.98)H.bar=null}
+/* LANÇA DE LUZ: um projétil que atravessa vários inimigos em linha reta */
+function lightSpear(){if(state!=='play'||H.fin||H.bar||H.en<25||(H.cdZ||0)>0)return;H.en-=25;H.cdZ=1.1;const from=new V();H.b.hands[H.arm^=1].getWorldPosition(from);const dir=aimDir(from);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.22,4.5,8),new THREE.MeshBasicMaterial({color:VOIDON?0xd0a0ff:0xfff3c0,toneMapped:false}));m.quaternion.setFromUnitVectors(new V(0,1,0),dir);m.position.copy(from);S.add(m);
+  const gl=glowSprite(atkCol(),3.5,.9);m.add(gl);SPEARS.push({m,dir,t:0,hit:new Set()});sfx.whoosh&&sfx.whoosh(from);H.pA=.4;flashLabel('Lança de Luz')}
+function spearTick(dt){for(let i=SPEARS.length-1;i>=0;i--){const S2=SPEARS[i];S2.t+=dt;const p0=S2.m.position.clone();S2.m.position.addScaledVector(S2.dir,150*dt);const p=S2.m.position;if(Math.random()<.6)burst(p,atkCol(),1.2,.2,.6);
+    for(const m of MIN){if(!m.alive||S2.hit.has(m))continue;if(segDist(minC(m),p0,p)<2.6){S2.hit.add(m);hurtMin(m,90,S2.dir,true,1.4);impact(p.clone(),false);addCombo(1)}}
+    if(BS.alive&&!BS.dormant&&!S2.hit.has(BS)&&segDist(beastCenter(),p0,p)<(BCFG.rad||3)+2.5){S2.hit.add(BS);hitBeast(70,p.clone());impact(p.clone(),true);addCombo(1)}
+    const gy=groundAt(p.clone());if(S2.t>1.4||p.y<gy+.3){if(p.y<gy+.6){ring(new V(p.x,gy+.3,p.z),atkCol(),8,.4);waveMin(p,6,40)}S.remove(S2.m);SPEARS.splice(i,1)}}}
+/* AGARRAR E ARREMESSAR: pega o capanga mais perto, gira e joga em cima dos outros */
+function grabThrow(){if(state!=='play'||H.fin||H.bar||H.grab||(H.cdT||0)>0)return;let best=null,bd=1e9;for(const m of MIN){if(!m.alive||m.T.stat||m.T.fly)continue;const d=minC(m).distanceTo(H.pos);if(d<10&&d<bd){bd=d;best=m}}
+  if(!best){flashLabel('Ninguém perto para agarrar');return}H.cdT=2.2;H.grab={m:best,t:0};best.stun=5;flashLabel('Agarrão');sfx.dash()}
+function grabTick(dt){const G=H.grab,m=G.m;G.t+=dt;if(!m.alive){H.grab=null;return}const a=G.t*14,r=2.6;m.pos.set(H.pos.x+Math.cos(a)*r,H.pos.y+.4,H.pos.z+Math.sin(a)*r);m.vel.set(0,0,0);m.kb.set(0,0,0);m.stun=2;
+  if(Math.random()<.5)burst(minC(m),atkCol(),1,.2,.6);H.vel.multiplyScalar(.4);
+  if(G.t>.75){const f=cam3();f.y=Math.max(f.y,-.1);f.normalize();m.thrown={t:0};hurtMin(m,40,f,true,3);m.kb.copy(f).setY(0).multiplyScalar(45);m.vel.y=8+f.y*30;sfx.whoosh&&sfx.whoosh(m.pos);flashLabel('Arremesso!');H.grab=null;
+    THROWN.push(m)}}
+const THROWN=[];function thrownTick(dt){for(let i=THROWN.length-1;i>=0;i--){const m=THROWN[i];m.thrown.t+=dt;const c=minC(m);
+    for(const o of MIN){if(o===m||!o.alive)continue;if(minC(o).distanceTo(c)<3.2){hurtMin(o,120,m.vel.clone().normalize(),true,2);impact(c,true)}}
+    if(m.thrown.t>1.2||!m.alive){if(m.alive)hurtMin(m,999,new V(0,1,0),true);waveMin(c,7,60);dust(c,6,3);shake=Math.max(shake,.6);THROWN.splice(i,1)}}}
+function updAtk2(dt){H.cdV=(H.cdV||0)-dt;H.cdZ=(H.cdZ||0)-dt;H.cdT=(H.cdT||0)-dt;if(H.bar)barTick(dt);if(H.grab)grabTick(dt);spearTick(dt);thrownTick(dt)}
 
 /* ===================== combate novo: soco carregado, meteoro e finalizadores próprios para cada capanga ===================== */
 let CHGS=null;
