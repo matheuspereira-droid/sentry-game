@@ -5539,12 +5539,72 @@ function doomHide(){if(DOOM&&DOOM.on){S.remove(DOOM.g);DOOM.on=false}}
 function updDoom(dt){if(!DOOM||!DOOM.on)return;if(DOOM.mx)DOOM.mx.update(dt);const d=H.pos.clone().sub(DOOM.g.position);DOOM.g.rotation.y+=((Math.atan2(d.x,d.z)-DOOM.g.rotation.y+PI*3)%(PI*2)-PI)*Math.min(1,dt*2.5)}
 {const st=STEPS.x6_mf,e0=st.enter,d0=st.done;st.enter=function(){const f=dirA(yaw);doomShow(H.pos.clone().addScaledVector(f,13),Math.atan2(-f.x,-f.z));return e0.apply(this,arguments)};
   st.done=function(){const r=d0?d0.apply(this,arguments):undefined;say('doom','Aceitável. Diga a Osborn que o Destino está satisfeito... por enquanto.',3.6);setTimeout(()=>{if(DOOM&&DOOM.on){burst(DOOM.g.position.clone().setY(DOOM.g.position.y+1.2),0x40ff70,10,.6,.8);doomHide()}},4500);return r}}
+/* ===================== missões novas: segurar um prédio caindo, apagar incêndio num arranha-céu, pegar um avião caindo ===================== */
+let PRESSN=0;addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat)PRESSN++});addEventListener('mousedown',e=>{if(e.button===0)PRESSN++});
+/* SEGURAR: o prédio está tombando; fique do lado que cai e aperte F (ou clique) rápido para empurrar de volta */
+function S_lift(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const at=o.at();const piv=new THREE.Group();piv.position.copy(at);piv.position.y=gY(at);MXG.add(piv);
+    const w=o.w||14,h=o.h||70;const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w),o.mat?o.mat():FAC[3]);b.position.set(0,h/2,w/2);b.castShadow=true;piv.add(b);
+    const ax=new V(1,0,0);STORY.lf={piv,w,h,a:o.a0||.3,p0:PRESSN,ok:0,crash:0,t:0};piv.rotation.x=STORY.lf.a;sfx.crack&&sfx.crack(at);shake=Math.max(shake,.6)},
+  push(){const L=STORY.lf;const lean=new V(0,Math.cos(L.a)*L.h*.55,Math.sin(L.a)*L.h*.55+L.w);return L.piv.position.clone().add(lean)},
+  tick(dt){const L=STORY.lf;L.t+=dt;const pp=this.push(),d=H.pos.distanceTo(pp),near=d<12;const pr=PRESSN-L.p0;L.p0=PRESSN;
+    L.a+=dt*(o.fall||.035)*(1+L.a*1.6);if(near&&pr>0){L.a=Math.max(0,L.a-pr*(o.pw||.022));shake=Math.max(shake,.45);burst(pp,VOIDON?0x7a2cf0:0xffc060,4,.3,.6);sfx.hit();dust(pp,2,2)}
+    if(near){H.vel.multiplyScalar(.6);hum(.45)}else hum(0);
+    L.piv.rotation.x=L.a+Math.sin(L.t*30)*.002;
+    if(L.a>(o.max||.85)){shake=1.5;const c=L.piv.position.clone().add(new V(0,2,L.h*.7));dust(c,20,10);burst(c,0xff9040,30,1.2,1);sfx.boom&&sfx.boom(c);say(o.who||'sentry',pick(o.fail||['Não! Mais uma vez!']),2.8);L.a=o.a0||.3;L.crash++}
+    setWp(near?null:pp,o.label||'Prédio');obj((near?'Aperte F rápido para empurrar!':o.obj||'Segure o prédio antes que ele caia')+' · inclinação '+Math.round(L.a*57)+'°');finTip()},
+  check(){return STORY.lf&&STORY.lf.a<=.015},done(){hum(0);setWp(null);const L=STORY.lf;L.piv.rotation.x=0;shake=1;const c=L.piv.position.clone();dust(c,12,6);ring(c.clone().setY(c.y+.4),0xffe08a,22,.7);if(o.done)o.done();STORY.lf=null}}}
+/* INCÊNDIO: chamas em várias janelas de um prédio alto; chegue perto de cada uma e bata (F) para abafar. Se demorar, o fogo espalha */
+function S_fire(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);let bb=null,bd=1e9;const c0=o.at?o.at():H.pos;
+    for(const b of CB){if(b.prop||b.tier||b.h<45||b.off)continue;const d=Math.hypot(b.x-c0.x,b.z-c0.z);if(d<bd&&d>20){bd=d;bb=b}}
+    if(!bb)bb={x:c0.x+40,z:c0.z,w:20,d:20,h:60,x0:c0.x+30,x1:c0.x+50,z0:c0.z-10,z1:c0.z+10};
+    const F=[];const add=()=>{const side=Math.floor(Math.random()*4),t=rand(-.4,.4),y=rand(12,Math.min(bb.h-4,70));const p=side===0?new V(bb.x1+.8,y,bb.z+t*bb.d):side===1?new V(bb.x0-.8,y,bb.z+t*bb.d):side===2?new V(bb.x+t*bb.w,y,bb.z1+.8):new V(bb.x+t*bb.w,y,bb.z0-.8);
+      const f=fireAt(MXG,p.x,p.y,p.z,2.2,false);F.push({f,p,hp:1})};for(let i=0;i<(o.n||5);i++)add();STORY.fr={F,add,sp:o.spread||16,bb,hit:PRESSN,total:o.n||5,out:0}},
+  tick(dt){const R=STORY.fr;let best=null,bd=1e9;for(const e of R.F){const d=H.pos.distanceTo(e.p);if(d<bd){bd=d;best=e}}
+    const pr=PRESSN-R.hit;R.hit=PRESSN;if(best&&bd<9&&pr>0){best.hp-=.34*pr;burst(best.p,0xd8e8ff,6,.35,.6);ring(best.p,0xffffff,5,.35,cam.position);sfx.wave&&pr&&Math.random()<.4&&sfx.wave();best.f.userData.s=2.2*Math.max(.15,best.hp);
+      if(best.hp<=0){const ix=FIRES.indexOf(best.f);if(ix>=0)FIRES.splice(ix,1);MXG.remove(best.f);R.F.splice(R.F.indexOf(best),1);R.out++;smokeUp(best.p,0x8a8a8a,8,.5);say(o.who||'hill',pick(o.lines||['Apagado!','Mais um!','Continua, Sentry!']),1.8)}}
+    R.sp-=dt;if(R.sp<=0&&R.F.length){R.sp=o.spread||16;if(R.F.length<9){R.add();say(o.who||'hill','O fogo está se espalhando!',2)}}
+    setWp(best&&bd>9?best.p:null,'Fogo');obj((o.obj||'Apague o incêndio (bata F perto das chamas)')+' · focos: '+R.F.length);finTip()},
+  check(){return STORY.fr&&STORY.fr.F.length===0},done(){setWp(null);if(o.done)o.done();STORY.fr=null}}}
+/* AVIÃO: um avião em queda; alcance, segure (fica embaixo dele) e leve até a área de pouso. Ele pesa: segure Espaço para não descer rápido demais */
+function planeMk(){const g=new THREE.Group(),wm=SM(0xe8ecf0,.35,.4),dk=SM(0x2a3a6a,.5,.3);const fu=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,26,16),wm);fu.rotation.x=PI/2;g.add(fu);
+  const nose=new THREE.Mesh(new THREE.SphereGeometry(1.8,16,10),wm);nose.position.z=13;nose.scale.z=1.6;g.add(nose);bx(g,30,.4,5,wm,0,-.4,1);bx(g,10,.3,3,wm,0,.4,-11.5);bx(g,.4,5,4,dk,0,2.8,-11.5);
+  for(const sx of[-6,6]){const en=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,3.4,12),SM(0x9aa0a8,.4,.6));en.rotation.x=PI/2;en.position.set(sx,-1.4,2.5);g.add(en)}
+  bx(g,.1,.5,22,dk,1.82,.3,0);bx(g,.1,.5,22,dk,-1.82,.3,0);g.traverse(m=>{if(m.isMesh)m.castShadow=true});return g}
+function S_plane(ch,title,lines,o){return{enter(){stepIntro(ch,title,lines);const pl=planeMk();const st=o.start();pl.position.copy(st);MXG.add(pl);const land=o.land();
+    const ring0=new THREE.Mesh(new THREE.RingGeometry(14,16,40),new THREE.MeshBasicMaterial({color:0xffd23a,transparent:true,opacity:.7,side:THREE.DoubleSide}));ring0.rotation.x=-PI/2;ring0.position.copy(land).setY(gY(land)+.3);MXG.add(ring0);
+    STORY.pl={pl,v:o.vel?o.vel():new V(-14,-4,0),held:false,land,st:st.clone(),smk:0}},
+  tick(dt){const P=STORY.pl,pl=P.pl;P.smk-=dt;if(P.smk<=0){P.smk=.12;smokeUp(pl.position.clone().add(new V(6,-1.4,2.5)),0x2a2420,4,.4)}
+    if(!P.held){P.v.y-=dt*3;pl.position.addScaledVector(P.v,dt);pl.rotation.z=Math.sin(performance.now()/500)*.15;pl.rotation.x=.18;pl.rotation.y=Math.atan2(P.v.x,P.v.z);
+      if(H.pos.distanceTo(pl.position)<11){P.held=true;say(o.who||'sentry',o.grab||'Peguei! Agora com cuidado...',2.4);shake=.8;sfx.slam&&sfx.slam(pl.position)}
+      if(pl.position.y<gY(pl.position)+3){const c=pl.position.clone();burst(c,0xff8030,40,1.4,1);dust(c,20,10);sfx.boom&&sfx.boom(c);shake=1.5;say(o.who||'sentry',o.fail||'Não! Tenho que pegar antes!',2.6);pl.position.copy(P.st);P.v=o.vel?o.vel():new V(-14,-4,0)}
+      setWp(pl.position.clone(),'Avião');obj(o.obj||'Alcance o avião antes que ele caia')}
+    else{if(!K.Space)H.pos.y-=dt*7;H.vel.multiplyScalar(.85);pl.position.lerp(H.pos.clone().add(new V(0,2.6,0)),1-Math.exp(-8*dt));pl.rotation.x*=.95;pl.rotation.z*=.95;
+      const dl=hDist(H.pos,P.land),alt=pl.position.y-gY(pl.position);setWp(P.land.clone().setY(gY(P.land)+4),o.landL||'Pouso');
+      obj((o.obj2||'Leve o avião até a área de pouso (Espaço segura a altura)')+' · '+Math.round(dl)+' m · altura '+Math.round(alt)+' m');
+      if(alt<4.5&&dl>16){P.v.set(0,0,0);H.pos.y=Math.max(H.pos.y,gY(H.pos)+6);if(!P.wT||P.wT<time){P.wT=time+3;say(o.who||'sentry','Ainda não, a área de pouso é mais adiante!',2)}}}
+    finTip()},
+  check(){const P=STORY.pl;return P&&P.held&&hDist(P.pl.position,P.land)<16&&P.pl.position.y-gY(P.land)<5},
+  done(){const P=STORY.pl;P.pl.position.y=gY(P.land)+1.8;P.pl.rotation.set(0,P.pl.rotation.y,0);dust(P.pl.position,14,6);shake=.8;setWp(null);if(o.done)o.done();STORY.pl=null}}}
+Object.assign(STEPS,{
+  x4_lift:S_lift(0,'',[['hill','Um prédio levou um soco do Hulk e está tombando em cima do hospital de campanha! Segura ele, Sentry!',4.4]],
+    {at:()=>new V(96,0,186),h:64,w:14,fall:.03,pw:.024,label:'Prédio tombando',obj:'Fique do lado que cai e segure o prédio',who:'hill',fail:['Ele caiu! Por sorte estava vazio... levanta de novo!'],done:()=>say('hill','Você segurou um prédio inteiro com as mãos. Os médicos lá embaixo nem acreditam.',3.6)}),
+  x6_fire:S_fire(0,'',[['osborn','Os rebeldes incendiaram um prédio no centro. Apague, Robert. Ao vivo, nas câmeras.',4],['sentry','Tem gente lá dentro, Norman. Não é pelas câmeras.',3]],
+    {n:5,spread:15,who:'sentry',lines:['Apagado.','Mais um.','Aguenta aí, já estou chegando!','Esse andar está limpo.'],obj:'Apague o incêndio do prédio (bata F perto das chamas)',done:()=>say('osborn','Perfeito. Já está em todos os canais.',2.8)}),
+  x5_plane:S_plane(0,'',[['narr','Que horror, leitores! O avião do prefeito perdeu as turbinas bem em cima da festa!',4.2],['scout','Sentry! Ele vai cair em cima da multidão!',2.6]],
+    {start:()=>new V(260,140,-180),vel:()=>new V(-16,-3,6),land:()=>new V(-60,0,-60),who:'narr',grab:'O Sentinela Dourado segura o avião no ar! Que força, leitores!',fail:'Ele caiu no rio! Felizmente era só um sonho... tente de novo!',
+     obj:'Alcance o avião em queda',obj2:'Leve o avião até a praça (Espaço segura a altura)',landL:'Praça',done:()=>{say('narr','E o avião pousa suave como uma pluma no meio da praça! A multidão vai à loucura!',3.8);say('scout','Você é demais, Sentry!',2)}}),
+  x7_lift:S_lift(0,'',[['thor','Uma coluna de Asgard está tombando sobre a escola de Broxton! Segure-a, Robert!',4]],
+    {at:()=>B7P.town.clone().add(new V(-30,0,30)),h:48,w:9,fall:.04,pw:.026,mat:()=>new THREE.MeshStandardMaterial({color:0xc8b48a,roughness:.7,metalness:.2}),label:'Coluna de Asgard',obj:'Segure a coluna de Asgard',who:'thor',fail:['Ela caiu! Ergue de novo!'],done:()=>say('thor','Nem Mjölnir faria melhor. Obrigado, amigo.',3)})
+});
+
 ORD2.splice(ORD2.indexOf('trail2'),0,'x2_note');ORD2.splice(ORD2.indexOf('hunt'),0,'x2_rock');EDS[2].ord=ORD2;
 EDS[3].ord=['r_sc0','r_1','r_2','r_g','x3_el','r_3','x3_tw','r_4','r_sp','r_ch','r_6','x3_42','r_sc1','r_5'];
 EDS[4].ord=['w_sc0','w_0','w_1','x4_rk','w_ev','x4_her','w_d','w_cf','x4_hos','x4_lindy','w_t','w_a','w_sc1','w_2'];
 EDS[5].ord=['a_sc0','x5_tw','a_0','a_t','a_1','a_c','x5_cr','x5_kid','a_f','a_ch','a_2'];
 EDS[6].ord=['d_sc0','d_0','d_t','x6_mf','d_r','d_pr','d_ri','d_fi','x6_bk','d_1','x6_home','d_sc1','d_ch','d_vo','d_2'];
 EDS[7].ord=['s_sc0','s_0','s_t','s_r','s_h','x7_ch','s_ar','s_ares','s_1','x7_car','s_1y','s_v','x7_lst','s_2'];
+EDS[4].ord=EDS[4].ord.map(k=>k==='x4_rk'?'x4_lift':k);EDS[6].ord=EDS[6].ord.map(k=>k==='x6_bk'?'x6_fire':k);
+EDS[5].ord.splice(EDS[5].ord.indexOf('a_t')+1,0,'x5_plane');EDS[7].ord.splice(EDS[7].ord.indexOf('s_v'),0,'x7_lift');
 
 /* ===================== civis detalhados andando pelas calçadas e fugindo da luta ===================== */
 const CIV={list:[],max:(matchMedia('(pointer:coarse)').matches?14:34),t:0};
