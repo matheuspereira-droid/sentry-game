@@ -51,7 +51,7 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
 - **Menu de pausa:**
   - `SET` (configurações e dificuldade em `sentry_set`);
   - `SAVE` (`sentry_save`, `sentry_parts_N`);
-  - `SKL` (árvore de habilidades Solar/Combate/Divino em `sentry_skill`);
+  - `SKL` (árvore de habilidades Solar/Combate/Divino em `sentry_skill2`);
   - `STAT` (estatísticas).
 
 - **Novidades de 20/12/2026:**
@@ -61,6 +61,12 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - nuvens no shader do céu (`SKYU.cov`, campo `cv` em `SKYP`);
   - `camClip` (câmera das cenas não entra em prédio);
   - clima `lab`.
+  - contorno de luz no Sentry no shader (`HRIM`, força por clima em `setLook`, desligado quando é o Bob em `setBob`);
+  - chão de campo sem repetição (`grassMat` com `GNOISE`) e grama perto da câmera (`GRASS`, só caps. 7 e 8, desvia de estrada, casa, trigo, caminho do cemitério);
+  - topo dos prédios: caixas d'água, casas de máquinas, parabólicas (bloco "topo dos prédios", só visual);
+  - painel de golpes no canto inferior esquerdo (`ABL`, `abilTick`) e avisos pequenos (`toast`);
+  - árvore de habilidades nova: 3 ramos × 4 evoluções (`SKT`, `skHas`), pontos só por parte concluída (`skDone`, `sentry_done_N`, `sentry_skill2`);
+  - campo (Broxton/cap. 8): prédios da cidade ficam desligados (`updEds.fld`) e `roofH(p,-1e9)` deixa o herói descer abaixo de 0 (antes flutuava).
 
 ## Testes
 Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.
