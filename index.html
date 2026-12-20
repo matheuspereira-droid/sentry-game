@@ -6335,8 +6335,14 @@ function pollPad(dt){if(!PAD.on||!navigator.getGamepads)return;const g=[...navig
   if(state==='play'){const rx=Math.abs(ax[2])>.12?ax[2]:0,ry=Math.abs(ax[3])>.12?ax[3]:0;yaw-=rx*Math.abs(rx)*3.2*dt*SET.sens;pitch=clamp(pitch-ry*Math.abs(ry)*2.4*dt*SET.sens*(SET.inv?-1:1),-1.2,1.2)}
   for(const i in PAD.MAP)padKey(PAD.MAP[i],B(+i));
   const x=B(2);if(x&&!PAD.b[2]){cv.dispatchEvent(new MouseEvent('mousedown',{button:0,bubbles:true}))}else if(!x&&PAD.b[2]){window.dispatchEvent(new MouseEvent('mouseup',{button:0}))}PAD.b[2]=x}
+/* dicas de primeira vez (tutorial leve): aparecem uma vez só e ficam salvas */
+const TUT=(()=>{try{return JSON.parse(localStorage.getItem('sentry_tut')||'{}')}catch(e){return{}}})();
+function tutTick(){if(state!=='play')return;const put=(k,t,d)=>{TUT[k]=1;try{localStorage.setItem('sentry_tut',JSON.stringify(TUT))}catch(e){}try{msg(t,d)}catch(e){}};
+  if(!TUT.fly&&!H.ground&&H.pos.y-hgt(H.pos.x,H.pos.z)>6)put('fly','Voando! Segure W para acelerar até o supersônico · Espaço sobe · C desce',5);
+  else if(!TUT.fight&&MIN.some(m=>m.alive&&m.pos.distanceTo(H.pos)<30))put('fight','Clique: soco · segure: Punho Solar · V rajada · Z lança · T agarrar · Q onda',5.5);
+  else if(!TUT.boss&&BS.alive&&!BS.dormant&&BS.pos.distanceTo(H.pos)<60)put('boss','Chefe! No sinal branco aperte Shift para esquiva perfeita · X finalizador com foco cheio',5.5)}
 function loop(){
-  requestAnimationFrame(loop);dcullTick(.016);try{pollPad(.016)}catch(e){}
+  requestAnimationFrame(loop);dcullTick(.016);try{pollPad(.016)}catch(e){}try{tutTick()}catch(e){}
   let dt=Math.min(clock.getDelta(),.05);if(state==='pause')dt=0;const rdt=dt;
   if(hitStop>0){hitStop-=rdt;dt*=.03}else if(tSlow>0){tSlow-=rdt;dt*=tScale;if(tSlow<=0)tScale=1}
   tt+=dt;
