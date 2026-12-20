@@ -633,7 +633,7 @@ const TNB=3,TNV=3;
 const trunkIM=new THREE.InstancedMesh(trunkG,barkM,TR.length),canIM=new THREE.InstancedMesh(canG,leafM,TR.length*3),
   puffIM=new THREE.InstancedMesh(puffG,cardM,TR.length*6),brIM=new THREE.InstancedMesh(branchG,branchM,TR.length*TNB),vineIM=new THREE.InstancedMesh(vineG,vineM,TR.length*TNV);
 for(const im of[trunkIM,canIM,puffIM,brIM,vineIM]){im.frustumCulled=false;im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(im)}
-trunkIM.castShadow=canIM.castShadow=brIM.castShadow=true;trunkIM.receiveShadow=puffIM.receiveShadow=true;
+trunkIM.castShadow=canIM.castShadow=true;/* galhos finos não fazem sombra que se veja no chão escuro da mata */brIM.castShadow=false;trunkIM.receiveShadow=puffIM.receiveShadow=true;
 const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_s=new V(),_p=new V(),_T=new THREE.Matrix4(),_one=new V(1,1,1),_lq=new THREE.Quaternion(),_up=new V(0,1,0);
 const LM=(p,q,s)=>new THREE.Matrix4().compose(p,q||new THREE.Quaternion(),s);
 TR.forEach(t=>{const P=[];
@@ -4354,9 +4354,10 @@ const DECO2={cops:[],spray:[],heli:null,fire:[],ff:null,FD:null};
     const rocks=spots(70);fill(bg,new THREE.MeshStandardMaterial({map:mossT,roughness:1}),rocks,(s,tx,tz)=>{const k=(s[0]*7+s[2]*3)%1;const sc=1+Math.abs(k)*3.5;_m.compose(new V(s[0]+tx,s[1]+sc*.2,s[2]+tz),_q.setFromEuler(new THREE.Euler(0,s[0],0)),new V(sc*1.3,sc,sc))});
     const barkT=TX(128,256,(x,w,h)=>{x.fillStyle='#3a2a1c';x.fillRect(0,0,w,h);for(let i=0;i<w;i+=6){x.fillStyle=pick(['#2e2216','#4a3624','#33261a']);x.fillRect(i,0,4,h)}blots(x,w,h,300,['#3a5a26','#4a6a2a'],2,8,.5)},1,2);
     const lg=new THREE.CylinderGeometry(.55,.7,9,10);lg.rotateZ(PI/2);const logs=spots(40);fill(lg,new THREE.MeshStandardMaterial({map:barkT,roughness:1}),logs,(s,tx,tz)=>{_m.compose(new V(s[0]+tx,s[1]+.4,s[2]+tz),_q.setFromEuler(new THREE.Euler(0,s[2]*.7,.08)),new V(1,1,1))});
-    const mg=new THREE.SphereGeometry(.25,10,6,0,PI*2,0,PI/2);mg.translate(0,.22,0);const stem=new THREE.CylinderGeometry(.05,.07,.25,6);stem.translate(0,.12,0);
+    const mg=new THREE.SphereGeometry(.25,7,3,0,PI*2,0,PI/2);mg.translate(0,.22,0);const stem=new THREE.CylinderGeometry(.05,.07,.25,6);stem.translate(0,.12,0);
     const mush=[];for(const l of logs.concat(rocks.slice(0,40)))for(let k=0;k<4;k++)mush.push([l[0]+rand(-3,3),l[1],l[2]+rand(-2,2),rand(.6,1.6)]);
-    const mm=new THREE.MeshStandardMaterial({color:0x60ffd0,emissive:0x20d0a0,emissiveIntensity:1.6,roughness:.5});fill(mg,mm,mush,(s,tx,tz)=>{_m.compose(new V(s[0]+tx,hgt(s[0],s[2])+.02,s[2]+tz),_q.identity(),new V(s[3],s[3],s[3]))});fill(stem,SM(0xd8e8d0,.7),mush,(s,tx,tz)=>{_m.compose(new V(s[0]+tx,hgt(s[0],s[2])-.02,s[2]+tz),_q.identity(),new V(s[3],s[3],s[3]))});
+    const mm=new THREE.MeshStandardMaterial({color:0x60ffd0,emissive:0x20d0a0,emissiveIntensity:1.6,roughness:.5});/* cogumelos pequenos e acesos: sem sombra (antes 5.760 peças entravam no mapa de sombra) */
+    fill(mg,mm,mush,(s,tx,tz)=>{_m.compose(new V(s[0]+tx,hgt(s[0],s[2])+.02,s[2]+tz),_q.identity(),new V(s[3],s[3],s[3]))}).castShadow=false;fill(stem,SM(0xd8e8d0,.7),mush,(s,tx,tz)=>{_m.compose(new V(s[0]+tx,hgt(s[0],s[2])-.02,s[2]+tz),_q.identity(),new V(s[3],s[3],s[3]))}).castShadow=false;
     /* pegadas do Hulk afundadas na lama */
     const fpT=TX(64,128,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#000';x.beginPath();x.ellipse(32,78,22,40,0,0,7);x.fill();for(let i=0;i<4;i++){x.beginPath();x.ellipse(12+i*13,24-Math.abs(i-1.5)*4,6,9,0,0,7);x.fill()}});
     const fpG=new THREE.PlaneGeometry(1.6,3);fpG.rotateX(-PI/2);const fp=[];for(let t=0;t<3;t++){let x=rand(-150,150),z=rand(-150,150),a=rand(0,7);for(let k=0;k<26;k++){x+=Math.sin(a)*3.2;z+=Math.cos(a)*3.2;a+=rand(-.15,.15);fp.push([x+(k%2?1:-1)*.9*Math.cos(a),z-(k%2?1:-1)*.9*Math.sin(a),a])}}
@@ -4524,7 +4525,8 @@ const TIM=[[trunkIM,1],[canIM,3],[puffIM,6],[brIM,TNB],[vineIM,TNV]].map(([im,m]
 function cullTrees(dt){treeT-=dt;if(!trunkIM.visible)return;const p=cam.position;
   if(!treeDirty&&Math.hypot(p.x-treeCx,p.z-treeCz)<24)return;
   treeT=.5;treeDirty=false;treeCx=p.x;treeCz=p.z;
-  const R=Math.min(170,2.8/Math.max(S.fog.density,.012))+38,sel=[];
+  /* até onde a neblina ainda deixa ver (3% de visibilidade em d·z≈1,9) mais a copa da árvore */
+  const R=Math.min(170,1.95/Math.max(S.fog.density,.009))+18,sel=[];
   for(const t of TR)if(Math.hypot(t.x-p.x,t.z-p.z)<R+t.h*.4)sel.push(t.i);
   for(const im of TIM){const m=im.userData.m,full=im.userData.full,a=im.instanceMatrix.array;let n=0;
     for(const i of sel){a.set(full.subarray(i*m*16,(i+1)*m*16),n*16);n+=m}im.count=n;im.instanceMatrix.needsUpdate=true}}
