@@ -54,5 +54,13 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - `SKL` (árvore de habilidades Solar/Combate/Divino em `sentry_skill`);
   - `STAT` (estatísticas).
 
+- **Novidades de 20/12/2026:**
+  - `PAD`/`pollPad` (controle);
+  - `KACT`/`SET.keys` (troca de teclas);
+  - `DCULL` (corte por distância);
+  - nuvens no shader do céu (`SKYU.cov`, campo `cv` em `SKYP`);
+  - `camClip` (câmera das cenas não entra em prédio);
+  - clima `lab`.
+
 ## Testes
 Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.
