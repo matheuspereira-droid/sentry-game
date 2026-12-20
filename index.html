@@ -2247,7 +2247,7 @@ function flee(){
   say('hulk','HULK NÃO CAI PRA HOMEM DOURADO!',3);say('sentry','Não... volta aqui!',2.6);
 }
 const STEPS={
-  wake:{enter(){STORY.ch=1;chapter(1,'A Queda');hideBeast();START.copy(H.pos);crater(new V(H.pos.x,hgt(H.pos.x,H.pos.z),H.pos.z),6);rocks(H.pos,8,10);
+  wake:{enter(){STORY.ch=1;chapter(1,'A Queda');hideBeast();START.copy(H.pos);crater(new V(H.pos.x,hgt(H.pos.x,H.pos.z),H.pos.z),6);rocks(H.pos,8,10);try{near(H.pos.x,H.pos.z,t=>{const dx=t.x-H.pos.x,dz=t.z-H.pos.z,d=Math.hypot(dx,dz);if(d<10&&d>.3&&!t.falling){t.falling=true;t.axis.set(dz/d,0,-dx/d);t.fv=2}})}catch(e){}/* a queda derrubou as árvores em volta: a câmera não começa colada num tronco */
       say('sentry','...Minha cabeça. Onde eu tô?',3.2);say('hill','Sentry, aqui é Maria Hill. Vocês dois sumiram do radar no meio da Amazônia.',4.8);
       say('hill','O Banner caiu perto de você. Acha ele antes que ele vire... aquilo de novo.',4.6);obj('Levante e ande pela mata (WASD)')},
     check(){return hDist(H.pos,START)>14}},
