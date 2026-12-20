@@ -199,6 +199,13 @@ body.cine #skip{opacity:1}
 #pause .hint{opacity:.6;font-size:13px;margin-top:12px}
 #mcont{border-color:#ffd23a!important}
 #es .st2{display:grid;grid-template-columns:repeat(3,auto);gap:4px 18px;margin-top:8px;font-size:14px}
+#bint{position:fixed;inset:0;z-index:30;pointer-events:none;display:grid;place-items:center;opacity:0;transition:opacity .35s}
+#bint.on{opacity:1}#bint::before,#bint::after{content:'';position:absolute;left:0;right:0;height:13vh;background:#000;transition:transform .5s}
+#bint::before{top:0;transform:translateY(-100%)}#bint::after{bottom:0;transform:translateY(100%)}#bint.on::before,#bint.on::after{transform:none}
+#bint .bc{text-align:center;transform:translateY(20px);transition:transform .6s;margin-top:38vh}#bint.on .bc{transform:none}
+#bint .bn{font-family:Impact,'Arial Black',sans-serif;font-size:min(9vw,84px);letter-spacing:.06em;color:#fff;text-shadow:0 0 24px #000,4px 4px 0 #000}
+#bint .bs{font:700 min(3.2vw,22px) system-ui;letter-spacing:.35em;text-transform:uppercase;color:#ffd23a;text-shadow:2px 2px 0 #000;margin-top:4px}
+#bint.down .bn{color:#ffd23a}
 </style>
 </head>
 <body>
@@ -273,7 +280,7 @@ body.cine #skip{opacity:1}
     </section>
   </div>
 </div></div>
-<div id="pause" class="scr" hidden><div class="pw">
+<div id="bint"><div class="bc"><div class="bn" id="bintn"></div><div class="bs" id="bints"></div></div></div><div id="pause" class="scr" hidden><div class="pw">
   <div><h2>PAUSA</h2><div class="pn">
     <button id="pz_res" class="on">Continuar</button><button id="pz_rst">Recomeçar esta parte</button><button data-pp="pz_ch">Capítulos</button>
     <button data-pp="pz_set">Configurações</button><button data-pp="pz_st">Estatísticas</button><button id="pz_menu">Menu principal</button></div></div>
@@ -1668,7 +1675,7 @@ function hitBeast(dm,p,quiet){
   if(BS.phase===2&&BS.hp<BS.max*.33&&BS.kind==='void'){BS.phase=3;voidPhase(3)}
   if(BS.phase===1&&BS.hp<BS.max*.66){BS.phase=2;BS.act=null;startAct('roar');msg('Quanto mais bravo, mais forte o Hulk fica!',3);BM.skin.emissive.setHex(0x7aff2a);BM.skin.emissiveIntensity=.35;BM.eyeM.color.setHex(0xffa020);BM.eyeL.color.setHex(0xffa020)}
   if(BS.phase===2&&BS.hp<BS.max*.33){BS.phase=3;BS.act=null;startAct('roar');msg('Fúria total. Não pare de se mexer!',3);BM.skin.emissive.setHex(0xff3a12);BM.skin.emissiveIntensity=.9;BM.eyeM.color.setHex(0xff2a10);BM.eyeL.color.setHex(0xff2a10)}
-  if(BS.hp<=0){BS.hp=0;if(STORY.midT!=null){BS.hp=1;return}if(STORY.mid){const f=STORY.mid;STORY.mid=null;f();return}BS.alive=false;BS.act=null;BS.deadT=0;startCine('win')}
+  if(BS.hp<=0){BS.hp=0;if(STORY.midT!=null){BS.hp=1;return}if(STORY.mid){const f=STORY.mid;STORY.mid=null;f();return}BS.alive=false;BS.act=null;BS.deadT=0;try{bossDown()}catch(e){startCine('win')}}
 }
 function hurtHero(dm,from,kb){try{STAT.cur.dmg+=dm}catch(e){}
   if(state!=='play'||H.dashT>0||H.invT>0||H.fin)return;H.cmb=0;if(BS.alive&&!BS.dormant)dm=Math.round(dm*1.4);
@@ -1802,7 +1809,7 @@ function runAct(dt){
       if(a.t>=W&&!a.hit){a.hit=true;sfx.whoosh(BS.pos);
         const from=BS.pos.clone().add(new V(0,BS.kind==='void'?BCFG.off:10,0)).addScaledVector(fwdB(),1.5),tg=H.pos.clone().addScaledVector(H.vel,.5);
         const tf=clamp(from.distanceTo(tg)/45,.6,1.6),v=tg.sub(from).divideScalar(tf);if(BS.kind!=='void')v.y+=12.5*tf;
-        const n=p===3?3:1;for(let k=0;k<n;k++){const m=BS.kind==='void'?voidOrb():new THREE.Mesh(trunkG,barkM);if(BS.kind!=='void')m.scale.set(.7,7,.7);m.position.copy(from);m.castShadow=true;S.add(m);
+        const n=p===3?3:1;for(let k=0;k<n;k++){const city=WORLD==='city'&&BS.kind!=='void';const m=BS.kind==='void'?voidOrb():city?carModel(pick([0x8a1c1c,0x1c2c5a,0xd8d8d8,0x202020,0xe8b818,0x5a5a5e]),{}):new THREE.Mesh(trunkG,barkM);if(BS.kind!=='void'&&!city)m.scale.set(.7,7,.7);if(city&&k===0)say(BS.kind==='hulk'?'hulk':'narr',BS.kind==='hulk'?'HULK JOGA CARRO!':'Ele arrancou um carro da rua!',1.6);m.position.copy(from);m.castShadow=true;S.add(m);
           LOGS.push({orb:BS.kind==='void',m,vel:v.clone().applyAxisAngle(new V(0,1,0),(k-(n-1)/2)*.15),spin:new V(rand(2,5),rand(-2,2),rand(-2,2))})}}
       if(a.t>W+.6)BS.act=null;break;
     case 'leap':{
@@ -2158,7 +2165,7 @@ function clue(p,type){
 const dirA=a=>new V(Math.sin(a),0,Math.cos(a));
 const START=new V();
 function hideBeast(){BS.dormant=true;BS.act=null;BS.kb.set(0,0,0);BS.vy=0;BS.airY=0;BS.stag=0;BM.g.visible=false;BS.pos.set(H.pos.x+700,0,H.pos.z+700);BS.pos.y=hgt(BS.pos.x,BS.pos.z);$('boss').hidden=true}
-function showBeast(p){BS.dormant=false;BM.g.visible=BS.kind!=='void';BS.pos.copy(p);BS.pos.y=hgt(p.x,p.z);BS.yaw=Math.atan2(H.pos.x-p.x,H.pos.z-p.z);BS.state='rush';BS.sT=7;BS.hits=0;BS.rushN=1;BS.act=null;BS.cd=1.2;BS.lastHit=0;BM.g.rotation.x=0;$('boss').hidden=false}
+function showBeast(p){if(BS.dormant)setTimeout(()=>{try{if(!BS.dormant&&BS.alive&&state==='play')bossIntro()}catch(e){}},400);BS.dormant=false;BM.g.visible=BS.kind!=='void';BS.pos.copy(p);BS.pos.y=hgt(p.x,p.z);BS.yaw=Math.atan2(H.pos.x-p.x,H.pos.z-p.z);BS.state='rush';BS.sT=7;BS.hits=0;BS.rushN=1;BS.act=null;BS.cd=1.2;BS.lastHit=0;BM.g.rotation.x=0;$('boss').hidden=false}
 function flee(){
   const aw=BS.pos.clone().sub(H.pos);aw.y=0;if(!aw.lengthSq())aw.set(1,0,0);aw.normalize();const to=BS.pos.clone().addScaledVector(aw,200);to.y=hgt(to.x,to.z);
   BS.stag=0;BS.kb.set(0,0,0);BS.vy=0;BS.airY=0;BS.act={type:'leap',t:0,W:.7,hit:false,from:BS.pos.clone(),to,air:2.6,peak:75,flee:true};
@@ -4749,7 +4756,7 @@ function update(dt){
   const f=cam3(),r=rightV();
   yaw+=((K.ArrowLeft?1:0)-(K.ArrowRight?1:0))*2.2*dt;pitch=clamp(pitch+((K.ArrowUp?1:0)-(K.ArrowDown?1:0))*1.6*dt,-1.2,1.2);
   H.cdP-=dt;H.cdB-=dt;H.cdQ-=dt;H.cdD-=dt;H.dashT-=dt;H.pT-=dt;H.pA=(H.pA||0)-dt;H.waveT=(H.waveT||0)-dt;H.ultRel=(H.ultRel||0)-dt;H.hurtT+=dt;H.slowT-=dt;warnT-=dt;
-  H.en=Math.min(100,H.en+16*dt);chargeTick(dt);
+  H.en=Math.min(100,H.en+16*dt);chargeTick(dt);try{bossTaunts(dt);bossPhases()}catch(e){}
   if(H.hurtT>5)H.hp=Math.min(H.max,H.hp+5*dt);
 
   /* movimento */
@@ -4944,12 +4951,13 @@ const MOVES={
   void:{near:['swipe','slam','whip'],mid:['throw','whip','spikes'],far:['throw','spikes','leap']},
   giant:{near:['slam','whip','swipe'],mid:['spikes','throw','whip'],far:['throw','spikes']},
   robot:{near:['swipe','slam','laser'],mid:['laser','throw','laser'],far:['laser','throw']},
-  ares:{near:['cleave','swipe','cleave'],mid:['charge','cleave','spikes'],far:['charge','spikes','leap']}
+  ares:{near:['cleave','swipe','cleave'],mid:['charge','cleave','spikes'],far:['charge','spikes','leap']},
+  molecule:{near:['spikes','swipe','throw'],mid:['spikes','throw','laser'],far:['throw','spikes','laser']}
 };
 function bossKey(){if(BS.kind==='hulk')return 'hulk';for(const k in BOSSES)if(BOSSES[k]===BCFG)return k;return 'void'}
 function startMove(d){const M=MOVES[bossKey()];if(!M)return;const m=pick(d<11?M.near:d<30?M.mid:M.far);
   if(m==='pounce'){startAct('leap');BS.act.air=.5;BS.act.peak=7;BS.act.small=1;return}startAct(m)}
-const MCOL={carnage:[0xb0101a,0x3a0004],void:[0x060608,0x0a0614],giant:[0x060608,0x0a0614],robot:[0x8a909a,0x400000],ares:[0x6a3a14,0xff5a10]};
+const MCOL={molecule:[0x1c4a22,0x3aff6a],carnage:[0xb0101a,0x3a0004],void:[0x060608,0x0a0614],giant:[0x060608,0x0a0614],robot:[0x8a909a,0x400000],ares:[0x6a3a14,0xff5a10]};
 const bsc=()=>BCFG.scale?BCFG.scale/1.75:1;
 function bHand(i){const f=fwdB(),s=new V(f.z,0,-f.x),k=bsc(),c=beastCenter();return c.addScaledVector(s,(i?.6:-.6)*k).addScaledVector(f,.6*k).add(new V(0,.15*k,0))}
 /* tentáculos de simbionte / sombra */
@@ -5972,6 +5980,28 @@ function loop(){
   if(CHK.length&&WORLD==='city')chunkFog();
   POST.dt=rdt;postRender();
 }
+/* ===================== chefes com personalidade: entrada, falas durante a luta e derrota em câmera lenta ===================== */
+const BPERS={hulk:{sub:'O mais forte que existe',who:'hulk',l:['HULK ESMAGA!','Homem dourado... fraco!','Ninguém para o Hulk!','Hulk mais forte que todos!'],ph:['HULK FICANDO BRAVO!','AGORA HULK DESTRÓI TUDO!']},
+  void:{sub:'A sombra de Robert Reynolds',who:'void',l:['Você não foge de si mesmo, Bob.','Eu sou o que você esconde.','Cada vez que você me nega, eu cresço.','Ninguém vai lembrar de você.'],ph:['Sente isso? É o medo. Delicioso.','Eu sou você. E você está perdendo.']},
+  giant:{sub:'O Vazio em forma gigante',who:'void',l:['Olhe para cima, Bob.','Tão pequeno...','Eu engulo o céu.'],ph:['Você nunca foi o herói.','Agora a cidade inteira é minha sombra.']},
+  carnage:{sub:'Simbionte assassino',who:'carn',l:['Vamos brincar de picadinho!','Que bagunça divertida!','Eu adoro herói brilhante... pra quebrar!','Mais rápido, dourado!'],ph:['Agora ficou interessante!','Vou pintar a cidade de vermelho!']},
+  robot:{sub:'Criação do Pensador Louco',who:'robo',l:['ERRO: SENTRY ORIGINAL DETECTADO.','SUBSTITUIÇÃO EM ANDAMENTO.','CALCULANDO SUA DERROTA.','SUA EFICIÊNCIA: 12%.'],ph:['DANOS CRÍTICOS. MODO DE COMBATE TOTAL.','PROTOCOLO FINAL ATIVADO.']},
+  ares:{sub:'Deus grego da guerra',who:'ares',l:['A guerra é minha casa!','Você luta como um mortal.','Meu machado já provou sangue de deuses!','Mais! MAIS!'],ph:['Finalmente um adversário!','Eu sou a própria guerra!']},
+  molecule:{sub:'Senhor da matéria',who:'mole',l:['Tudo é feito de átomos. Inclusive você.','Eu reescrevo a realidade.','Seu ouro é só matéria, Sentry.','Que tal virar vidro?'],ph:['Impossível... você se remonta?!','Então eu desmonto a cidade inteira!']}};
+function bpers(){return BPERS[bossKey()]||BPERS.void}
+function bintShow(name,sub,down){const e=$('bint');$('bintn').textContent=name;$('bints').textContent=sub;e.classList.toggle('down',!!down);e.classList.add('on');clearTimeout(bintShow.t);bintShow.t=setTimeout(()=>e.classList.remove('on'),down?1600:2600)}
+function bossIntro(){if(ED===2&&!STORY.hulkIntro)return;const P=bpers();bintShow(BCFG.name.toUpperCase(),P.sub);heavy(.05,.35,1.4,6);shake=Math.max(shake,.7);try{sfx.roar(BS.pos,1)}catch(e){}BS.tauntT=7;BS.lastPh=BS.phase}
+function bossDown(){const P=bpers();heavy(.3,.18,1.3,20);whiteV=.7;shake=Math.max(shake,1.4);try{sfx.thunder(1)}catch(e){}bintShow(BCFG.name.toUpperCase(),'derrotado',true);
+  const bc=beastCenter();shell(bc,VOIDON?0x6a20e0:0xffc040,30,.8,.2);ring(bc,0xfff0b0,34,1);setTimeout(()=>{if(state==='play')startCine('win')},1300)}
+/* falas no meio da luta e quando o chefe muda de fase */
+function bossTaunts(dt){if(!BS.alive||BS.dormant||state!=='play'||ED===2)return;const P=bpers();if(BS.lastPh==null)BS.lastPh=BS.phase;
+  if(BS.phase!==BS.lastPh){BS.lastPh=BS.phase;const l=P.ph[Math.min(P.ph.length-1,BS.phase-2)];if(l)say(WHO[P.who]?P.who:'narr',l,2.6);BS.tauntT=9;return}
+  BS.tauntT=(BS.tauntT==null?8:BS.tauntT)-dt;if(BS.tauntT<=0&&!STORY.cur){BS.tauntT=rand(11,17);say(WHO[P.who]?P.who:'narr',pick(P.l),2.4)}}
+/* chefes que não são o Void também ganham fases (2/3 e 1/3 da vida): ficam mais rápidos e atacam mais seguido */
+function bossPhases(){if(!BS.alive||BS.dormant||BS.kind==='void'||BS.kind==='hulk'||!BCFG)return;
+  if(BS.phase===1&&BS.hp<BS.max*.66){BS.phase=2;BS.act=null;startAct('roar');shake=Math.max(shake,.8)}
+  else if(BS.phase===2&&BS.hp<BS.max*.33){BS.phase=3;BS.act=null;startAct('roar');shake=Math.max(shake,1)}}
+
 /* ===================== combate novo: soco carregado, meteoro e finalizadores próprios para cada capanga ===================== */
 let CHGS=null;
 function chargeTick(dt){const hold=(MB[0]||K.KeyF)&&state==='play'&&!H.fin&&!H.chP&&!H.slam&&!H.bob;
