@@ -5772,6 +5772,10 @@ const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new
     for(let i=0;i<40;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1,5)),SM(0x14101e,.6,.3));r.position.set(N.x+rand(-140,140),gy+rand(20,110),N.z+rand(-140,140));r.rotation.set(rand(0,3),rand(0,3),0);G8.add(r)}}
 }
 
+/* clima "lab": o alarme do laboratório, mas sem chuva (é dentro de um prédio) */
+try{LOOKS.lab=Object.assign({},LOOKS.alarm,{rain:false,d:.003,fog:0x1a1418});GRADE.lab=Object.assign({},GRADE.alarm);SKYP.lab=Object.assign({},SKYP.alarm,{cv:0});LFXT.lab=Object.assign({},LFXT.alarm,{wet:0})}catch(e){console.warn(e)}
+/* teto do laboratório (antes a chuva e o céu apareciam lá dentro) */
+{const L=P8.lab,gy=hgt(L.x,L.z);bx(G8,36,.4,28,SM(0x2a2c30,.8,.2),L.x,gy+7.35,L.z)}
 function p8blink(t){if(P8.plat)P8.plat.forEach((m,i)=>m.visible=Math.sin(t*1.3+i*1.7)>-.55)}
 function S_talk8(lines,lk,after){const st=S_talk(lines,'');const e0=st.enter;st.enter=function(){if(lk)try{setLook(lk)}catch(e){}if(after)try{after()}catch(e){console.warn(e)}return e0.apply(this,arguments)};return st}
 Object.assign(STEPS,{
@@ -5787,7 +5791,7 @@ Object.assign(STEPS,{
   g_8:S_go(0,'',[],()=>P8.wr.clone().add(new V(Math.cos(PI*2/3)*28,3,Math.sin(PI*2/3)*28)),'O Homem','Atravesse a porta do HOMEM',6,()=>{say('mem','A cozinha de casa. O café de Lindy. Um domingo sem nada para salvar.',4);say('bob','Isso era real. Eu acho.',2.6)}),
   g_9:S_go(0,'',[],()=>P8.wr.clone().add(new V(Math.cos(PI*4/3)*28,3,Math.sin(PI*4/3)*28)),'O Monstro','Atravesse a porta do MONSTRO',6,()=>{say('void','Poder sem limite. Sem culpa. Sem ninguém para pedir desculpa.',3.6);say('bob','É isso que você quer que eu seja?',2.6);say('void','Não. Eu quero que você pare de fingir que não é.',3.2);P8.doors[3].visible=true}),
   g_10:S_go(0,'',[['void','Existe uma quarta porta. Ela sempre esteve aqui.',3.2]],()=>P8.wr.clone().add(new V(-14,3,0)),'O Desconhecido','Atravesse a porta O DESCONHECIDO',5,()=>{say('void','O DESCONHECIDO. Nem herói, nem homem, nem monstro.',3.4);say('bob','E o que tem do outro lado?',2.4);say('void','Você vai ter que voltar para onde tudo começou.',3)}),
-  g_11:S_talk8([['narr','O laboratório onde a história de Robert começou. Só que funcionando, como se fosse ontem.',4.2]],'alarm',()=>{H.pos.copy(P8.lab).add(new V(-10,0,0));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true}),
+  g_11:S_talk8([['narr','O laboratório onde a história de Robert começou. Só que funcionando, como se fosse ontem.',4.2]],'lab',()=>{H.pos.copy(P8.lab).add(new V(-10,0,0));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true}),
   g_12:S_tg(3,'O Último Experimento',[['narr','Restaure os três sistemas do laboratório.',3]],{n:3,kind:'beacon',col:0x3aa0ff,rad:3,chan:.7,pts:P8.cons,label:'Sistema',obj:'Restaure os sistemas do laboratório (#/N)',
     lines:['Registro 1: "O soro funcionou. A cobaia diz que se sente maior que o mundo."','Registro 2: "Ele inventa lembranças para explicar o que fez. Não sabe mais quais são verdadeiras."','Registro 3: "Há uma sala que não está na planta. Ele insiste que ela existe."']}),
   g_13:S_go(0,'',[['bob','A sala que não existe...',2.4]],()=>P8.mirror.clone().add(new V(-3,0,0)),'Sala escondida','Entre na sala que não aparece na planta',3,()=>{say('narr','Uma cadeira vazia diante de um espelho. O reflexo não acompanha os movimentos de Robert.',4);
