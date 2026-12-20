@@ -439,7 +439,12 @@ POST.ft=1/60;POST.slow=0;
 function postAdapt(){const dt=POST.dt||1/60;if(dt>.2||document.hidden)return;POST.ft+=(dt-POST.ft)*.03;
   if(state!=='play'){POST.slow=0;return}if(POST.ft>1/50)POST.slow+=dt;else POST.slow=Math.max(0,POST.slow-dt*.5);
   if(POST.slow>4&&POST.aoOn!==false){POST.aoOn=false;POST.slow=0;POST.ft=1/55}else if(POST.slow>4&&POST.main.samples>0){const n=POST.main.samples>2?2:0;POST.main.dispose();const dt0=POST.main.depthTexture;POST.main=new THREE.WebGLRenderTarget(POST.w,POST.h,{type:THREE.HalfFloatType,samples:n});POST.main.depthTexture=dt0;POST.slow=0;POST.ft=1/55}}
-function postRender(){
+/* câmera das cenas não atravessa prédio: se tiver parede entre o assunto e a câmera, ela chega mais perto */
+function camClip(){try{if(typeof WORLD==='undefined'||WORLD!=='city'||state!=='cine'||(typeof INDOOR!=='undefined'&&INDOOR))return;
+  const inB=(x,y,z)=>{const c=CBG.get(ckey(x,z));if(!c)return false;for(const b of c){if(b.off||b.h<3)continue;if(y<b.h+.3&&x>b.x0-.5&&x<b.x1+.5&&z>b.z0-.5&&z<b.z1+.5)return true}return false};
+  const p=cam.position;if(!inB(p.x,p.y,p.z))return;const f=new V(0,0,-1).applyQuaternion(cam.quaternion),t=p.clone().addScaledVector(f,14);if(inB(t.x,t.y,t.z))return;
+  const q=new V();for(let k=1;k<=24;k++){q.lerpVectors(t,p,k/24);if(inB(q.x,q.y,q.z)){p.lerpVectors(t,p,(k-1)/24);cam.updateMatrixWorld();return}}}catch(e){}}
+function postRender(){camClip();
   if(!POST.on){R.setRenderTarget(null);R.render(S,cam);return}
   postSize();postAdapt();const G=POST.tg||GRADE.night,g=POST.g,F=POST.fin.uniforms,k=Math.min(1,(POST.dt||.016)*2.5);
   /* troca de fase com transição suave da cor */
