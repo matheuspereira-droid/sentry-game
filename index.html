@@ -1763,6 +1763,10 @@ function wave(){
   burst(c,0xffffff,5,.2);burst(c,0xffc040,16,.7,.8);shell(c,0xffb030,24,.45,.16);
   ring(new V(c.x,Math.max(hgt(c.x,c.z),WATER)+.3,c.z),0xffd060,26,.7);ring(c,0xfff0b0,20,.5,cam.position);
   impL.position.copy(c);impL.intensity=16;shake=Math.max(shake,.6);sfx.wave();noise(H.pos,120);waveMin(c,24,130);
+  /* o cenário reage à onda: árvores tombam para fora, o chão racha e levanta poeira/pedras, pessoas correm */
+  try{const gy=WORLD==='city'?0:hgt(c.x,c.z);if(c.y-gy<5){crater(new V(c.x,gy,c.z),5.5);rocks(new V(c.x,gy+.5,c.z),10,16);for(let k=0;k<10;k++){const a=k/10*PI*2;dust(new V(c.x+Math.cos(a)*9,gy+.4,c.z+Math.sin(a)*9),2,2.6)}}
+    near(c.x,c.z,t=>{if(t.falling)return;const dx=t.x-c.x,dz=t.z-c.z,d=Math.hypot(dx,dz);if(d<20&&d>.5){t.falling=true;t.axis.set(dz/d,0,-dx/d);t.fv=.9;dust(t.base,2,2.5)}});
+    if(typeof civFlee==='function')civFlee(c,40)}catch(e){console.warn(e)}
   for(let i=0;i<18;i++)bolt(c,c.clone().add(new V(rand(-1,1),rand(-.5,.6),rand(-1,1)).normalize().multiplyScalar(rand(10,24))),0xffe08a,.3,.1);
   if(BS.alive&&beastCenter().distanceTo(H.pos)<24){hitBeast(130,beastCenter());impact(beastCenter(),true);if(state==='play')hitFx(beastCenter(),BS.pos.clone().sub(H.pos),1,'FWOOOM!',30)}
 }
