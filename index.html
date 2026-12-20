@@ -1686,6 +1686,10 @@ function nz(dur,type,f,v,pan,f2,att,delay){if(!AC||v<.003)return;const t=AC.curr
 function os(f,dur,type,v,f2,pan,att,delay){if(!AC||v<.003)return;const t=AC.currentTime+(delay||0),o=AC.createOscillator();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);const g=out(pan);env(g,t,v,att||.01,dur);o.connect(g);o.start(t);o.stop(t+dur+.05)}
 function srcInfo(p){const v=p.clone().sub(cam.position),d=v.length();v.normalize();const r=new V(-Math.cos(yaw),0,Math.sin(yaw));return {vol:Math.pow(clamp(1-d/230,0,1),1.6),pan:v.dot(r)*.85}}
 const sfx={
+  /* sons próprios dos golpes novos */
+  rapid(p){const s=srcInfo(p);for(let i=0;i<7;i++)setTimeout(()=>{try{os(rand(70,110),.09,'sine',.7*s.vol,40,s.pan);nz(.06,'bandpass',rand(900,1600),.35*s.vol,s.pan,500)}catch(e){}},i*45)},
+  spear(p){const s=srcInfo(p);os(420,.35,'sawtooth',.18*s.vol,1800,s.pan);os(880,.4,'sine',.3*s.vol,2600,s.pan);nz(.4,'highpass',3000,.25*s.vol,s.pan,6000)},
+  hurl(p){const s=srcInfo(p);nz(.5,'bandpass',400,.5*s.vol,s.pan,1400);setTimeout(()=>{try{os(55,.6,'sine',1*s.vol,22,s.pan);nz(.4,'lowpass',300,.6*s.vol,s.pan,60)}catch(e){}},420)},
   step(p){const s=srcInfo(p);os(62,.5,'sine',.9*s.vol,26,s.pan);nz(.35,'lowpass',240,.5*s.vol,s.pan,80)},
   roar(p,big){const s=srcInfo(p),v=Math.max(s.vol,.12)*(big?1:.7),d=big?2.8:1.8;if(!AC)return;
     const t=AC.currentTime,g=out(s.pan),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.setValueAtTime(400,t);lp.frequency.linearRampToValueAtTime(1100,t+.4);lp.frequency.linearRampToValueAtTime(300,t+d);lp.connect(g);env(g,t,v*.55,.25,d);
@@ -6370,7 +6374,7 @@ function bossPhases(){if(!BS.alive||BS.dormant||BS.kind==='void'||BS.kind==='hul
 const SPEARS=[];
 function atkCol(){return VOIDON?0x9a4aff:0xffd060}
 /* RAJADA: dezenas de socos em sequência num cone à frente, empurra todo mundo e termina com um soco gigante */
-function barrage(){if(state!=='play'||H.fin||H.chP||H.slam||H.bar||H.en<45||(H.cdV||0)>0)return;H.en-=45;H.cdV=5;H.bar={t:0,k:0};flashLabel('Rajada de Mil Socos');sfx.dash();heavy(.04,.6,.9,6)}
+function barrage(){if(state!=='play'||H.fin||H.chP||H.slam||H.bar||H.en<45||(H.cdV||0)>0)return;try{sfx.rapid(H.pos)}catch(e){}H.en-=45;H.cdV=5;H.bar={t:0,k:0};flashLabel('Rajada de Mil Socos');sfx.dash();heavy(.04,.6,.9,6)}
 function barTick(dt){const B=H.bar;B.t+=dt;const f=cam3();f.y*=.3;f.normalize();H.vel.multiplyScalar(.5);
   while(B.k<18&&B.t>B.k*.05){B.k++;H.arm^=1;H.pA=.42;H.bigP=B.k===18;const fin=B.k===18;const hp=H.pos.clone().addScaledVector(f,2+Math.random()*1.5).add(new V(rand(-.8,.8),rand(-.6,.8),rand(-.8,.8)));
     burst(hp,atkCol(),fin?6:1.6,.25,.7);if(!fin&&Math.random()<.5)ring(hp,0xffffff,2.5,.18,cam.position);sfx.hit();
@@ -6379,7 +6383,7 @@ function barTick(dt){const B=H.bar;B.t+=dt;const f=cam3();f.y*=.3;f.normalize();
     addCombo(1);if(fin){impact(hp,true);hitFx(hp,f,2,'BOOM!',30);shell(hp,atkCol(),12,.4,.2);shake=Math.max(shake,1.1);heavy(.12,.3,.4,12);sfx.thunder(1)}else shake=Math.max(shake,.2)}
   if(B.t>.98)H.bar=null}
 /* LANÇA DE LUZ: um projétil que atravessa vários inimigos em linha reta */
-function lightSpear(){if(state!=='play'||H.fin||H.bar||H.en<25||(H.cdZ||0)>0)return;H.en-=25;H.cdZ=1.1;const from=new V();H.b.hands[H.arm^=1].getWorldPosition(from);const dir=aimDir(from);
+function lightSpear(){if(state!=='play'||H.fin||H.bar||H.en<25||(H.cdZ||0)>0)return;try{sfx.spear(H.pos)}catch(e){}H.en-=25;H.cdZ=1.1;const from=new V();H.b.hands[H.arm^=1].getWorldPosition(from);const dir=aimDir(from);
   const m=new THREE.Mesh(new THREE.CylinderGeometry(.08,.22,4.5,8),new THREE.MeshBasicMaterial({color:VOIDON?0xd0a0ff:0xfff3c0,toneMapped:false}));m.quaternion.setFromUnitVectors(new V(0,1,0),dir);m.position.copy(from);S.add(m);
   const gl=glowSprite(atkCol(),3.5,.9);m.add(gl);SPEARS.push({m,dir,t:0,hit:new Set()});sfx.whoosh&&sfx.whoosh(from);H.pA=.4;flashLabel('Lança de Luz')}
 function spearTick(dt){for(let i=SPEARS.length-1;i>=0;i--){const S2=SPEARS[i];S2.t+=dt;const p0=S2.m.position.clone();S2.m.position.addScaledVector(S2.dir,150*dt);const p=S2.m.position;if(Math.random()<.6)burst(p,atkCol(),1.2,.2,.6);
@@ -6387,7 +6391,7 @@ function spearTick(dt){for(let i=SPEARS.length-1;i>=0;i--){const S2=SPEARS[i];S2
     if(BS.alive&&!BS.dormant&&!S2.hit.has(BS)&&segDist(beastCenter(),p0,p)<(BCFG.rad||3)+2.5){S2.hit.add(BS);hitBeast(70,p.clone());impact(p.clone(),true);addCombo(1)}
     const gy=groundAt(p.clone());if(S2.t>1.4||p.y<gy+.3){if(p.y<gy+.6){ring(new V(p.x,gy+.3,p.z),atkCol(),8,.4);waveMin(p,6,40)}S.remove(S2.m);SPEARS.splice(i,1)}}}
 /* AGARRAR E ARREMESSAR: pega o capanga mais perto, gira e joga em cima dos outros */
-function grabThrow(){if(state!=='play'||H.fin||H.bar||H.grab||(H.cdT||0)>0)return;let best=null,bd=1e9;for(const m of MIN){if(!m.alive||m.T.stat||m.T.fly)continue;const d=minC(m).distanceTo(H.pos);if(d<10&&d<bd){bd=d;best=m}}
+function grabThrow(){if(state!=='play'||H.fin||H.bar||H.grab||(H.cdT||0)>0)return;try{sfx.hurl(H.pos)}catch(e){}let best=null,bd=1e9;for(const m of MIN){if(!m.alive||m.T.stat||m.T.fly)continue;const d=minC(m).distanceTo(H.pos);if(d<10&&d<bd){bd=d;best=m}}
   if(!best){flashLabel('Ninguém perto para agarrar');return}H.cdT=2.2;H.grab={m:best,t:0};best.stun=5;flashLabel('Agarrão');sfx.dash()}
 function grabTick(dt){const G=H.grab,m=G.m;G.t+=dt;if(!m.alive){H.grab=null;return}const a=G.t*14,r=2.6;m.pos.set(H.pos.x+Math.cos(a)*r,H.pos.y+.4,H.pos.z+Math.sin(a)*r);m.vel.set(0,0,0);m.kb.set(0,0,0);m.stun=2;
   if(Math.random()<.5)burst(minC(m),atkCol(),1,.2,.6);H.vel.multiplyScalar(.4);
