@@ -1,0 +1,58 @@
+# The Sentry: The Game: guia do projeto
+
+Jogo de fã do Sentry (Robert Reynolds), feito como trabalho de escola por Matheus Pereira, vale bolsa num curso de tecnologia e IA. Roda no navegador em three.js r149 e é publicado no GitHub Pages: https://matheuspereira-droid.github.io/sentry-game/
+
+O dono escreve em português do Brasil, informal. Responda sempre em português.
+
+## Regras do projeto
+- Nada de modelos 3D tirados de jogos oficiais (Marvel etc.) nem quadrinhos piratas. Use só modelos com licença livre (CC0, Royalty Free) e coloque o crédito no README.
+- Não deixe designs com marca registrada mais parecidos com o original (por exemplo, a Torre do Sentinela fica com design próprio).
+- Commits terminam com `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Teste antes de dizer que está pronto: carregar a página sem erro e passar pelas partes que mudaram.
+
+## Arquivos
+- `index.html`: o jogo inteiro (cerca de 870 KB). Todo o código fica num único bloco `<script>{ ... }</script>`. As funções sobem para o topo do bloco (hoisting); os `const` só existem depois da linha onde são declarados, então usar um `const` antes da declaração quebra o carregamento.
+- `three.min.js`, `fbxlib.js`, `gltflib.js`: motor 3D e leitores de modelo.
+- `sentry_assets.js`, `hulk_data.js`: modelos e dados do Sentry e do Hulk.
+- `m_*.js`: modelos embutidos em base64:
+  - `m_thor.js`, `m_hulk.js`, `m_carn.js` (Carnificina), `m_meph.js` (Mefisto), `m_gob.js` (Duende), `m_cap.js` (Capitão), `m_doom.js` (Doutor Destino, de otonkart/CGTrader).
+  - `m_cable.js`, `m_people.js`, `m_people2.js`: pessoas e capangas (Quaternius, CC0).
+  - `m_crowd.js`: multidão animada (`window.CROWDQ`).
+  - `m_ground.js`: texturas de chão asfalto/concreto/calçada (`window.GTEX`).
+
+## Capítulos (EDS no index.html)
+| # | Título | Mundo | Resumo |
+|---|---|---|---|
+| 1 | O Homem que Esqueceu | city (noite) | Bob lembra que é o Sentry, sobe a Torre e enfrenta o Void |
+| 2 | Fúria na Amazônia | forest | rastro do Hulk na mata, luta contra o Hulk |
+| 3 | A Fuga | city | fuga do Raft, Carnificina |
+| 4 | Guerra Mundial Hulk | city (guerra) | Hulk na arena, prédio tombando, evacuação |
+| 5 | A Era de Ouro | city (dia) | desfile, avião caindo, meteoros, Molecular |
+| 6 | Vingadores Sombrios | city | Torre de Osborn, Morgana, incêndio, o Void |
+| 7 | O Cerco | fields (Broxton, Oklahoma) | Asgard caindo, H.A.M.M.E.R., Ares |
+| 8 | Deus Está Morto (final) | fields + vazio | funeral, Quarto Branco, laboratório, quartel, Sentry Perfeito, dois finais |
+
+## Estrutura do código (nomes para buscar)
+- **Partes da história:** `STEPS` (enter/tick/check/done), `ORDER`, `EDS[n].ord`, `goStep(i)`, `startEd(n)`.
+- **Modelos de parte:** `S_talk`, `S_go`, `S_fight`, `S_catch`, `S_carry`, `S_defend`, `S_stop`, `S_tg`, `S_boss`, `S_rings`, `S_lift`, `S_fire`, `S_plane`.
+- **Falas:** `say(quem, texto, duração)` e a tabela `WHO`.
+- **Chefes:** `BOSSES`, `BS`, `MOVES`, `MCOL`, `BPERS`, `bossIntro`, `bossDown`, `hitBeast`.
+- **Capangas:** `MIN`, `spawnMin`, `hurtMin`.
+- **Herói:**
+  - estado e movimento: `H`, `update(dt)`;
+  - voo em 3 velocidades: `H.flyT`, `H.flyLv`, `H.flySp`;
+  - golpes: Punho Solar (segurar soco), Meteoro (C + soco no ar), V rajada, Z lança, T agarrar, X finalizador, R Mil Sóis.
+- **Terreno:**
+  - `hgt(x,z)` dá a altura; `hgtMesh` é a altura igual à da malha desenhada;
+  - `PADS` são os platôs planos de Broxton e do capítulo 8.
+- **Cidade:** `CB` (prédios), `facadeW` (shader de fachada), `LIFE` (trânsito e pedestres), Times Square em `TSC`.
+- **Broxton:** grupo `B7` e `B7P.town`. **Capítulo 8:** grupo `G8`, centro `C8` e locais em `P8`.
+- **Pós-processamento:** `POST` (SSAO, raios de sol, nitidez, ACES) e `GRADE`/`LOOKS` por clima.
+- **Menu de pausa:**
+  - `SET` (configurações e dificuldade em `sentry_set`);
+  - `SAVE` (`sentry_save`, `sentry_parts_N`);
+  - `SKL` (árvore de habilidades Solar/Combate/Divino em `sentry_skill`);
+  - `STAT` (estatísticas).
+
+## Testes
+Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.
