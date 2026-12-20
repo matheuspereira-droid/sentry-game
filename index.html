@@ -300,6 +300,8 @@ body.cine #skip{opacity:1}
       <div class="row"><span>Inverter eixo Y</span><input id="s_inv" type="checkbox"><span></span></div>
       <div class="row"><span>Volume geral</span><input id="s_vol" type="range" min="0" max="1" step=".05"><span id="s_volv"></span></div>
       <div class="row"><span>Som ambiente</span><input id="s_amb" type="range" min="0" max="1" step=".05"><span id="s_ambv"></span></div>
+      <div class="row"><span>Teclas</span><button id="s_keys" class="pc" style="padding:6px 10px">Trocar teclas…</button><span></span></div>
+      <div id="keysp" hidden class="stat" style="margin:6px 0 10px"></div>
       <div class="row"><span>Mostrar FPS</span><input id="s_fps" type="checkbox"><span></span></div>
       <p class="hint">Baixa: sem sombras de contato, sem antisserrilhado e com menos carros e pessoas. Ultra: tudo no máximo. Tudo fica salvo neste computador.</p></section>
     <section id="pz_st" hidden><h3>Estatísticas</h3><div id="pz_stl" class="stat"></div></section>
@@ -6493,6 +6495,18 @@ const SKT=[['s','SOLAR','#ffd23a','+10% de dano nos chefes e a barra de Mil Sói
 function skDraw(){const f=skFree();$('sk_pts').textContent='Pontos disponíveis: '+f+' · ganhos: '+skEarned()+' de 12';
   $('sk_tree').innerHTML=SKT.map(([k,n,c,d])=>`<div><h4 style="color:${c}">${n}</h4><div class="dots" style="color:${c}">${'●'.repeat(SKL[k])}${'○'.repeat(4-SKL[k])}</div><p>${d}</p><button data-k="${k}" ${f<=0||SKL[k]>=4?'disabled':''}>${SKL[k]>=4?'Máximo':'Evoluir'}</button></div>`).join('');
   for(const b of $('sk_tree').querySelectorAll('button'))b.onclick=()=>{const k=b.dataset.k;if(skFree()>0&&SKL[k]<4){SKL[k]++;try{localStorage.setItem('sentry_skill',JSON.stringify(SKL))}catch(e){}skDraw()}}}
+/* troca de teclas: cada ação pode ir para outra tecla; a tecla nova "vira" a original antes do jogo ler */
+const KACT=[['KeyW','Frente'],['KeyS','Trás'],['KeyA','Esquerda'],['KeyD','Direita'],['Space','Subir / pular'],['KeyC','Descer'],['KeyF','Soco'],['KeyQ','Onda solar'],['KeyE','Raio'],['KeyR','Mil Sóis'],['KeyV','Rajada'],['KeyZ','Lança de luz'],['KeyT','Agarrar'],['KeyX','Finalizador'],['KeyG','Cura'],['ShiftLeft','Esquiva']];
+if(!SET.keys)SET.keys={};let KWAIT=null;
+const kName=c=>c.replace(/^Key/,'').replace(/^Digit/,'').replace('ShiftLeft','Shift').replace('Space','Espaço').replace('ControlLeft','Ctrl');
+function keysDraw(){$('keysp').innerHTML=KACT.map(([c,n])=>`<span>${n}</span><button data-c="${c}" class="pc" style="padding:3px 10px">${KWAIT===c?'aperte…':kName(SET.keys[c]||c)}</button>`).join('')+'<span></span><button id="k_rst" class="pc" style="padding:3px 10px">Restaurar padrão</button>';
+  for(const b of $('keysp').querySelectorAll('button[data-c]'))b.onclick=()=>{KWAIT=b.dataset.c;keysDraw()};$('k_rst').onclick=()=>{SET.keys={};KWAIT=null;setSave();keysDraw()}}
+$('s_keys').onclick=()=>{$('keysp').hidden=!$('keysp').hidden;keysDraw()};
+const kRemap=(e)=>{if(!e.isTrusted)return;if(KWAIT&&e.type==='keydown'){e.preventDefault();e.stopImmediatePropagation();if(e.code!=='Escape'){for(const k in SET.keys)if(SET.keys[k]===e.code)delete SET.keys[k];if(e.code===KWAIT)delete SET.keys[KWAIT];else SET.keys[KWAIT]=e.code;setSave()}KWAIT=null;keysDraw();return}
+  const M=SET.keys;if(!M||!Object.keys(M).length)return;let to=null;for(const k in M)if(M[k]===e.code){to=k;break}
+  if(to){e.stopImmediatePropagation();e.preventDefault();window.dispatchEvent(new KeyboardEvent(e.type,{code:to,key:to,repeat:e.repeat}));return}
+  if(M[e.code]){e.stopImmediatePropagation()}};
+window.addEventListener('keydown',kRemap,true);window.addEventListener('keyup',kRemap,true);
 function setLbl(){$('s_sensv').textContent=(+SET.sens).toFixed(2);$('s_volv').textContent=Math.round(SET.vol*100)+'%';$('s_ambv').textContent=Math.round(SET.amb*100)+'%'}
 for(const b of document.querySelectorAll('#pause .pn button[data-pp]'))b.onclick=()=>pzPanel(b.dataset.pp);
 $('pz_res').onclick=pauseOff;$('pz_menu').onclick=()=>{$('pause').hidden=true;state='end';try{AC&&AC.resume()}catch(e){}toMenu()};
