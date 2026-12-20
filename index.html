@@ -2487,7 +2487,7 @@ const LOOKS={
   white:{fog:0xf2f0ea,d:.012,hs:0xffffff,hg:0xe8e4dc,hi:1.4,mc:0xffffff,mi:.9,rain:false,light:false,win:.1},
   nul:{fog:0x07040c,d:.0045,hs:0x3a2a5a,hg:0x050308,hi:.45,mc:0x9a7aff,mi:.5,rain:false,light:false},
   night:{fog:0x0c0f1c,d:.0075,hs:0x5a6890,hg:0x1c1610,hi:.6,mc:0x6f86ad,mi:.38,rain:true,light:true},
-  alarm:{fog:0x1e070a,d:.0085,hs:0x8a4a58,hg:0x200808,hi:.5,mc:0x8a5060,mi:.3,rain:true,light:true,pulse:true},
+  alarm:{fog:0x16101a,d:.0052,hs:0x6a5a70,hg:0x1a0c10,hi:.55,mc:0x8a7a90,mi:.34,rain:true,light:true,pulse:true},
   war:{fog:0x1c1a0e,d:.009,hs:0x8a9a68,hg:0x241c0c,hi:.65,mc:0xc0a870,mi:.55,rain:false,light:false},
   day:{fog:0x8fb6dc,d:.0017,hs:0xd0e0f4,hg:0x5a4a3a,hi:.9,mc:0xfff0d0,mi:1.1,rain:false,light:false,win:.12},
   dark:{fog:0x16060a,d:.0082,hs:0x6a3444,hg:0x140608,hi:.55,mc:0x9a4050,mi:.32,rain:true,light:true},
@@ -5922,15 +5922,21 @@ function wallSlam(p,kb,big,isBoss){const n=kb.clone().setY(0).normalize().negate
 function lastKillCam(m){const left=MIN.filter(x=>x.alive&&!x.T.stat).length;if(left>0||m.T.stat)return;tSlow=Math.max(tSlow,1.1);tScale=Math.min(tScale,.18);whiteV=Math.max(whiteV,.25);thump(true);flashLabel&&flashLabel('Último de pé')}
 
 /* ===================== céu de verdade + reflexos do ambiente ===================== */
-const SKYU={top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sun:{value:new V(-.4,.35,-.85)},sunC:{value:new THREE.Color()},sunS:{value:0},stars:{value:0},t:{value:0},gain:{value:1}};
+const SKYU={cov:{value:0},ccl:{value:new THREE.Color(1,1,1)},top:{value:new THREE.Color()},hor:{value:new THREE.Color()},sun:{value:new V(-.4,.35,-.85)},sunC:{value:new THREE.Color()},sunS:{value:0},stars:{value:0},t:{value:0},gain:{value:1}};
 const SKYVS='varying vec3 vD;void main(){vD=normalize(position);vec4 p=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position=p.xyww;}';
-const SKYFS=`uniform vec3 top,hor,sunC;uniform vec3 sun;uniform float sunS,stars,t,gain;varying vec3 vD;
+const SKYFS=`uniform vec3 top,hor,sunC,ccl;uniform vec3 sun;uniform float sunS,stars,t,gain,cov;varying vec3 vD;
+float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1.,0.)),f.x),mix(h2(i+vec2(0.,1.)),h2(i+vec2(1.,1.)),f.x),f.y);}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n2(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
 float h3(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}
 void main(){vec3 d=normalize(vD);float h=d.y;
  vec3 c=mix(hor,top,smoothstep(0.,.6,h));c=mix(c,hor*.55,smoothstep(0.,-.35,h));
  float sd=max(dot(d,normalize(sun)),0.);c+=sunC*(pow(sd,900.)*6.+pow(sd,60.)*.35+pow(sd,6.)*.12)*sunS;
  vec3 q=floor(d*260.);float r=h3(q);float st=step(.9972,r)*smoothstep(.04,.35,h)*stars;c+=vec3(.9,.95,1.)*st*(.55+.45*sin(t*2.3+r*80.));
- float cl=sin(d.x*7.+t*.02)*sin(d.z*5.-t*.015)*.5+.5;c=mix(c,hor*1.15,cl*smoothstep(.02,.3,h)*(1.-smoothstep(.3,.7,h))*.25);
+ /* nuvens de verdade: ruído fractal projetado num teto, iluminadas pelo sol/lua e se movendo devagar */
+ if(h>0.&&cov>0.){vec2 uv=d.xz/(h+.1)*1.3+vec2(t*.008,t*.003);float f=fbm(uv);float cv=smoothstep(1.-cov,1.-cov+.32,f);float fade=smoothstep(0.,.16,h);
+  float lit=fbm(uv+normalize(sun.xz+vec2(.001))*.09);float sh=clamp(.62+(f-lit)*3.2,.32,1.2);vec3 cc=mix(hor,ccl,.65)*sh+sunC*pow(sd,7.)*.45*sunS;
+  c=mix(c,cc,cv*fade*.94);}
  gl_FragColor=vec4(c*gain,1.);
  #include <tonemapping_fragment>
  #include <encodings_fragment>
@@ -5938,16 +5944,16 @@ void main(){vec3 d=normalize(vD);float h=d.y;
 const SKY=new THREE.Mesh(new THREE.SphereGeometry(900,32,16),new THREE.ShaderMaterial({uniforms:SKYU,vertexShader:SKYVS,fragmentShader:SKYFS,side:THREE.BackSide,depthWrite:false,fog:false}));
 SKY.frustumCulled=false;SKY.renderOrder=-10;SKY.onBeforeRender=(r,s,c)=>{SKY.position.copy(c.position);SKYU.hor.value.copy(S.fog.color);SKYU.t.value=performance.now()/1000};S.add(SKY);
 const SKYP={
-  forest:{top:0x010308,st:.6,sc:0x7a8cb0,ss:.5,eg:4},
-  night:{top:0x02040d,st:1,sc:0x8a9cc0,ss:.7,eg:3.2},
-  alarm:{top:0x080104,st:.3,sc:0xa05060,ss:.5,eg:3},
-  war:{top:0x0c0b06,st:0,sc:0xffa050,ss:.7,eg:2.2},
-  day:{top:0x2c64b8,st:0,sc:0xfff4dc,ss:1.2,eg:1},
-  dark:{top:0x070108,st:.35,sc:0xc04050,ss:.6,eg:3},
-  siege:{top:0x3a1608,st:0,sc:0xffa040,ss:1.3,eg:1.2},
+  forest:{cv:.38,cc:0x2a3040,top:0x010308,st:.6,sc:0x7a8cb0,ss:.5,eg:4},
+  night:{cv:.34,cc:0x2c3446,top:0x02040d,st:1,sc:0x8a9cc0,ss:.7,eg:3.2},
+  alarm:{cv:.78,cc:0x2e1e26,top:0x080104,st:.3,sc:0xa05060,ss:.5,eg:3},
+  war:{cv:.62,cc:0x5a4026,top:0x0c0b06,st:0,sc:0xffa050,ss:.7,eg:2.2},
+  day:{cv:.48,cc:0xffffff,top:0x2c64b8,st:0,sc:0xfff4dc,ss:1.2,eg:1},
+  dark:{cv:.55,cc:0x2a1420,top:0x070108,st:.35,sc:0xc04050,ss:.6,eg:3},
+  siege:{cv:.6,cc:0xd08a50,top:0x3a1608,st:0,sc:0xffa040,ss:1.3,eg:1.2},
   white:{top:0xffffff,st:0,sc:0xffffff,ss:.3,eg:.6},nul:{top:0x020005,st:1.4,sc:0x9a7aff,ss:.4,eg:3}};
 const ENVC={},PMG=new THREE.PMREMGenerator(R);
-function skyLook(n){const p=SKYP[n]||SKYP.night;SKYU.top.value.setHex(p.top);SKYU.sunC.value.setHex(p.sc);SKYU.sunS.value=p.ss;SKYU.stars.value=p.st;
+function skyLook(n){const p=SKYP[n]||SKYP.night;SKYU.cov.value=p.cv||0;SKYU.ccl.value.setHex(p.cc||0xffffff);SKYU.top.value.setHex(p.top);SKYU.sunC.value.setHex(p.sc);SKYU.sunS.value=p.ss;SKYU.stars.value=p.st;
   try{const mp=moon.position.clone().sub(moon.target?moon.target.position:new V());if(mp.lengthSq()>1)SKYU.sun.value.copy(mp.normalize())}catch(_){}
   if(!ENVC[n]){const es=new THREE.Scene();const u=THREE.UniformsUtils.clone(SKYU);u.hor.value.setHex(LOOKS[n].fog);u.gain.value=p.eg;u.stars.value=0;
     es.add(new THREE.Mesh(new THREE.SphereGeometry(10,24,12),new THREE.ShaderMaterial({uniforms:u,vertexShader:SKYVS,fragmentShader:SKYFS,side:THREE.BackSide,depthWrite:false})));
