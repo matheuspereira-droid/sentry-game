@@ -2841,7 +2841,10 @@ function endVoid(won){if(state!=='cine')return;state='end';document.body.classLi
   $('end').hidden=false;setTimeout(()=>{$('fade').style.opacity=0},50);(won&&EDS[ED+1]?$('next'):$('again')).focus()}
 function nextBtn(won){const n=$('next');n.hidden=!(won&&EDS[ED+1]);if(!n.hidden)n.textContent=`Continuar: Edição #${ED+1}`}
 /* ---------- edições, menu e som ---------- */
-function startEd(n){try{setVoidForm(false);doomHide();STAT.begin(n);H.noPow=false;$('fin8').hidden=true}catch(e){}try{fieldGround(n===7||n===8)}catch(e){console.warn(e)}try{GRASS.reset()}catch(e){}if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}try{if(!B7.userData.baked){B7.userData.baked=1;bakeZones({b7:B7},[B7.userData.mill,...FIRES],'cap. 7')}}catch(e){console.warn('bake7',e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
+function startEd(n){try{setVoidForm(false);doomHide();STAT.begin(n);H.noPow=false;$('fin8').hidden=true}catch(e){}try{fieldGround(n===7||n===8)}catch(e){console.warn(e)}try{GRASS.reset()}catch(e){}if(arguments[0]>=3&&arguments[0]<=6){const n=arguments[0];setTimeout(()=>{try{const G=EDG[n]||[];const keep=[];DECO.flags.forEach(f=>keep.push(f.m));DECO.lights.forEach(l=>{keep.push(l.r,l.b,l.sp)});DECO.drones.forEach(d=>keep.push(d.g));FLOATS.forEach(f=>keep.push(f.g));
+      for(const g of G){const u=g.userData;for(const k in u){const v=u[k];if(v&&v.isObject3D)keep.push(v);else if(Array.isArray(v))v.forEach(e=>{if(e&&e.isObject3D)keep.push(e);else if(e&&typeof e==='object')for(const q in e)if(e[q]&&e[q].isObject3D)keep.push(e[q])})}}
+      const Z={};G.forEach((g,i)=>{if(!g.userData.baked){g.userData.baked=1;Z['g'+i]=g}});if(Object.keys(Z).length)bakeZones(Z,keep.filter(Boolean),'cap. '+n)}catch(e){console.warn('bake cidade',e)}},0)}
+    if(arguments[0]===7)setTimeout(()=>{try{groundFix(B7)}catch(e){console.warn(e)}try{if(!B7.userData.baked){B7.userData.baked=1;bakeZones({b7:B7},[B7.userData.mill,...FIRES],'cap. 7')}}catch(e){console.warn('bake7',e)}},0);ED=n;const E=EDS[n];if(!AC)initAudio();
   setBossKind(E.boss==='hulk'?'hulk':'void',BOSSES[E.boss]);if(E.hp)BS.max=Math.round(E.hp*1.6*[.7,1,1.3][+(window.SET_DIF??1)]);
   setWorld(E.world);setLook(E.look);ASG.visible=n===7;FALL.forEach(f=>S.remove(f.m));FALL.length=0;fallT=4;reset();
   /* a Torre do Sentinela faz parte da cidade em todas as edições (na #1 ela só aparece quando a história chega nela) */
@@ -6108,11 +6111,13 @@ function matKey(m){const u=t=>t?t.uuid:'-';if(m.isMeshPhysicalMaterial||!(m.isMe
   return m.isMeshBasicMaterial?base:base+'|'+[m.roughness.toFixed(3),m.metalness.toFixed(3),m.emissive.getHexString(),m.emissiveIntensity,u(m.bumpMap),m.bumpScale,u(m.emissiveMap),u(m.normalMap),m.flatShading,m.envMapIntensity].join('|')}
 function bake8(G){bakeZones(G,[...(P8.plat||[]),P8.mirM,P8.earthM,P8.earthA,P8.doors&&P8.doors[3]],'cap. 8')}
 /* junta as peças paradas de cada grupo por material; keepList: o que muda durante o jogo e não pode ser juntado */
+/* marcações que não indicam que o objeto se mexe */
+var BAKE_IGN=new Set(['dcull','gfix','found','z8','baked']);
 function bakeZones(G,keepList,tag){const keep=new Set();const mark=o=>o&&o.traverse(c=>keep.add(c));keepList.forEach(mark);
   let before=0,after=0;
   for(const k in G){const z=G[k];z.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(z.matrixWorld).invert();const by=new Map(),rm=[];
-    z.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||keep.has(o)||!o.visible)return;const m=o.material;if(Array.isArray(m)||m.transparent||m.isShaderMaterial||!o.geometry.attributes.normal)return;
-      let p=o.parent,ok=true;while(p&&p!==z){if(!p.visible||keep.has(p)){ok=false;break}p=p.parent}if(!ok)return;
+    z.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||keep.has(o)||!o.visible||Object.keys(o.userData).some(k=>!BAKE_IGN.has(k)))return;const m=o.material;if(Array.isArray(m)||m.transparent||m.isShaderMaterial||!o.geometry.attributes.normal)return;
+      let p=o.parent,ok=true;while(p&&p!==z){if(!p.visible||keep.has(p)||Object.keys(p.userData).some(k=>!BAKE_IGN.has(k))){ok=false;break}p=p.parent}if(!ok)return;
       before++;const key=matKey(m)+(o.castShadow?'s':'');if(!by.has(key))by.set(key,{m,sh:o.castShadow,parts:[]});by.get(key).parts.push([o.geometry,new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)]);rm.push(o)});
     for(const o of rm)o.parent.remove(o);
     for(const {m,sh,parts} of by.values()){for(let i=0;i<parts.length;i+=600){const mm=new THREE.Mesh(mergeG(parts.slice(i,i+600)),m);mm.castShadow=sh;mm.receiveShadow=true;mm.matrixAutoUpdate=false;z.add(mm);after++}}}
