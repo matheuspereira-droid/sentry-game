@@ -6345,8 +6345,14 @@ function tutTick(){if(state!=='play')return;const put=(k,t,d)=>{TUT[k]=1;try{loc
   if(!TUT.fly&&!H.ground&&H.pos.y-hgt(H.pos.x,H.pos.z)>6)put('fly','Voando! Segure W para acelerar até o supersônico · Espaço sobe · C desce',5);
   else if(!TUT.fight&&MIN.some(m=>m.alive&&m.pos.distanceTo(H.pos)<30))put('fight','Clique: soco · segure: Punho Solar · V rajada · Z lança · T agarrar · Q onda',5.5);
   else if(!TUT.boss&&BS.alive&&!BS.dormant&&BS.pos.distanceTo(H.pos)<60)put('boss','Chefe! No sinal branco aperte Shift para esquiva perfeita · X finalizador com foco cheio',5.5)}
+/* aviso de ataque dos capangas: um "!" vermelho pisca em cima de quem está preparando o golpe ou o tiro */
+const WMK={pool:[],tex:null};
+function windMarks(){if(typeof MIN==='undefined')return;if(!WMK.tex){WMK.tex=txtTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.fillStyle='#ff2a1a';x.beginPath();x.arc(32,32,28,0,PI*2);x.fill();x.fillStyle='#fff';x.font='bold 46px Impact,Arial';x.textAlign='center';x.fillText('!',32,49)})}
+  let n=0;const t=performance.now()/1000;for(const m of MIN){if(!m.alive||m.st!=='wind'||state!=='play')continue;if(m.pos.distanceTo(H.pos)>70)continue;let sp=WMK.pool[n];if(!sp){sp=new THREE.Sprite(new THREE.SpriteMaterial({map:WMK.tex,depthTest:false,transparent:true,toneMapped:false}));sp.renderOrder=20;S.add(sp);WMK.pool.push(sp)}
+    const sc=(m.T&&m.T.scale)||1;sp.position.copy(m.pos).add(new V(0,2.7*sc+.6,0));sp.scale.setScalar(.75+.15*Math.sin(t*18));sp.visible=true;n++}
+  for(let i=n;i<WMK.pool.length;i++)WMK.pool[i].visible=false}
 function loop(){
-  requestAnimationFrame(loop);dcullTick(.016);try{pollPad(.016)}catch(e){}try{tutTick()}catch(e){}
+  requestAnimationFrame(loop);dcullTick(.016);try{windMarks()}catch(e){}try{pollPad(.016)}catch(e){}try{tutTick()}catch(e){}
   let dt=Math.min(clock.getDelta(),.05);if(state==='pause')dt=0;const rdt=dt;
   if(hitStop>0){hitStop-=rdt;dt*=.03}else if(tSlow>0){tSlow-=rdt;dt*=tScale;if(tSlow<=0)tScale=1}
   tt+=dt;
