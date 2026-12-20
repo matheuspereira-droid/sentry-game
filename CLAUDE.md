@@ -71,6 +71,9 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - cap. 8 chão especial (`floor8`): quarto branco (`WR8R`) e plataforma da Dimensão Nula (`P8.nulY`), também em `groundAt` (chefe e capangas);
   - cap. 8 `pre8()`: gera a iluminação dos climas white/lab/day/nul e compila os shaders no começo (antes congelava a cada troca de lugar);
   - cartão de lugar: `chapter(n,título,subtítulo,lugar)` e `S_talk8(..., card)`; quarto branco com portas coloridas e faixas no chão; laboratório e quartel com mais detalhes; terminais do quartel fora das alas de vidro.
+  - cap. 8 arte (`ART8`: texturas de pedra/tijolo/casca/madeira/mármore feitas no código, `rbox` caixa arredondada): cemitério com tenda do velório, caixão, muro, portão em arco, árvores secas, ciprestes, anjos, criptas, poças e feixes de luar; quarto branco com escadas, fragmentos de casa, relógio, porta-retrato, palavras e halo; laboratório com dutos, canos, câmara com anéis, microscópios e armários; quartel com árvores, cerca viva, bandeiras, colunas e guarita; Nula com arena de runas, pilares, cristais, ilhas flutuando, portal e nebulosas;
+  - `bake8`: junta as peças paradas de cada zona do cap. 8 por propriedades do material (`matKey`) e os brilhos pequenos em pontos (≈930 peças → ≈160 malhas). Peças que mudam (plataformas que piscam, espelho, Terra, 4ª porta) ficam de fora. Para algo novo que muda durante o jogo, coloque no `keep` do `bake8`;
+  - `DCULL` mede pelo centro da geometria no mundo (antes escondia peças juntadas, que ficam na origem); grama some no laboratório e a quantidade segue a qualidade gráfica (`QLIFE`).
 
 ## Testes
 Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.
