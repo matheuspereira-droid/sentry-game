@@ -67,6 +67,10 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - painel de golpes no canto inferior esquerdo (`ABL`, `abilTick`) e avisos pequenos (`toast`);
   - árvore de habilidades nova: 3 ramos × 4 evoluções (`SKT`, `skHas`), pontos só por parte concluída (`skDone`, `sentry_done_N`, `sentry_skill2`);
   - campo (Broxton/cap. 8): prédios da cidade ficam desligados (`updEds.fld`) e `roofH(p,-1e9)` deixa o herói descer abaixo de 0 (antes flutuava).
+  - cap. 8 em zonas (`Z8`, `zone8Tick`): só o lugar da parte atual é desenhado (cem/wr/lab/hq/nul, escolhido pela parte `g_N`); campo, água e grama somem no quarto branco e na Nula;
+  - cap. 8 chão especial (`floor8`): quarto branco (`WR8R`) e plataforma da Dimensão Nula (`P8.nulY`), também em `groundAt` (chefe e capangas);
+  - cap. 8 `pre8()`: gera a iluminação dos climas white/lab/day/nul e compila os shaders no começo (antes congelava a cada troca de lugar);
+  - cartão de lugar: `chapter(n,título,subtítulo,lugar)` e `S_talk8(..., card)`; quarto branco com portas coloridas e faixas no chão; laboratório e quartel com mais detalhes; terminais do quartel fora das alas de vidro.
 
 ## Testes
 Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.

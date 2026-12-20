@@ -139,7 +139,7 @@ body.cine #skip{opacity:1}
 #chap{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);text-align:center;opacity:0;pointer-events:none;z-index:3}
 #chap span{display:block;font:400 clamp(16px,2vw,22px) Anton,Impact,sans-serif;letter-spacing:10px;color:var(--gold);text-shadow:0 2px 0 #000}
 #chap b{display:block;font:400 clamp(44px,7vw,92px)/1 Anton,Impact,sans-serif;color:#fff;text-shadow:0 4px 0 #000,0 0 40px #000;border-bottom:5px solid #c8163a;padding-bottom:6px}
-#chap.on{animation:chin 4.6s forwards}
+#chap.on{animation:chin 4.6s forwards}#chap.on.long{animation:chin 7.5s forwards}#chap i{display:none;margin:14px auto 0;max-width:min(660px,84vw);font:600 clamp(15px,1.6vw,20px)/1.4 Barlow,system-ui,sans-serif;font-style:normal;color:#f4e7c4;text-shadow:0 2px 8px #000,0 0 24px #000}
 @keyframes chin{0%{opacity:0;transform:translate(-50%,-40%)}12%{opacity:1;transform:translate(-50%,-50%)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-56%)}}
 #combo{position:absolute;right:28px;top:36%;text-align:right;opacity:0;transition:opacity .3s}
 #combo.on{opacity:1}
@@ -229,7 +229,7 @@ body.cine #skip{opacity:1}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="fear"></div><div id="hurt"></div><div id="white"></div><div id="speed"></div><div id="pows"></div><div id="lb"><i></i><i></i></div><div id="cap"></div><div id="skip">Enter para pular</div><div id="fade"></div><div id="dlg"><b id="dlgn"></b><p id="dlgt"></p></div><div id="chap"><span id="chn"></span><b id="cht"></b></div><div id="sense"></div><div id="choice" hidden><p>O Void sussurra. O que o Sentry faz?</p><button class="ch1" id="chH">1 · Poupar Banner</button><button class="ch2" id="chV">2 · Ouvir o Void</button></div>
+<div id="fear"></div><div id="hurt"></div><div id="white"></div><div id="speed"></div><div id="pows"></div><div id="lb"><i></i><i></i></div><div id="cap"></div><div id="skip">Enter para pular</div><div id="fade"></div><div id="dlg"><b id="dlgn"></b><p id="dlgt"></p></div><div id="chap"><span id="chn"></span><b id="cht"></b><i id="chs"></i></div><div id="sense"></div><div id="choice" hidden><p>O Void sussurra. O que o Sentry faz?</p><button class="ch1" id="chH">1 · Poupar Banner</button><button class="ch2" id="chV">2 · Ouvir o Void</button></div>
 <div id="hud" hidden>
   <div id="me"><b>Sentry</b><div class="bar"><i id="hp"></i></div>
     <span class="lab">Energia</span><div class="bar en"><i id="en"></i></div>
@@ -449,7 +449,7 @@ const GRADE={
   war:{ao:0.8,ray:0.35,exp:.88,bloom:.32,thr:1.05,sat:.86,con:1.14,lift:[.01,.007,.002],gain:[1.05,1,.9],vig:.6,grain:.05},
   day:{ao:0.85,ray:0.42,exp:.92,bloom:.22,thr:1.25,sat:1.08,con:1.05,lift:[0,.004,.012],gain:[1.03,1.01,.98],vig:.32,grain:.03},
   dark:{ao:0.7,ray:0.06,exp:.92,bloom:.42,thr:.95,sat:.95,con:1.08,lift:[.016,.002,.012],gain:[1.04,.95,1],vig:.6,grain:.05},
-  white:{ao:.4,ray:0,exp:1.05,bloom:.35,thr:1.15,sat:.55,con:.95,lift:[.06,.06,.06],gain:[1,1,1],vig:.25,grain:.03},
+  white:{ao:.6,ray:0,exp:1,bloom:.35,thr:1.15,sat:.8,con:1.06,lift:[.03,.03,.035],gain:[1,1,1],vig:.38,grain:.03},
   nul:{ao:.7,ray:0,exp:.95,bloom:.5,thr:.9,sat:.9,con:1.12,lift:[.01,0,.02],gain:[.98,.95,1.08],vig:.7,grain:.05},
   siege:{ao:0.8,ray:0.55,exp:.96,bloom:.3,thr:1.1,sat:1.04,con:1.07,lift:[.016,.006,0],gain:[1.06,.99,.9],vig:.45,grain:.04}};
 function postLook(n){const G=GRADE[n]||GRADE.night;POST.tg=G}
@@ -2254,7 +2254,7 @@ function updDlg(dt){
 }
 function clearDlg(){STORY.q.length=0;STORY.cur=null;DLG.className=''}
 function obj(t){const o=$('obj');$('objt').textContent=t||'';o.hidden=!t;o.classList.remove('new');void o.offsetWidth;o.classList.add('new')}
-function chapter(n,title){STORY.chN=(STORY.chN||0)+1;n=STORY.chN;try{const k='sentry_tt_'+ED,o=JSON.parse(localStorage.getItem(k)||'{}');o[STORY.i||0]=title;localStorage.setItem(k,JSON.stringify(o))}catch(e){}$('chn').textContent='Capítulo '+n;$('cht').textContent=title;const c=$('chap');c.classList.remove('on');void c.offsetWidth;c.classList.add('on');sfx.thunder(1);flashL=1}
+function chapter(n,title,sub,place){if(!title)return;STORY.chN=(STORY.chN||0)+1;n=STORY.chN;try{const k='sentry_tt_'+ED,o=JSON.parse(localStorage.getItem(k)||'{}');o[STORY.i||0]=title;localStorage.setItem(k,JSON.stringify(o))}catch(e){}$('chn').textContent=place||('Capítulo '+n);$('cht').textContent=title;$('chs').textContent=sub||'';$('chs').style.display=sub?'block':'none';const c=$('chap');c.classList.remove('on','long');void c.offsetWidth;c.classList.add('on');if(sub)c.classList.add('long');sfx.thunder(1);flashL=1}
 const WPM=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.6,140,18,1,true),new THREE.MeshBasicMaterial({color:0xffd060,transparent:true,opacity:.35,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,side:THREE.DoubleSide}));
 WPM.geometry.translate(0,70,0);WPM.visible=false;S.add(WPM);
 function setWp(p,label){STORY.wp=p;STORY.wpl=label||'Objetivo';WPM.visible=false;if(p)WPM.position.set(p.x,hgt(p.x,p.z),p.z)}
@@ -2557,7 +2557,7 @@ function updNpcs(dt,t){for(const A of NPCS){if(!A.g.visible)continue;if(A.fly){A
 /* ---------- visual de cada edição ---------- */
 const LOOKS={
   forest:{fog:0x0e1c18,d:.019,hs:0x4a6478,hg:0x0c120a,hi:.5,mc:0x8aa0c8,mi:.62,rain:true,light:true},
-  white:{fog:0xf2f0ea,d:.012,hs:0xffffff,hg:0xe8e4dc,hi:1.4,mc:0xffffff,mi:.9,rain:false,light:false,win:.1},
+  white:{fog:0xe6e7eb,d:.0065,hs:0xffffff,hg:0xe8e4dc,hi:1.4,mc:0xffffff,mi:.9,rain:false,light:false,win:.1},
   nul:{fog:0x07040c,d:.0045,hs:0x3a2a5a,hg:0x050308,hi:.45,mc:0x9a7aff,mi:.5,rain:false,light:false},
   night:{fog:0x0c0f1c,d:.0075,hs:0x5a6890,hg:0x1c1610,hi:.6,mc:0x6f86ad,mi:.38,rain:true,light:true},
   alarm:{fog:0x16101a,d:.0052,hs:0x6a5a70,hg:0x1a0c10,hi:.55,mc:0x8a7a90,mi:.34,rain:true,light:true,pulse:true},
@@ -4627,7 +4627,7 @@ function heliMesh(){const g=new THREE.Group(),b=new THREE.Group();g.add(b);const
   bx(b,.5,.5,5,m,0,.5,-4.2);bx(b,.1,1.6,.8,m,0,1.2,-6.6);const rot=new THREE.Group();rot.position.y=1.7;b.add(rot);bx(rot,11,.08,.4,SM(0x111111,.4,.5),0,0,0);bx(rot,.4,.08,11,SM(0x111111,.4,.5),0,0,0);
   for(const s of[-1,1])bx(b,.12,.12,4,SM(0x222222),s*1.1,-1.6,0);const L=glowSprite(0xff2a1a,1,1);L.position.set(0,-1.2,0);b.add(L);
   return {g,b,rot,L}}
-function groundAt(p){return INDOOR?INDOOR.floor:WORLD==='city'?roofH(p):Math.max(hgt(p.x,p.z),WATER)}
+function groundAt(p){if(ED===8&&!INDOOR){const f=floor8(p);if(f>-1e8)return f}return INDOOR?INDOOR.floor:WORLD==='city'?roofH(p):Math.max(hgt(p.x,p.z),WATER)}
 function minC(m){return m.T.stat?m.pos.clone().add(new V(0,5,0)):m.T.fly?m.pos.clone():m.pos.clone().add(new V(0,1.2*(m.T.scale||1),0))}
 function minionAt(p,pad){pad=pad||0;for(const m of MIN){if(!m.alive)continue;const T=m.T;
   if(T.stat){if(hDist(p,m.pos)<T.rad+pad&&p.y>m.pos.y-.5&&p.y<m.pos.y+T.hh)return m;continue}
@@ -4967,7 +4967,7 @@ function update(dt){
   H.pos.addScaledVector(H.vel,dt);
   
   if(INDOOR)INDOOR.collide(H.pos,H.vel);else if(WORLD!=='forest')cityCollide(H.pos,H.vel);
-  const gy=INDOOR?INDOOR.floor:WORLD==='city'?roofH(H.pos):WORLD==='forest'?hgt(H.pos.x,H.pos.z):Math.max(hgt(H.pos.x,H.pos.z),roofH(H.pos,-1e9));
+  const gy=INDOOR?INDOOR.floor:WORLD==='city'?roofH(H.pos):WORLD==='forest'?hgt(H.pos.x,H.pos.z):(f8=>f8>-1e8?f8:Math.max(hgt(H.pos.x,H.pos.z),roofH(H.pos,-1e9)))(floor8(H.pos));
   if(H.tumble>0&&H.pos.y<Math.max(gy,WATER)+2.05&&H.vel.y<-8){crater(H.pos,3.2);rocks(H.pos,7,13);dust(H.pos,6,3);sfx.slam(H.pos);shake=Math.max(shake,.9);heavy(.08,0,0,6);pow('KRAK!',H.pos.clone(),1);H.vel.y=Math.abs(H.vel.y)*.25;H.vel.x*=.5;H.vel.z*=.5}
   const floor=INDOOR?gy:Math.max(gy,WATER);
   if(!H.ground&&H.tumble<=0&&H.ultT<=0&&!K.Space&&H.pos.y<floor+2.5&&(H.vel.y<-1.5||K.KeyC||K.ControlLeft)){H.ground=true;const imp=-H.vel.y;H.vel.y=0;const fp=new V(H.pos.x,floor,H.pos.z);
@@ -5731,7 +5731,7 @@ Object.assign(STEPS,{
 /* ===================== EDIÇÃO #8 · DEUS ESTÁ MORTO (capítulo final) =====================
    Funeral → Quarto Branco → Último Experimento → Os Que Ficaram → Teste Final (Sentry Perfeito) → O Fim, com dois finais */
 Object.assign(WHO,{voz:['UMA VOZ','#ffffff'],perf:['O SENTRY PERFEITO','#ffe9a0'],ref:['O REFLEXO','#c8c8d8'],reed:['REED RICHARDS · RÁDIO','#7ab0ff'],strange:['DOUTOR ESTRANHO · RÁDIO','#ff9a5a'],thorr:['THOR · RÁDIO','#9ad0ff'],m1:['MULHER DE PRETO','#c8b8b8'],m2:['HOMEM DE CHAPÉU','#b8c0c8'],m3:['MENINO','#e8d8a8']});
-const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new V(0,0,-6)),gate:C8.clone().add(new V(0,0,24)),m:[C8.clone().add(new V(-14,0,-2)),C8.clone().add(new V(15,0,4)),C8.clone().add(new V(6,0,-17))],
+const WR8R=38;const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new V(0,0,-6)),gate:C8.clone().add(new V(0,0,24)),m:[C8.clone().add(new V(-14,0,-2)),C8.clone().add(new V(15,0,4)),C8.clone().add(new V(6,0,-17))],
   wr:C8.clone().add(new V(0,240,0)),lab:C8.clone().add(new V(130,0,-30)),hq:C8.clone().add(new V(-130,0,-70)),nul:C8.clone().add(new V(0,0,190)),earth:C8.clone().add(new V(0,560,-420))};
 {const y=p=>hgt(p.x,p.z);const stone=SM(0x8a8a86,.9),dark=SM(0x2a2a2c,.8);
   const tg=new THREE.BoxGeometry(.8,1.1,.18);tg.translate(0,.55,0);const tim=new THREE.InstancedMesh(tg,stone,90);let k=0;
@@ -5746,19 +5746,37 @@ const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new
     for(const [i,kk] of[['m_suit_idle',0],['f_formal_idle',1],['m_casual_idle',2]]){const g=cqGeo(i);if(!g)continue;const sub=pts.filter((p,n)=>n%3===kk).concat([P8.m[kk]]);const im=new THREE.InstancedMesh(g,cqMat(),sub.length);const c=new THREE.Color();
       sub.forEach((p,n)=>{const yy=Math.atan2(P8.tomb.x-p.x,P8.tomb.z-p.z);_m.compose(new V(p.x,y(p),p.z),_q.setFromEuler(new THREE.Euler(0,yy,0)),_one);im.setMatrixAt(n,_m);im.setColorAt(n,c.setHex(n===sub.length-1?0x3a2a4a:0x141416))});G8.add(im)}}catch(e){console.warn(e)}},0);
   const W8=new THREE.Group();W8.position.copy(P8.wr);G8.add(W8);const wm=SM(0xffffff,.6);P8.plat=[];
-  for(let i=0;i<16;i++){const a=i/16*PI*2,r=i%2?26:14,m=bx(W8,rand(5,9),.6,rand(5,9),wm,Math.cos(a)*r,rand(-3,3),Math.sin(a)*r);P8.plat.push(m)}bx(W8,12,.6,12,wm,0,0,0);
-  const door=(name,a,r)=>{const g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=-a-PI/2;W8.add(g);bx(g,.5,7,.5,SM(0x1a1a1a,.5),-2.2,3.5,0);bx(g,.5,7,.5,SM(0x1a1a1a,.5),2.2,3.5,0);bx(g,4.9,.5,.5,SM(0x1a1a1a,.5),0,7.2,0);
-    plane(g,3.9,6.6,new THREE.MeshBasicMaterial({color:0x000000}),0,3.4,0,0);const t=txtTex(256,64,(x,w,h)=>{x.fillStyle='#fff';x.fillRect(0,0,w,h);x.fillStyle='#111';x.font='bold 34px Georgia';x.textAlign='center';x.fillText(name,w/2,44)});plane(g,4,1,new THREE.MeshBasicMaterial({map:t}),0,8.2,.3,0);
-    bx(g,6,.6,6,wm,0,-.3,2);return g};P8.doors=[door('O HERÓI',0,28),door('O HOMEM',PI*2/3,28),door('O MONSTRO',PI*4/3,28),door('O DESCONHECIDO',PI,14)];P8.doors[3].visible=false;
-  {const L=P8.lab,gy=y(L),g=new THREE.Group();g.position.set(L.x,gy,L.z);G8.add(g);const wl=SM(0x5a5e62,.7,.2);
-    bx(g,34,7,.6,wl,0,3.5,-12);bx(g,34,7,.6,wl,0,3.5,12);bx(g,.6,7,24,wl,-17,3.5,0);bx(g,.6,7,10,wl,17,3.5,-7);bx(g,.6,7,10,wl,17,3.5,7);bx(g,34,.2,24,SM(0x3a3c40,.6),0,.1,0);
+  /* chão firme e redondo (antes eram blocos soltos piscando): anéis e marcas cinza claro, para dar contraste com o branco */
+  {const ft=txtTex(1024,1024,(x,w,h)=>{x.fillStyle='#d4d5d9';x.fillRect(0,0,w,h);const c=w/2;x.strokeStyle='#bfc1c6';for(let r=40;r<c;r+=40){x.lineWidth=r%160?1.5:4;x.beginPath();x.arc(c,c,r,0,7);x.stroke()}
+      x.lineWidth=1.5;for(let i=0;i<48;i++){const a=i/48*PI*2;x.beginPath();x.moveTo(c+Math.cos(a)*60,c+Math.sin(a)*60);x.lineTo(c+Math.cos(a)*c,c+Math.sin(a)*c);x.stroke()}
+      x.fillStyle='#c6c8cd';x.beginPath();x.arc(c,c,56,0,7);x.fill();x.strokeStyle='#9a9ca2';x.lineWidth=5;x.beginPath();x.arc(c,c,56,0,7);x.stroke()});
+    const fl=new THREE.Mesh(new THREE.CircleGeometry(WR8R,72),new THREE.MeshStandardMaterial({map:ft,roughness:.32,metalness:.05}));fl.rotation.x=-PI/2;fl.position.y=.3;fl.receiveShadow=true;W8.add(fl);
+    const rim=new THREE.Mesh(new THREE.CylinderGeometry(WR8R,WR8R-1.5,2.2,72,1,true),SM(0xa8aab0,.5,.2));rim.position.y=-.8;W8.add(rim);
+    for(let i=0;i<16;i++){const a=i/16*PI*2+.2,r=i%2?50:60,m=bx(W8,rand(5,9),.6,rand(5,9),wm,Math.cos(a)*r,rand(-6,6),Math.sin(a)*r);P8.plat.push(m)}}
+  /* portas grandes, cada uma com sua cor, um portal aceso, o nome bem visível e uma faixa colorida no chão saindo do centro até ela */
+  const door=(name,sub,a,r,col)=>{const g=new THREE.Group();g.position.set(Math.cos(a)*r,0,Math.sin(a)*r);g.rotation.y=-a-PI/2;W8.add(g);const cs='#'+new THREE.Color(col).getHexString();
+    const fm=SM(0x1c1c20,.35,.6);bx(g,.9,9.4,.9,fm,-3.3,4.7,0);bx(g,.9,9.4,.9,fm,3.3,4.7,0);bx(g,7.5,.9,.9,fm,0,9.6,0);
+    const tm=new THREE.MeshBasicMaterial({color:col,toneMapped:false});bx(g,.16,8.8,1,tm,-2.8,4.5,0);bx(g,.16,8.8,1,tm,2.8,4.5,0);bx(g,5.76,.16,1,tm,0,8.95,0);
+    const pt=txtTex(128,256,(x,w,h)=>{const gr=x.createRadialGradient(w/2,h*.55,4,w/2,h*.55,h*.6);gr.addColorStop(0,'#ffffff');gr.addColorStop(.25,cs);gr.addColorStop(1,'#050507');x.fillStyle=gr;x.fillRect(0,0,w,h)});
+    plane(g,5.4,8.6,new THREE.MeshBasicMaterial({map:pt,toneMapped:false}),0,4.6,-.05,0);
+    const lt=txtTex(512,160,(x,w,h)=>{x.fillStyle='rgba(10,10,14,.88)';x.fillRect(0,0,w,h);x.fillStyle=cs;x.fillRect(0,h-8,w,8);x.textAlign='center';x.fillStyle='#fff';x.font='64px Anton, Impact, sans-serif';x.fillText(name,w/2,78);x.fillStyle=cs;x.font='600 28px Barlow, sans-serif';x.fillText(sub,w/2,124)});
+    plane(g,7.6,2.4,new THREE.MeshBasicMaterial({map:lt,toneMapped:false}),0,11.6,.2,0);
+    const pad=new THREE.Mesh(new THREE.CylinderGeometry(4.2,4.4,.3,40),SM(0x2a2a30,.4,.4));pad.position.set(0,.36,1.6);g.add(pad);
+    const ring=new THREE.Mesh(new THREE.TorusGeometry(4.1,.09,6,48),tm);ring.rotation.x=PI/2;ring.position.set(0,.53,1.6);g.add(ring);
+    const L=r-7,pm=new THREE.Mesh(new THREE.PlaneGeometry(1.8,L),new THREE.MeshBasicMaterial({color:new THREE.Color(col).multiplyScalar(.85),toneMapped:false,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+    pm.rotation.x=-PI/2;pm.position.set(0,.33,5.8+L/2);g.add(pm);
+    for(let k=0;k<Math.floor(L/3);k++){const ch=new THREE.Mesh(new THREE.ConeGeometry(.55,1.1,3),tm);ch.rotation.set(-PI/2,0,0);ch.scale.set(1,1,.15);ch.position.set(0,.36,6.6+k*3);g.add(ch)}
+    const gl=glowSprite(col,9,.3);gl.position.set(0,4.6,.8);g.add(gl);return g};
+  P8.doors=[door('O HERÓI','aplausos e um vazio',0,28,0xffc83a),door('O HOMEM','um domingo comum',PI*2/3,28,0xff8a4a),door('O MONSTRO','poder sem culpa',PI*4/3,28,0xe02a4a),door('O DESCONHECIDO','nem herói, nem homem, nem monstro',PI,14,0xa88aff)];P8.doors[3].visible=false;
+  {const L=P8.lab,gy=y(L),g=new THREE.Group();g.position.set(L.x,gy,L.z);G8.add(g);const wl=new THREE.MeshStandardMaterial({roughness:.6,metalness:.1,map:TX(256,256,(x,w,h)=>{x.fillStyle='#b8bcc0';x.fillRect(0,0,w,h);x.fillStyle='#a4a8ae';x.fillRect(0,h*.62,w,h*.38);x.fillStyle='#2a6ab0';x.fillRect(0,h*.6,w,6);x.strokeStyle='#8e9298';x.lineWidth=3;for(let i=0;i<=w;i+=64){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke()}x.beginPath();x.moveTo(0,h*.3);x.lineTo(w,h*.3);x.stroke()},6,1)});
+    bx(g,34,7,.6,wl,0,3.5,-12);bx(g,34,7,.6,wl,0,3.5,12);bx(g,.6,7,24,wl,-17,3.5,0);bx(g,.6,7,10,wl,17,3.5,-7);bx(g,.6,7,10,wl,17,3.5,7);bx(g,34,.2,24,new THREE.MeshStandardMaterial({roughness:.35,metalness:.05,map:TX(128,128,(x,w,h)=>{x.fillStyle='#d6d8da';x.fillRect(0,0,w,h);x.fillStyle='#c4c7ca';x.fillRect(0,0,w/2,h/2);x.fillRect(w/2,h/2,w/2,h/2);x.strokeStyle='#9a9ea2';x.lineWidth=2;x.strokeRect(0,0,w,h);x.beginPath();x.moveTo(w/2,0);x.lineTo(w/2,h);x.moveTo(0,h/2);x.lineTo(w,h/2);x.stroke()},17,12)}),0,.1,0);
     P8.cons=[];for(const [cx,cz] of[[-10,-6],[0,6],[10,-6]]){bx(g,2.4,1.2,1.2,SM(0x2a2c30,.5,.4),cx,.6,cz);plane(g,2,1.1,new THREE.MeshBasicMaterial({color:0x3aa0ff}),cx,1.9,cz+.61,0);P8.cons.push(new V(L.x+cx,gy+1,L.z+cz))}
     bx(g,8,7,.6,wl,24,3.5,-4);bx(g,8,7,.6,wl,24,3.5,4);bx(g,.6,7,8,wl,28,3.5,0);P8.mirror=new V(L.x+27.5,gy+2.5,L.z);
     P8.mirM=plane(g,3,5,new THREE.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:.02}),27.6,2.8,0,-PI/2);bx(g,1,1.2,1,SM(0x3a2a1a,.8),24,.6,0)}
   {const Q=P8.hq,gy=y(Q),g=new THREE.Group();g.position.set(Q.x,gy,Q.z);G8.add(g);const b=new THREE.Mesh(new THREE.BoxGeometry(40,18,20),FAC[2]);b.position.y=9;b.castShadow=true;g.add(b);
     bx(g,14,.4,14,SM(0x2a2c30,.6),0,.2,22);const hp=txtTex(128,128,(x,w,h)=>{x.fillStyle='#2a2c30';x.fillRect(0,0,w,h);x.strokeStyle='#ffd23a';x.lineWidth=8;x.beginPath();x.arc(64,64,48,0,7);x.stroke();x.fillStyle='#ffd23a';x.font='bold 64px Arial';x.textAlign='center';x.fillText('H',64,86)});
     const hpm=new THREE.Mesh(new THREE.PlaneGeometry(13,13),new THREE.MeshStandardMaterial({map:hp}));hpm.rotation.x=-PI/2;hpm.position.set(0,.42,22);g.add(hpm);
-    P8.term=[];for(const [tx,tz] of[[-24,0],[24,0],[0,-14]]){cy(g,.6,.8,2.6,SM(0x1a1c20,.4,.5),tx,1.3,tz,8);const gl=glowSprite(0x5ac8ff,2,.8);gl.position.set(tx,2.8,tz);g.add(gl);P8.term.push(new V(Q.x+tx,gy+1.5,Q.z+tz))}
+    P8.term=[];for(const [tx,tz] of[[-13,27],[13,27],[0,-15]]){const gl=glowSprite(0x5ac8ff,2.2,.7);gl.position.set(tx,3.2,tz);g.add(gl);P8.term.push(new V(Q.x+tx,gy+1.5,Q.z+tz))}
     edBox(8,Q.x,Q.z,40,20,gy+18)}
   {const t=txtTex(1024,512,(x,w,h)=>{x.fillStyle='#0a2a6a';x.fillRect(0,0,w,h);for(let i=0;i<70;i++){x.fillStyle=pick(['#2a6a2a','#4a7a32','#8a7a4a','#3a5a2a']);x.beginPath();x.ellipse(rand(0,w),rand(h*.15,h*.85),rand(20,90),rand(10,50),rand(0,3),0,7);x.fill()}
       x.fillStyle='#ffffff';x.fillRect(0,0,w,26);x.fillRect(0,h-26,w,26);x.globalAlpha=.5;for(let i=0;i<90;i++){x.beginPath();x.ellipse(rand(0,w),rand(0,h),rand(20,80),rand(4,14),rand(-.3,.3),0,7);x.fill()}});
@@ -5800,10 +5818,10 @@ const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new
   /* quarto branco: lembranças flutuando perto de cada porta e pilares de luz */
   {const W=P8.wr,mk=(o,x,yy,z)=>{o.position.set(W.x+x,W.y+yy,W.z+z);G8.add(o);return o};const wht=SM(0xf4f2ec,.5);
     const kit=new THREE.Group();bx(kit,2.4,.12,1.4,SM(0x8a6a4a,.7),0,1,0);for(const [a,b] of[[-1,-.5],[1,-.5],[-1,.5],[1,.5]])bx(kit,.1,1,.1,SM(0x8a6a4a,.7),a,.5,b);for(const s2 of[-1,1]){bx(kit,.6,.08,.6,SM(0x6a4a2a,.7),s2*1.5,.55,0);bx(kit,.08,.7,.6,SM(0x6a4a2a,.7),s2*1.8,.9,0)}
-      cy(kit,.1,.08,.18,SM(0xffffff,.4),.4,1.15,.2,10);mk(kit,Math.cos(PI*2/3)*22,1.5,Math.sin(PI*2/3)*22);
-    const stg=new THREE.Group();bx(stg,6,.6,3,SM(0x2a2a2e,.6),0,.3,0);for(const s2 of[-2,0,2]){const sp=glowSprite(0xfff0c0,3,.8);sp.position.set(s2,5,0);stg.add(sp)}const mic=cy(stg,.04,.04,1.4,SM(0x1a1a1a,.4,.6),0,1.3,0,6);mk(stg,22,1,0);
-    for(let i=0;i<14;i++){const sh=new THREE.Mesh(new THREE.TetrahedronGeometry(rand(.6,1.8)),SM(0x050505,.2,.6));mk(sh,Math.cos(PI*4/3)*22+rand(-4,4),rand(2,9),Math.sin(PI*4/3)*22+rand(-4,4)).rotation.set(rand(0,3),rand(0,3),rand(0,3))}
-    for(let i=0;i<30;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(rand(.5,2.5),rand(.5,2.5),rand(.5,2.5)),wht);mk(c,rand(-60,60),rand(-15,30),rand(-60,60)).rotation.set(rand(0,3),rand(0,3),rand(0,3))}
+      cy(kit,.1,.08,.18,SM(0xffffff,.4),.4,1.15,.2,10);mk(kit,Math.cos(PI*2/3+.32)*20,.3,Math.sin(PI*2/3+.32)*20).rotation.y=-PI*2/3;
+    const stg=new THREE.Group();bx(stg,6,.6,3,SM(0x2a2a2e,.6),0,.3,0);for(const s2 of[-2,0,2]){const sp=glowSprite(0xfff0c0,3,.8);sp.position.set(s2,5,0);stg.add(sp)}const mic=cy(stg,.04,.04,1.4,SM(0x1a1a1a,.4,.6),0,1.3,0,6);mk(stg,Math.cos(-.34)*20,.3,Math.sin(-.34)*20).rotation.y=PI/2;
+    for(let i=0;i<14;i++){const sh=new THREE.Mesh(new THREE.TetrahedronGeometry(rand(.6,1.8)),SM(0x050505,.2,.6));mk(sh,Math.cos(PI*4/3+rand(-.32,.32))*rand(31,36),rand(3,14),Math.sin(PI*4/3+rand(-.32,.32))*rand(31,36)).rotation.set(rand(0,3),rand(0,3),rand(0,3))}
+    for(let i=0;i<30;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(rand(.5,2.5),rand(.5,2.5),rand(.5,2.5)),wht),a=rand(0,PI*2),rr=rand(48,90);mk(c,Math.cos(a)*rr,rand(-15,30),Math.sin(a)*rr).rotation.set(rand(0,3),rand(0,3),rand(0,3))}
     for(let i=0;i<6;i++){const a=i/6*PI*2,b=new THREE.Mesh(new THREE.CylinderGeometry(.8,.8,80,12,1,true),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,side:THREE.DoubleSide,depthWrite:false}));mk(b,Math.cos(a)*40,10,Math.sin(a)*40)}}
   /* laboratório: teto com luminárias, bancadas, monitores, servidores piscando, câmara de contenção dourada, cabos no chão */
   {const L=P8.lab,gy=y(L),g=new THREE.Group();g.position.set(L.x,gy,L.z);G8.add(g);const mt=SM(0x6a6e74,.5,.5),dk=SM(0x1a1c20,.5,.4);
@@ -5821,7 +5839,7 @@ const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new
     cy(g,.12,.15,14,SM(0xd8d8d8,.4,.6),8,7,32,8);const fl=plane(g,3,1.8,new THREE.MeshStandardMaterial({color:0x1a3a8a,side:THREE.DoubleSide}),9.5,13,32,PI/2);
     for(const [hx,hz] of[[-44,-29],[44,-29],[44,39],[-44,39]]){cy(g,.2,.25,9,mt,hx,4.5,hz,6);const s2=glowSprite(0xffffff,3,.9);s2.position.set(hx,9,hz);g.add(s2)}
     const jet=()=>{const j=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.5,1.2,9,12),SM(0x2a2c30,.4,.5));b.rotation.x=PI/2;j.add(b);bx(j,8,.2,3,SM(0x2a2c30,.4,.5),0,0,-1);bx(j,.2,2,1.6,SM(0x2a2c30,.4,.5),0,1,-3.8);return j};
-    for(const [jx,jz,ry] of[[18,22,.3],[26,26,.5]]){const j=jet();j.position.set(jx,1.2,jz);j.rotation.y=ry;g.add(j)}
+    
     /* prédio do quartel: alas laterais de vidro, átrio redondo, marquise na entrada, equipamentos no telhado, estacionamento e caminhos */
     for(const sx of[-1,1]){const wg=new THREE.Mesh(new THREE.BoxGeometry(14,10,16),FAC[1]);wg.position.set(sx*27,5,2);wg.castShadow=true;g.add(wg);bx(g,14.4,.5,16.4,SM(0x2a2c30,.6,.4),sx*27,10.2,2)}
     {const at=new THREE.Mesh(new THREE.CylinderGeometry(6,6,14,28,1,true),new THREE.MeshPhysicalMaterial({color:0x9ab8d0,roughness:.05,metalness:.3,transparent:true,opacity:.55,side:THREE.DoubleSide}));at.position.set(0,7,12);g.add(at);cy(g,6.3,6.3,.6,SM(0x2a2c30,.6,.4),0,14.2,12,28);
@@ -5835,49 +5853,114 @@ const G8=edGroup(8);const C8=new V(-170,0,140);const P8={tomb:C8.clone().add(new
     const fl=new THREE.Mesh(new THREE.CircleGeometry(130,64),new THREE.MeshStandardMaterial({color:0x080610,map:gT,emissive:0xffffff,emissiveMap:gT,emissiveIntensity:.9,roughness:.08,metalness:.9}));fl.rotation.x=-PI/2;fl.position.set(N.x,gy+3,N.z);G8.add(fl);P8.nulY=gy+3;
     for(let i=0;i<14;i++){const a=i/14*PI*2,r=rand(70,120),h=rand(18,60),o=new THREE.Mesh(new THREE.BoxGeometry(rand(3,6),h,rand(3,6)),SM(0x0a0812,.3,.7));o.position.set(N.x+Math.cos(a)*r,gy+3+h/2,N.z+Math.sin(a)*r);o.rotation.y=rand(0,3);G8.add(o);
       const t=glowSprite(0x9a6aff,6,.7);t.position.set(o.position.x,gy+3+h+2,o.position.z);G8.add(t)}
-    for(let i=0;i<40;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1,5)),SM(0x14101e,.6,.3));r.position.set(N.x+rand(-140,140),gy+rand(20,110),N.z+rand(-140,140));r.rotation.set(rand(0,3),rand(0,3),0);G8.add(r)}}
+    for(let i=0;i<40;i++){const r=new THREE.Mesh(new THREE.DodecahedronGeometry(rand(1,5)),SM(0x14101e,.6,.3));{const a=rand(0,PI*2),rr=rand(20,115);r.position.set(N.x+Math.cos(a)*rr,gy+rand(20,110),N.z+Math.sin(a)*rr)}r.rotation.set(rand(0,3),rand(0,3),0);G8.add(r)}}
 }
 
+/* ---------- capítulo 8: laboratório e quartel com mais cara de lugar ---------- */
+{const y=p=>hgt(p.x,p.z);
+  /* laboratório: placa na parede, quadro com fórmulas, prateleira de frascos, faixa de perigo em volta da câmara, maca e cadeira */
+  {const L=P8.lab,gy=y(L),g=new THREE.Group();g.position.set(L.x,gy,L.z);G8.add(g);const mt=SM(0x6a6e74,.5,.5),dk=SM(0x1a1c20,.5,.4);
+    const sg=txtTex(512,128,(x,w,h)=>{x.fillStyle='#14181e';x.fillRect(0,0,w,h);x.fillStyle='#ffc23a';x.fillRect(0,0,14,h);x.fillStyle='#fff';x.font='54px Anton, Impact, sans-serif';x.fillText('LABORATÓRIO 7',34,64);x.fillStyle='#8ab8e8';x.font='600 30px Barlow, sans-serif';x.fillText('PROJETO SENTRY · ACESSO RESTRITO',36,106)});
+    plane(g,7,1.75,new THREE.MeshBasicMaterial({map:sg,toneMapped:false}),-16.65,4.6,0,PI/2);
+    const wb=txtTex(512,256,(x,w,h)=>{x.fillStyle='#f4f4f0';x.fillRect(0,0,w,h);x.strokeStyle='#8a8c90';x.lineWidth=10;x.strokeRect(0,0,w,h);x.fillStyle='#1a3a8a';x.font='26px Georgia';
+      const L=['S(t) = k · e^(λt)','λ > 1 → ?','Δψ ≈ 10⁹ · sol','dose 2: estável','ele lembra coisas','que não aconteceram','???'];L.forEach((t,i)=>x.fillText(t,24+(i%2)*250,48+Math.floor(i/2)*58));x.strokeStyle='#c8163a';x.lineWidth=4;x.beginPath();x.arc(420,200,34,0,7);x.stroke()});
+    plane(g,6,3,new THREE.MeshStandardMaterial({map:wb,roughness:.4}),-4,3.6,-11.65,0);
+    for(const yy of[1.2,2.2,3.2])bx(g,7,.08,.6,mt,6,yy,11.35);
+    const vg=new THREE.CylinderGeometry(.09,.09,.42,8);vg.translate(0,.21,0);const vim=new THREE.InstancedMesh(vg,new THREE.MeshStandardMaterial({roughness:.15,emissiveIntensity:.8,toneMapped:false}),45);const c=new THREE.Color();let n=0;
+    for(const yy of[1.24,2.24,3.24])for(let k=0;k<15;k++){_m.compose(_p.set(2.8+k*.44+rand(-.05,.05),yy,11.35+rand(-.15,.15)),_q.identity(),_one);vim.setMatrixAt(n,_m);vim.setColorAt(n,c.setHex(pick([0x3ad0ff,0xffc23a,0x6aff8a,0xff5a7a])));n++}
+    vim.material.emissive=new THREE.Color(0x222222);g.add(vim);
+    const hz=txtTex(256,256,(x,w,h)=>{x.clearRect(0,0,w,h);x.save();x.translate(w/2,h/2);for(let i=0;i<24;i++){x.fillStyle=i%2?'#111':'#ffc23a';x.beginPath();x.moveTo(0,0);x.arc(0,0,128,i/24*PI*2,(i+1)/24*PI*2);x.fill()}x.globalCompositeOperation='destination-out';x.beginPath();x.arc(0,0,104,0,7);x.fill();x.restore()});
+    const hm=new THREE.Mesh(new THREE.PlaneGeometry(6.4,6.4),new THREE.MeshStandardMaterial({map:hz,transparent:true,roughness:.6,polygonOffset:true,polygonOffsetFactor:-2}));hm.rotation.x=-PI/2;hm.position.set(0,.22,-3);g.add(hm);
+    bx(g,2.2,.12,.9,SM(0xe8e8e4,.5),8,1,-8);for(const [a,b] of[[-1,-.4],[1,-.4],[-1,.4],[1,.4]])bx(g,.07,1,.07,mt,8+a,.5,-8+b);bx(g,2.1,.18,.8,SM(0x7aa0c0,.7),8,1.15,-8);
+    cy(g,.3,.3,.08,dk,-6,.75,-1.5,12);cy(g,.04,.04,.7,mt,-6,.37,-1.5,6);bx(g,.6,.6,.06,dk,-6,1.1,-1.8);
+    for(const [cx,cz] of[[-10,-6],[0,6],[10,-6]]){const r=new THREE.Mesh(new THREE.TorusGeometry(1.6,.06,6,32),new THREE.MeshBasicMaterial({color:0x3aa0ff,toneMapped:false}));r.rotation.x=PI/2;r.position.set(cx,.25,cz);g.add(r)}}
+  /* quartel: placa na entrada, terminais com tela (são os objetivos) e jatos com forma de jato */
+  {const Q=P8.hq,gy=y(Q),g=new THREE.Group();g.position.set(Q.x,gy,Q.z);G8.add(g);
+    const sg=txtTex(512,128,(x,w,h)=>{x.fillStyle='#10141c';x.fillRect(0,0,w,h);x.fillStyle='#2a6ad0';x.fillRect(0,h-10,w,10);x.fillStyle='#fff';x.textAlign='center';x.font='60px Anton, Impact, sans-serif';x.fillText('QUARTEL CENTRAL',w/2,72);x.fillStyle='#9ab8e0';x.font='600 26px Barlow, sans-serif';x.fillText('INICIATIVA · NÍVEL 10',w/2,108)});
+    plane(g,9,2.25,new THREE.MeshBasicMaterial({map:sg,toneMapped:false}),0,5.6,22.1,0);
+    const scr=txtTex(256,160,(x,w,h)=>{x.fillStyle='#04101c';x.fillRect(0,0,w,h);x.strokeStyle='#5ac8ff';x.lineWidth=4;x.strokeRect(4,4,w-8,h-8);x.fillStyle='#5ac8ff';x.font='bold 22px monospace';x.fillText('ARQUIVO: R. REYNOLDS',16,40);for(let i=0;i<6;i++){x.fillRect(16,60+i*14,rand(60,220),6)}});
+    for(const [tx,tz] of[[-13,27],[13,27],[0,-15]]){const t=new THREE.Group();t.position.set(tx,0,tz);t.rotation.y=tz<0?PI:Math.atan2(-tx,40-tz)*.4;g.add(t);bx(t,1.4,1.1,.8,SM(0x2a2e36,.4,.5),0,.55,0);
+      const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.95),new THREE.MeshBasicMaterial({map:scr,toneMapped:false}));sc.position.set(0,1.55,.12);sc.rotation.x=-.35;t.add(sc);bx(t,1.6,1.05,.08,SM(0x1a1c20,.4,.5),0,1.55,.06).rotation.x=-.35;
+      const r=new THREE.Mesh(new THREE.TorusGeometry(1.8,.07,6,32),new THREE.MeshBasicMaterial({color:0x5ac8ff,toneMapped:false}));r.rotation.x=PI/2;r.position.y=.08;t.add(r)}
+    const jm=new THREE.MeshPhysicalMaterial({color:0x3a4048,roughness:.35,metalness:.7,clearcoat:.5}),cm=new THREE.MeshPhysicalMaterial({color:0x1a2a3a,roughness:.05,metalness:.3,clearcoat:1});
+    const wingS=new THREE.Shape();wingS.moveTo(0,0);wingS.lineTo(4.6,-2.6);wingS.lineTo(4.6,-3.4);wingS.lineTo(0,-2.6);wingS.lineTo(0,0);
+    const wingG=new THREE.ExtrudeGeometry(wingS,{depth:.14,bevelEnabled:false});const finS=new THREE.Shape();finS.moveTo(0,0);finS.lineTo(1.4,2.2);finS.lineTo(2,2.2);finS.lineTo(1.6,0);const finG=new THREE.ExtrudeGeometry(finS,{depth:.1,bevelEnabled:false});
+    const jet=()=>{const j=new THREE.Group();const b=new THREE.Mesh(new THREE.CylinderGeometry(.7,.85,8,14),jm);b.rotation.x=PI/2;j.add(b);const n=new THREE.Mesh(new THREE.ConeGeometry(.7,2.6,14),jm);n.rotation.x=PI/2;n.position.z=5.3;j.add(n);
+      const ca=new THREE.Mesh(new THREE.SphereGeometry(.6,14,8,0,PI*2,0,PI/2),cm);ca.scale.set(1,.9,2.2);ca.position.set(0,.5,3);j.add(ca);
+      for(const sx of[-1,1]){const w=new THREE.Mesh(wingG,jm);w.rotation.set(PI/2,0,0);w.position.set(0,0,1.6);if(sx<0)w.scale.x=-1;j.add(w);const f=new THREE.Mesh(finG,jm);f.rotation.y=-PI/2;f.rotation.z=sx*.25;f.position.set(sx*.45,.4,-2.2);j.add(f)}
+      const ex=glowSprite(0x5ab0ff,1.2,.5);ex.position.z=-4.2;j.add(ex);return j};
+    for(const [jx,jz,ry] of[[20,24,.3],[29,28,.5]]){const j=jet();j.position.set(jx,1.15,jz);j.rotation.y=ry;g.add(j)}}}
+/* ---------- capítulo 8: chão dos lugares que não são terreno ----------
+   O quarto branco flutua 240 m acima do cemitério e a Dimensão Nula é um piso 3 m acima do campo.
+   Antes nenhum dos dois tinha chão de verdade: no quarto branco o herói flutuava e na Nula andava no campo POR BAIXO do piso. */
+function floor8(p){if(ED!==8)return -1e9;const w=P8.wr;if(Z8.cur==='wr'&&p.y>w.y-6&&Math.hypot(p.x-w.x,p.z-w.z)<WR8R)return w.y+.3;
+  if(Z8.cur==='nul'&&P8.nulY!=null){const n=P8.nul;if(Math.hypot(p.x-n.x,p.z-n.z)<128&&(p.y==null||(p.y>P8.nulY-30&&p.y<P8.nulY+300)))return P8.nulY}return -1e9}
+/* ---------- capítulo 8 em zonas ----------
+   Cada parte acontece num lugar só (o herói é teleportado entre eles), então só o lugar onde a câmera está é desenhado.
+   Antes os seis lugares (cemitério, quarto branco, laboratório, quartel, Nula, Terra) ficavam ligados ao mesmo tempo.
+   No quarto branco e na Nula o campo, a água e a grama também somem. */
+const Z8={G:null,C:null,cur:null,hid:false};
+setTimeout(()=>{try{const C={cem:C8.clone().setY(hgt(C8.x,C8.z)),wr:P8.wr.clone(),lab:P8.lab.clone().setY(hgt(P8.lab.x,P8.lab.z)),hq:P8.hq.clone().setY(hgt(P8.hq.x,P8.hq.z)),nul:P8.nul.clone().setY(P8.nulY||hgt(P8.nul.x,P8.nul.z)),earth:P8.earth.clone()};
+  const G={};const kids=G8.children.slice();for(const k in C){G[k]=new THREE.Group();G[k].name='z8_'+k;G8.add(G[k])}
+  const v=new V(),m4=new THREE.Matrix4();
+  for(const o of kids){if(o.isInstancedMesh&&o.count>0){o.getMatrixAt(0,m4);v.setFromMatrixPosition(m4)}else{v.copy(o.position);if(v.lengthSq()<1&&o.geometry){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();v.copy(o.geometry.boundingSphere.center)}}
+    let best='cem',bd=1e9;const hi=v.y>150;for(const k in C){const up=k==='wr'||k==='earth';if(up!==hi)continue;const d=up?v.distanceTo(C[k]):Math.hypot(v.x-C[k].x,v.z-C[k].z);if(d<bd){bd=d;best=k}}G[best].add(o)}
+  Z8.G=G;Z8.C=C}catch(e){console.warn('zonas cap. 8',e)}},0);
+function z8ground(show){if(show){if(!Z8.hid)return;Z8.hid=false;GROUNDS.forEach((g,i)=>g.visible=Z8.gv[i]);try{water.visible=Z8.wv}catch(e){}}
+  else{if(Z8.hid)return;Z8.hid=true;Z8.gv=GROUNDS.map(g=>g.visible);try{Z8.wv=water.visible;water.visible=false}catch(e){}GROUNDS.forEach(g=>g.visible=false)}}
+function zone8Tick(){if(ED!==8||!Z8.G){if(Z8.cur){Z8.cur=null;z8ground(true);if(Z8.G)for(const k in Z8.G)Z8.G[k].visible=true}return}
+  /* a zona vem da parte da história (o herói é teleportado entre os lugares); a câmera só decide se a parte não for conhecida */
+  const sn=/^g_(\d+)$/.exec(STORY.step||'');let best=null;if(sn){const i=+sn[1];best=i<=5?'cem':i<=10?'wr':i<=13?'lab':i<=18?'hq':'nul'}
+  if(!best){const p=cam.position;let bd=1e9;best='cem';for(const k of['cem','wr','lab','hq','nul']){const d=p.distanceTo(Z8.C[k]);if(d<bd){bd=d;best=k}}}
+  if(state==='play'){/* não sair do chão do quarto branco nem da plataforma da Nula */
+    const w=P8.wr,hp=H.pos;if(best==='wr'&&hp.y>w.y-20){const dx=hp.x-w.x,dz=hp.z-w.z,d=Math.hypot(dx,dz),R=WR8R-1.5;if(d>R){hp.x=w.x+dx/d*R;hp.z=w.z+dz/d*R;H.vel.x*=.2;H.vel.z*=.2}}
+    else if(best==='nul'&&hp.y<(P8.nulY||0)+40){const n=P8.nul,dx=hp.x-n.x,dz=hp.z-n.z,d=Math.hypot(dx,dz),R=124;if(d>R){hp.x=n.x+dx/d*R;hp.z=n.z+dz/d*R;H.vel.x*=.2;H.vel.z*=.2}}}
+  if(best===Z8.cur)return;Z8.cur=best;for(const k in Z8.G)Z8.G[k].visible=k===best||k==='earth';z8ground(best!=='wr'&&best!=='nul')}
+/* prepara o capítulo inteiro no começo: gera a iluminação dos 4 climas e compila os shaders de todos os lugares.
+   Antes isso acontecia na hora de cada troca de lugar, e o jogo congelava alguns segundos. */
+function pre8(){if(ED!==8||pre8.done===ED+':'+(STORY.chN||0))return;try{const cur=window.__lookN||'night';for(const n of['white','lab','day','nul'])skyLook(n);skyLook(cur);
+  const vis={};if(Z8.G)for(const k in Z8.G){vis[k]=Z8.G[k].visible;Z8.G[k].visible=true}const ev=[P8.earthM.visible,P8.earthA.visible],dv=P8.doors[3].visible;P8.earthM.visible=P8.earthA.visible=P8.doors[3].visible=true;
+  R.compile(S,cam);if(Z8.G)for(const k in Z8.G)Z8.G[k].visible=vis[k];P8.earthM.visible=ev[0];P8.earthA.visible=ev[1];P8.doors[3].visible=dv}catch(e){console.warn('pre8',e)}}
 /* clima "lab": o alarme do laboratório, mas sem chuva (é dentro de um prédio) */
 setTimeout(()=>{try{LOOKS.lab=Object.assign({},LOOKS.alarm,{rain:false,d:.003,fog:0x1a1418});GRADE.lab=Object.assign({},GRADE.alarm,{bloom:.12,thr:1.3,ray:0,exp:.8});SKYP.lab=Object.assign({},SKYP.alarm,{cv:0});LFXT.lab=Object.assign({},LFXT.alarm,{wet:0})}catch(e){console.warn(e)}},0);
 /* teto do laboratório (antes a chuva e o céu apareciam lá dentro) */
 {const L=P8.lab,gy=hgt(L.x,L.z);bx(G8,36,.4,28,SM(0x2a2c30,.8,.2),L.x,gy+7.35,L.z)}
 function p8blink(t){if(P8.plat)P8.plat.forEach((m,i)=>m.visible=Math.sin(t*1.3+i*1.7)>-.55)}
-function S_talk8(lines,lk,after){const st=S_talk(lines,'');const e0=st.enter;st.enter=function(){if(lk)try{setLook(lk)}catch(e){}if(after)try{after()}catch(e){console.warn(e)}return e0.apply(this,arguments)};return st}
+function S_talk8(lines,lk,after,card){const st=S_talk(lines,'');const e0=st.enter;st.enter=function(){if(lk)try{setLook(lk)}catch(e){}if(after)try{after()}catch(e){console.warn(e)}if(card){clearDlg();chapter(1,card[1],card[2],card[0])}return e0.apply(this,arguments)};return st}
 Object.assign(STEPS,{
-  g_0:S_talk8([['narr','Edição #8. O último capítulo.',2.6],['narr','Um funeral num cemitério de Nova York. Ninguém disse a Robert de quem era.',4.2],['bob','Por que todo mundo está de preto... e por que ninguém olha para mim?',3.6]],'night',()=>{H.pos.copy(C8.clone().add(new V(0,0,18)));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true;yaw=PI}),
-  g_1:S_go(1,'O Funeral',[['narr','Explore o cemitério. Três pessoas parecem esperar por você.',3.4]],()=>P8.m[0].clone(),'Mulher de preto','Converse com a mulher de preto',4.5,()=>{say('m1','Você veio. Eu sabia que viria... ou você é só parecido com ele?',3.8);say('bob','Com quem?',1.8);say('m1','Com o homem que eu amava. Ele sonhava que voava.',3.4)}),
+  g_0:S_talk8([['narr','Edição #8. O último capítulo.',2.6],['narr','Um funeral num cemitério de Nova York. Ninguém disse a Robert de quem era.',4.2],['bob','Por que todo mundo está de preto... e por que ninguém olha para mim?',3.6]],'night',()=>{H.pos.copy(C8.clone().add(new V(0,0,12)));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true;yaw=PI;setTimeout(pre8,500)},['CEMITÉRIO · NOVA YORK','O Funeral','Robert acorda num enterro. Ninguém diz de quem é, e ninguém parece lembrar dele.']),
+  g_1:S_go(0,'',[['narr','Explore o cemitério. Três pessoas parecem esperar por você.',3.4]],()=>P8.m[0].clone(),'Mulher de preto','Converse com a mulher de preto',4.5,()=>{say('m1','Você veio. Eu sabia que viria... ou você é só parecido com ele?',3.8);say('bob','Com quem?',1.8);say('m1','Com o homem que eu amava. Ele sonhava que voava.',3.4)}),
   g_2:S_go(0,'',[],()=>P8.m[1].clone(),'Homem de chapéu','Converse com o homem de chapéu',4.5,()=>{say('m2','Eu trabalhei com um Robert, anos atrás. Ou será que foi num sonho?',3.6);say('m2','Engraçado... ninguém aqui consegue lembrar o rosto dele.',3.4)}),
   g_3:S_go(0,'',[],()=>P8.m[2].clone(),'Menino','Converse com o menino',4.5,()=>{say('m3','Você é o homem dourado! Meu pai disse que você não existe.',3.4);say('bob','Talvez ele tenha razão.',2.4);say('m3','Então por que você está aqui?',2.6)}),
   g_4:S_go(0,'',[['voz','Ainda tem uma coisa que você precisa ver.',2.8]],()=>P8.tomb.clone().add(new V(0,0,2.6)),'Túmulo','Investigue o túmulo',3.5,()=>{say('narr','Na lápide, o nome dele: ROBERT REYNOLDS.',3.4);say('voz','Você lembra quem você era antes de tudo isso?',3.4);say('bob','Acho que lembro.',2.4);say('bob','Essas pessoas... são todas pessoas que eu conheci. Versões delas.',3.6)}),
   g_5:S_go(0,'',[['narr','Robert tenta ir embora. No portão, alguém espera por ele.',3.4]],()=>P8.gate.clone(),'Portão','Saia pelo portão',5,()=>{const g=P8.gate.clone().setY(hgt(P8.gate.x,P8.gate.z)+2);burst(g,0x1a0a2a,14,1,.9);shell(g,0x2a103e,10,.8,.4);sfx.vscream&&sfx.vscream(g);
     say('void','Você continua tentando lembrar de um homem que não existe mais.',3.8);say('bob','Então por que você lembra dele?',3)}),
-  g_6:S_talk8([['narr','Branco. Sem céu, sem chão, sem horizonte.',3],['void','Bem-vindo à sua consciência, Robert. Hoje eu não vim te atacar.',3.8],['void','Vim fazer um acordo. Você recupera tudo o que perdeu... se abandonar de vez o que resta de humano.',4.8]],'white',()=>{H.pos.copy(P8.wr).add(new V(0,2.5,0));H.ground=false;H.vel.set(0,0,0)}),
-  g_7:S_go(2,'O Impossível',[['void','Três portas. Escolha qualquer uma. Nenhuma tem a resposta.',3.4]],()=>P8.wr.clone().add(new V(28,3,0)),'O Herói','Atravesse a porta do HERÓI',6,()=>{say('mem','Aplausos. Fotos. Crianças com a sua capa. E um vazio do tamanho do céu quando as câmeras desligam.',4.6);say('bob','Eu precisava que eles me admirassem... para acreditar que eu valia alguma coisa.',4)}),
+  g_6:S_talk8([['narr','No portão, o Void puxa Robert para dentro da própria mente.',3.4],['narr','Branco. Sem céu, sem chão, sem horizonte.',3],['void','Bem-vindo à sua consciência, Robert. Hoje eu não vim te atacar.',3.8],['void','Vim fazer um acordo. Você recupera tudo o que perdeu... se abandonar de vez o que resta de humano.',4.8]],'white',()=>{H.pos.copy(P8.wr).add(new V(0,2.16,8));H.ground=true;H.vel.set(0,0,0);yaw=PI},['DENTRO DA MENTE DE ROBERT','O Impossível','O Void quer fazer um acordo. Cada porta mostra uma versão de Robert: siga as linhas coloridas no chão.']),
+  g_7:S_go(0,'',[['void','Três portas: o HERÓI, o HOMEM e o MONSTRO. Atravesse as três. Nenhuma tem a resposta.',4]],()=>P8.wr.clone().add(new V(28,3,0)),'O Herói','Atravesse a porta do HERÓI',6,()=>{say('mem','Aplausos. Fotos. Crianças com a sua capa. E um vazio do tamanho do céu quando as câmeras desligam.',4.6);say('bob','Eu precisava que eles me admirassem... para acreditar que eu valia alguma coisa.',4)}),
   g_8:S_go(0,'',[],()=>P8.wr.clone().add(new V(Math.cos(PI*2/3)*28,3,Math.sin(PI*2/3)*28)),'O Homem','Atravesse a porta do HOMEM',6,()=>{say('mem','A cozinha de casa. O café de Lindy. Um domingo sem nada para salvar.',4);say('bob','Isso era real. Eu acho.',2.6)}),
   g_9:S_go(0,'',[],()=>P8.wr.clone().add(new V(Math.cos(PI*4/3)*28,3,Math.sin(PI*4/3)*28)),'O Monstro','Atravesse a porta do MONSTRO',6,()=>{say('void','Poder sem limite. Sem culpa. Sem ninguém para pedir desculpa.',3.6);say('bob','É isso que você quer que eu seja?',2.6);say('void','Não. Eu quero que você pare de fingir que não é.',3.2);P8.doors[3].visible=true}),
   g_10:S_go(0,'',[['void','Existe uma quarta porta. Ela sempre esteve aqui.',3.2]],()=>P8.wr.clone().add(new V(-14,3,0)),'O Desconhecido','Atravesse a porta O DESCONHECIDO',5,()=>{say('void','O DESCONHECIDO. Nem herói, nem homem, nem monstro.',3.4);say('bob','E o que tem do outro lado?',2.4);say('void','Você vai ter que voltar para onde tudo começou.',3)}),
-  g_11:S_talk8([['narr','O laboratório onde a história de Robert começou. Só que funcionando, como se fosse ontem.',4.2]],'lab',()=>{H.pos.copy(P8.lab).add(new V(-10,0,0));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true}),
-  g_12:S_tg(3,'O Último Experimento',[['narr','Restaure os três sistemas do laboratório.',3]],{n:3,kind:'beacon',col:0x3aa0ff,rad:3,chan:.7,pts:P8.cons,label:'Sistema',obj:'Restaure os sistemas do laboratório (#/N)',
+  g_11:S_talk8([['narr','O laboratório onde a história de Robert começou. Só que funcionando, como se fosse ontem.',4.2]],'lab',()=>{H.pos.copy(P8.lab).add(new V(-10,0,0));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true},['LEMBRANÇA · O LABORATÓRIO','O Último Experimento','Onde Robert tomou o soro que o transformou no Sentry. Os registros guardam o que ele esqueceu.']),
+  g_12:S_tg(0,'',[['narr','Restaure os três sistemas do laboratório.',3]],{n:3,kind:'beacon',col:0x3aa0ff,rad:3,chan:.7,pts:P8.cons,label:'Sistema',obj:'Restaure os sistemas do laboratório (#/N)',
     lines:['Registro 1: "O soro funcionou. A cobaia diz que se sente maior que o mundo."','Registro 2: "Ele inventa lembranças para explicar o que fez. Não sabe mais quais são verdadeiras."','Registro 3: "Há uma sala que não está na planta. Ele insiste que ela existe."']}),
   g_13:S_go(0,'',[['bob','A sala que não existe...',2.4]],()=>P8.mirror.clone().add(new V(-3,0,0)),'Sala escondida','Entre na sala que não aparece na planta',3,()=>{say('narr','Uma cadeira vazia diante de um espelho. O reflexo não acompanha os movimentos de Robert.',4);
     say('ref','Você acha que me aceitar é me entender.',3);say('bob','E não é?',1.8);say('ref','Não. É aceitar que talvez você nunca entenda a si mesmo.',3.6);
     setTimeout(()=>{try{const p=P8.mirror.clone();for(let i=0;i<30;i++)burst(p.clone().add(new V(rand(-.3,.3),rand(-2,2),rand(-1.4,1.4))),0xd8e8ff,1.4,.3,.8);sfx.crack&&sfx.crack(p);shake=.8;P8.mirM.visible=false}catch(e){}},10500)}),
-  g_14:S_talk8([['narr','De volta ao mundo real. No quartel dos heróis, um plano está em andamento: apagar Robert da realidade.',4.6],['narr','Investigue a instalação.',2.4]],'day',()=>{H.pos.copy(P8.hq).add(new V(0,0,40));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true}),
-  g_15:S_go(4,'Os Que Ficaram',[],()=>P8.term[0].clone(),'Terminal','Acesse o primeiro terminal',4,()=>{say('reed','Existe uma solução científica. Isolar a frequência do Void sem tocar no Robert.',3.8);say('strange','Não existe Robert sem o Void, Reed. Um dos dois precisa terminar.',3.4)}),
+  g_14:S_talk8([['narr','De volta ao mundo real. No quartel dos heróis, um plano está em andamento: apagar Robert da realidade.',4.6],['narr','Investigue a instalação.',2.4]],'day',()=>{H.pos.copy(P8.hq).add(new V(0,0,40));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true},['MUNDO REAL · QUARTEL DOS HERÓIS','Os Que Ficaram','Enquanto isso, os heróis decidem o que fazer com Robert. Ele vai escutar tudo pelos terminais.']),
+  g_15:S_go(0,'',[],()=>P8.term[0].clone(),'Terminal','Acesse o primeiro terminal',4,()=>{say('reed','Existe uma solução científica. Isolar a frequência do Void sem tocar no Robert.',3.8);say('strange','Não existe Robert sem o Void, Reed. Um dos dois precisa terminar.',3.4)}),
   g_16:S_go(0,'',[],()=>P8.term[1].clone(),'Terminal','Acesse o segundo terminal',4,()=>{say('cap','Ele ainda pode escolher. Eu vi isso nele mais de uma vez.',3.4);say('thorr','Nenhum de nós deveria decidir sozinho o destino de alguém tão poderoso.',3.8)}),
   g_17:S_go(0,'',[],()=>P8.term[2].clone(),'Terminal','Acesse o último terminal',4,()=>{say('iron','Procedimento de remoção pronto. Se ligarmos isso, ninguém mais vai lembrar dele. Nem nós.',4.2);say('bob','...Eles vão me apagar.',2.4)}),
   g_18:S_talk8([['narr','Alarme. Robert foi descoberto. O Capitão América vem sozinho.',3.6],['cap','Não estamos tentando te apagar.',2.6],['bob','Então o que estão fazendo?',2.4],['cap','Tentando salvar todo mundo.',2.4],['bob','Foi o que eu sempre fiz.',2.8]],'day'),
-  g_19:S_talk8([['narr','A Dimensão Nula.',2.4],['void','Eu não quero destruir o universo, Robert. Quero um universo onde você nunca existiu.',4.2],['void','Você passou a vida tentando provar que merecia existir. Eu posso te libertar disso.',4.2]],'nul',()=>{H.pos.copy(P8.nul).add(new V(0,0,30));H.pos.y=hgt(H.pos.x,H.pos.z)+1.86;H.ground=true}),
-  g_20:S_boss(5,'O Teste Final',[['perf','Olhe para mim. Todos os seus poderes, nenhuma das suas dúvidas.',3.6],['bob','Então você não é eu.',2.6]],34),
+  g_19:S_talk8([['narr','Robert foge do quartel. No meio do voo, o céu se apaga: o Void o arrasta para a Dimensão Nula.',4.4],['void','Eu não quero destruir o universo, Robert. Quero um universo onde você nunca existiu.',4.2],['void','Você passou a vida tentando provar que merecia existir. Eu posso te libertar disso.',4.2]],'nul',()=>{H.pos.copy(P8.nul).add(new V(0,0,30));H.pos.y=(P8.nulY!=null?P8.nulY:hgt(H.pos.x,H.pos.z))+1.86;H.ground=true;H.vel.set(0,0,0)},['O VAZIO ENTRE AS REALIDADES','Dimensão Nula','Aqui o Void mostra o Sentry que Robert poderia ser, se abandonasse tudo o que tem de humano.']),
+  g_20:S_boss(5,'O Teste Final',[['void','Este é o Sentry que eu faria de você. Vença ele... ou vire ele.',3.6],['perf','Olhe para mim. Todos os seus poderes, nenhuma das suas dúvidas.',3.6],['bob','Então você não é eu.',2.6]],34),
   g_21:S_talk8([['narr','Sem música. A Terra, suspensa no vazio.',3],['void','Depois de tudo o que fizemos... o que você acha que nós somos?',3.8],['narr','Robert não responde.',2.4]],'nul',()=>{P8.earthM.visible=P8.earthA.visible=true;H.noPow=false;try{setLook('nul');POST.tg=GRADE.nul}catch(e){}}),
-  g_22:S_go(6,'Deus Está Morto',[],()=>P8.earth.clone().add(new V(0,-60,240)),'','Caminhe',60,()=>{say('void','...',2);setTimeout(()=>{if(state==='play'){state='end';try{document.exitPointerLock()}catch(e){}$('fin8').hidden=false}},2600)})
+  g_22:S_go(6,'Deus Está Morto',[],()=>P8.earth.clone().add(new V(0,-60,240)),'A Terra','Voe em direção à Terra (Espaço sobe)',60,()=>{say('void','...',2);setTimeout(()=>{if(state==='play'){state='end';try{document.exitPointerLock()}catch(e){}$('fin8').hidden=false}},2600)})
 });
 {const st=STEPS.g_20,t0=st.tick;st.check=()=>STORY.p8won===true;const e0=st.enter;st.enter=function(){STORY.p8won=false;return e0.apply(this,arguments)};
   st.tick=function(dt){if(BS.alive&&!BS.dormant&&BS.phase>=3&&!H.noPow){H.noPow=true;try{POST.tg=Object.assign({},GRADE.nul,{exp:.6,vig:.95})}catch(e){}msg('O VAZIO: seus poderes sumiram. Só os punhos.',3.4)}
     if(BS.alive&&!BS.dormant&&BS.phase===2&&!st.p2){st.p2=1;msg('O DEUS: ele usa os seus próprios golpes.',3)}return t0?t0.apply(this,arguments):undefined}}
 for(const k of['g_6','g_7','g_8','g_9','g_10']){const st=STEPS[k],t0=st.tick;st.tick=function(dt){p8blink(time);return t0?t0.apply(this,arguments):undefined}}
-EDS[8]={t:'Deus Está Morto',src:'Capítulo final',world:'fields',look:'night',boss:'perfect',spawn:[C8.x,C8.z+18,PI],
+EDS[8]={t:'Deus Está Morto',src:'Capítulo final',world:'fields',look:'night',boss:'perfect',spawn:[C8.x,C8.z+12,PI],
   ord:['g_0','g_1','g_2','g_3','g_4','g_5','g_6','g_7','g_8','g_9','g_10','g_11','g_12','g_13','g_14','g_15','g_16','g_17','g_18','g_19','g_20','g_21','g_22'],
   winD:'',lose:['Robert caiu.','O Sentry Perfeito continuou sozinho, num universo onde ninguém lembrava de Robert Reynolds.']};
 setTimeout(()=>{BPERS.perfect={sub:'Tudo o que Robert queria ser',who:'perf',l:['Eu nunca duvido.','Você hesita. Eu não.','Sem medo, sem culpa, sem você.','Desista. É mais fácil.'],ph:['Agora eu sou o deus que você nunca teve coragem de ser.','No vazio, não sobra nada. Nem você.']};},0);
@@ -6030,7 +6113,7 @@ const SKYP={
   day:{cv:.48,cc:0xffffff,top:0x2c64b8,st:0,sc:0xfff4dc,ss:1.2,eg:1},
   dark:{cv:.55,cc:0x2a1420,top:0x070108,st:.35,sc:0xc04050,ss:.6,eg:3},
   siege:{cv:.6,cc:0xd08a50,top:0x3a1608,st:0,sc:0xffa040,ss:1.3,eg:1.2},
-  white:{top:0xffffff,st:0,sc:0xffffff,ss:.3,eg:.6},nul:{top:0x020005,st:1.4,sc:0x9a7aff,ss:.4,eg:3}};
+  white:{top:0xaab2c0,st:0,sc:0xffffff,ss:.3,eg:.6},nul:{top:0x020005,st:1.4,sc:0x9a7aff,ss:.4,eg:3}};
 const ENVC={},PMG=new THREE.PMREMGenerator(R);
 function skyLook(n){const p=SKYP[n]||SKYP.night;SKYU.cov.value=p.cv||0;SKYU.ccl.value.setHex(p.cc||0xffffff);SKYU.top.value.setHex(p.top);SKYU.sunC.value.setHex(p.sc);SKYU.sunS.value=p.ss;SKYU.stars.value=p.st;
   try{const mp=moon.position.clone().sub(moon.target?moon.target.position:new V());if(mp.lengthSq()>1)SKYU.sun.value.copy(mp.normalize())}catch(_){}
@@ -6189,7 +6272,7 @@ const GRASS=(()=>{
     if(ED===7){const t=T7();if(t){if(Math.abs(z-t.z)<8.5&&Math.abs(x-(t.x+60))<300)return true;if(Math.abs(x-(t.x-20))<6.5&&Math.abs(z-(t.z-30))<120)return true}
       if(x>-150&&x<-60&&z>-118&&z<-22)return true}
     if(ED===8){try{const dx=Math.abs(x-C8.x),dz=Math.abs(z-C8.z);if((dx<2.3&&dz<23.6)||(dz<2.3&&dx<24.6))return true;
-      for(const [q,r] of[[P8.lab,32],[P8.hq,54],[P8.nul,44]])if(Math.hypot(x-q.x,z-q.z)<r)return true}catch(e){}}
+      for(const [q,r] of[[P8.lab,32],[P8.hq,54],[P8.nul,135]])if(Math.hypot(x-q.x,z-q.z)<r)return true}catch(e){}}
     return false}
   const hf=typeof hgtMesh==='function'?hgtMesh:hgt;
   function tick(dt){
@@ -6495,7 +6578,7 @@ function abilTick(){ablT-=.016;if(ablT>0)return;ablT=.1;const el=$('abil');if(!e
   const rows=el.children;for(let i=0;i<ABL.length;i++){const a=ABL[i],r=rows[i+1];let ok=true;try{ok=!!a[3]()}catch(e){}if(a[5]&&H.noPow)ok=false;
     r.classList.toggle('off',!ok);r.classList.toggle('rdy',!!a[6]&&ok);if(a[4]){let f=0;try{f=clamp(a[4](),0,1)}catch(e){}r.lastChild.style.transform='scaleX('+(ok?0:f)+')'}}}
 function loop(){
-  requestAnimationFrame(loop);try{abilTick()}catch(e){}try{GRASS.tick(state==='pause'?0:.016)}catch(e){if(!loop.ge){loop.ge=1;console.warn(e)}}dcullTick(.016);try{windMarks()}catch(e){}try{pollPad(.016)}catch(e){}try{tutTick()}catch(e){}
+  requestAnimationFrame(loop);try{zone8Tick()}catch(e){if(!loop.ze){loop.ze=1;console.warn(e)}}try{abilTick()}catch(e){}try{GRASS.tick(state==='pause'?0:.016)}catch(e){if(!loop.ge){loop.ge=1;console.warn(e)}}dcullTick(.016);try{windMarks()}catch(e){}try{pollPad(.016)}catch(e){}try{tutTick()}catch(e){}
   let dt=Math.min(clock.getDelta(),.05);if(state==='pause')dt=0;const rdt=dt;
   if(hitStop>0){hitStop-=rdt;dt*=.03}else if(tSlow>0){tSlow-=rdt;dt*=tScale;if(tSlow<=0)tScale=1}
   tt+=dt;
