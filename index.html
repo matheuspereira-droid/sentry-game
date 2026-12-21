@@ -4795,6 +4795,65 @@ const B7=edGroup(7);const B7P={town:new V(40,0,-60),thor:new V(18,0,-30)};
     {const x=T.x-118,z=T.z-84,y=hgt(x,z);for(let i=0;i<4;i++)cy(B7,.3,.3,18,SM(0x6a6e74,.5,.6),x+(i%2?3:-3),y+9,z+(i<2?3:-3),6);cy(B7,5,5,6,SM(0xc8c8c0,.4,.5),x,y+21,z,24);const top=new THREE.Mesh(new THREE.ConeGeometry(5.3,2.4,24),SM(0x9aa0a8,.4,.6));top.position.set(x,y+25.2,z);B7.add(top);
       const bt=TX(256,64,(c,w,h)=>{c.fillStyle='#c8c8c0';c.fillRect(0,0,w,h);c.fillStyle='#2a3a6a';c.font='bold 44px Impact';c.textAlign='center';c.fillText('BROXTON',w/2,48)});const ring=new THREE.Mesh(new THREE.CylinderGeometry(5.05,5.05,3,24,1,true),new THREE.MeshBasicMaterial({map:bt,transparent:true}));ring.position.set(x,y+21,z);B7.add(ring);edBox(7,x,z,7,7,y+24)}
   }
+  /* ===================== Broxton, 2ª passada (21/12): bairro vivido e o campo de Oklahoma em volta. Árvores nas calçadas, picapes paradas,
+     latas de lixo, hidrantes, placas de rua, balanços e camas elásticas nos quintais, antenas parabólicas; no campo: pivôs de irrigação
+     (os círculos verdes), sítios com celeiro vermelho e silos de metal, gado no pasto cercado, linha de transmissão e placa de boas-vindas ===================== */
+  {const T=B7P.town,yy=hgt;const pk=(...a)=>setTimeout(()=>{try{pickup(...a)}catch(e){console.warn('picape',e)}},0);
+    /* bairro */
+    {const ROWS=[[-67,0,-50],[-33,PI,-50],[-17,0,0],[17,PI,0],[33,0,50],[67,PI,50]],LX=[T.x-98,T.x-82,T.x-50];const trees=[];const bin=[],hyd=[];
+      for(const [dz,ry,sz] of ROWS)for(const x of LX){const zs=T.z+sz,side=Math.sign(dz-sz),zt=zs+side*6.2;
+        if(Math.random()<.8){trees.push([x+rand(-4.5,-3),zt]);if(Math.random()<.5)trees.push([x+rand(3,4.5),zt])}
+        bin.push([x+2.5,zs+side*5.2]);
+        if(sz!==0&&Math.random()<.45)pk(B7,x+rand(-3,3),yy(x,zs+side*3.2),zs+side*3.2,Math.random()<.5?PI/2:-PI/2,pick([0x8a1c1c,0x2a3a5a,0xd8d0c0,0x3a4a2a,0x5a4a3a,0x1a1a1a]));
+        const by=T.z+dz-side*9;if(Math.random()<.35){const g=new THREE.Group();g.position.set(x+rand(-2,2),yy(x,by),by);B7.add(g);const fr=SM(0x8a8e94,.4,.7);
+          for(const s2 of[-1,1]){const a=cy(g,.05,.05,2.6,fr,s2*1.3,1.2,.6,6);a.rotation.x=.3;const b=cy(g,.05,.05,2.6,fr,s2*1.3,1.2,-.6,6);b.rotation.x=-.3}const tp=cy(g,.05,.05,2.8,fr,0,2.42,0,6);tp.rotation.z=PI/2;
+          for(const s2 of[-.6,.6]){cy(g,.01,.01,1.7,SM(0x2a2a2a,.6),s2,1.55,0,4);bx(g,.45,.05,.18,SM(0xc83a2a,.6),s2,.7,0)}}
+        else if(Math.random()<.3){const g=new THREE.Group();g.position.set(x+rand(-2,2),yy(x,by),by);B7.add(g);const tr=new THREE.Mesh(new THREE.CylinderGeometry(1.8,1.8,.12,24),SM(0x1a1a1a,.8));tr.position.y=.75;g.add(tr);const rim=new THREE.Mesh(new THREE.TorusGeometry(1.85,.07,6,24),SM(0x2a5aa8,.6));rim.rotation.x=PI/2;rim.position.y=.78;g.add(rim);for(let k=0;k<6;k++){const a=k/6*PI*2;cy(g,.03,.03,.75,SM(0x8a8e94,.4,.7),Math.cos(a)*1.8,.37,Math.sin(a)*1.8,4)}}
+        if(Math.random()<.35){const d=new THREE.Mesh(sph(.42,12,8,0,PI*2,0,PI/2),SM(0xe8e8e4,.5));d.rotation.x=-1.1;d.position.set(x+rand(-2,2),yy(x,T.z+dz)+4.2,T.z+dz-side*2.5);B7.add(d)}}
+      for(const [x,z] of[[T.x-66,T.z-50],[T.x-66,T.z+50],[T.x-20,T.z-50],[T.x-20,T.z+50],[T.x-66,T.z],[T.x-20,T.z]]){hyd.push([x+5,z+5]);const y=yy(x,z);cy(B7,.05,.05,3,SM(0x8a8e94,.4,.7),x+5.2,y+1.5,z-5.2,6);
+        const nm=(t)=>new THREE.MeshBasicMaterial({map:TX(128,32,(c,w,h)=>{c.fillStyle='#1c6a3a';c.fillRect(0,0,w,h);c.strokeStyle='#fff';c.lineWidth=2;c.strokeRect(2,2,w-4,h-4);c.fillStyle='#fff';c.font='bold 18px Arial';c.textAlign='center';c.fillText(t,w/2,23)}),side:THREE.DoubleSide});
+        const ns=z===T.z?'MAIN ST':z<T.z?'OAK ST':'ELM ST',ew=x===T.x-66?'2ND AVE':'1ST AVE';const a=plane(B7,1.4,.36,nm(ns),x+5.2,y+2.85,z-5.2,0);const b=plane(B7,1.4,.36,nm(ew),x+5.2,y+2.5,z-5.2,PI/2)}
+      const tv=[];for(const [x,z] of trees){const y=yy(x,z);const s=rand(.85,1.2);tv.push([x,y,z,s])}
+      {const tk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.16,.24,3.4,7).translate(0,1.7,0),SM(0x4a3a2a,.95),tv.length),lf=new THREE.InstancedMesh(leafCanopy(2.1,1.6,2.1,26,4.6),leafMat(),tv.length);
+        tv.forEach(([x,y,z,s],n)=>{_m.compose(_p.set(x,y,z),_q.setFromAxisAngle(_up,rand(0,6)),_s.setScalar(s));tk.setMatrixAt(n,_m);lf.setMatrixAt(n,_m)});tk.castShadow=lf.castShadow=true;B7.add(tk,lf)}
+      {const bm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.27,1,10).translate(0,.5,0),SM(0x2a4a2a,.6),bin.length);bin.forEach(([x,z],n)=>{_m.compose(_p.set(x,yy(x,z),z),_q.identity(),_one);bm.setMatrixAt(n,_m)});B7.add(bm)}
+      {const hm=new THREE.InstancedMesh(mergeG([[new THREE.CylinderGeometry(.14,.16,.7,10),M4(0,.35,0)],[new THREE.SphereGeometry(.15,10,6),M4(0,.72,0)],[new THREE.CylinderGeometry(.06,.06,.36,6),M4(0,.45,0,0,0,PI/2)]]),SM(0xc8201a,.5),hyd.length);hyd.forEach(([x,z],n)=>{_m.compose(_p.set(x,yy(x,z),z),_q.identity(),_one);hm.setMatrixAt(n,_m)});B7.add(hm)}}
+    /* pivôs de irrigação: círculos de plantação com braço de treliça sobre rodas */
+    const pivot=(cx,cz,R,col)=>{const g=new THREE.CircleGeometry(R,64,0,PI*2);g.rotateX(-PI/2);const pa=g.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,yy(pa.getX(i)+cx,pa.getZ(i)+cz)+.12);g.computeVertexNormals();
+      const t=TX(512,512,(c,w,h)=>{c.fillStyle=col[0];c.fillRect(0,0,w,h);for(let r=4;r<256;r+=5){c.strokeStyle=r%10?col[1]:col[2];c.lineWidth=2.4;c.beginPath();c.arc(256,256,r,0,7);c.stroke()}blots(c,w,h,400,[col[1],col[2]],2,8,.25)},1,1);
+      const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({map:t,roughness:.95,polygonOffset:true,polygonOffsetFactor:-2}));m.position.set(cx,0,cz);m.receiveShadow=true;B7.add(m);
+      const arm=new THREE.Group();arm.position.set(cx,0,cz);arm.rotation.y=rand(0,6);B7.add(arm);const st=SM(0xb8bcc0,.35,.75);cy(arm,.5,.7,5,st,0,yy(cx,cz)+2.5,0,10);
+      const spans=Math.floor(R/14);for(let k=0;k<spans;k++){const x0=k*14,x1=(k+1)*14,y0=yy(cx+x0,cz)+4.2,y1=yy(cx+x1,cz)+4.2;const p=cy(arm,.18,.18,14,st,(x0+x1)/2,(y0+y1)/2,0,8);p.rotation.z=PI/2;
+        for(let j=1;j<7;j++){const d=bx(arm,.06,2.2,.06,st,x0+j*2,(y0+y1)/2-1.1,0,0,false);d.rotation.z=j%2?.5:-.5}const ty=yy(cx+x1,cz);for(const s2 of[-1,1]){const l=bx(arm,.14,4.4,.14,st,x1,ty+2.1,s2*1.2,0,false);l.rotation.x=-s2*.28}
+        for(const s2 of[-1,1]){const w=cy(arm,.7,.7,.4,SM(0x1a1a1a,.8),x1,ty+.7,s2*2.3,14);w.rotation.x=PI/2}for(let j=1;j<6;j++)cy(arm,.03,.03,1.6,SM(0x2a2a2a,.6),x0+j*2.4,(y0+y1)/2-.9,0,4)}};
+    pivot(330,-220,62,['#3a5a24','#4a6e2c','#2e4a1c']);pivot(-250,-230,56,['#5a6a2a','#6a7a34','#4a5a22']);pivot(360,100,58,['#8a7a3a','#9a8a44','#7a6a30']);
+    /* sítios: celeiro vermelho, casa branca, silos de metal e caminhonete */
+    const binT=TX(64,256,(c,w,h)=>{c.fillStyle='#b8bcc0';c.fillRect(0,0,w,h);for(let i=0;i<w;i+=4){c.fillStyle=i%8?'#9aa0a6':'#d0d4d8';c.fillRect(i,0,2,h)}for(let j=0;j<h;j+=32){c.fillStyle='#7a8088';c.fillRect(0,j,w,2)}},1,1);
+    const farm=(x,z,ry)=>{house(x,z,12,16,ry,true);house(x+26*Math.cos(ry),z-26*Math.sin(ry),8,9,ry+PI,false);
+      for(let k=0;k<3;k++){const bx2=x+(-14+k*9)*Math.sin(ry)+14*Math.cos(ry),bz2=z+(-14+k*9)*Math.cos(ry)-14*Math.sin(ry),y=yy(bx2,bz2);const m=new THREE.MeshStandardMaterial({map:binT,metalness:.6,roughness:.4});cy(B7,3.6,3.6,8,m,bx2,y+4,bz2,24);const r=new THREE.Mesh(new THREE.ConeGeometry(3.9,2.4,24),SM(0xb8bcc0,.35,.7));r.position.set(bx2,y+9.2,bz2);B7.add(r);edBox(7,bx2,bz2,7.4,7.4,y+10)}
+      pk(B7,x+8,yy(x+8,z+12),z+12,rand(0,6),pick([0x8a1c1c,0x2a3a5a,0xd8d0c0]))};
+    farm(-150,-250,.3);farm(250,190,-.5);
+    /* gado no pasto, com cerca de arame */
+    {const PC={x:-250,z:60},cow=mergeG([[new THREE.BoxGeometry(.9,.9,2),M4(0,1.15,0)],[new THREE.BoxGeometry(.5,.5,.6),M4(0,1.45,1.2)],[new THREE.BoxGeometry(.4,.3,.3),M4(0,1.3,1.55)],...[[-.32,-.75],[.32,-.75],[-.32,.75],[.32,.75]].map(([a,b])=>[new THREE.BoxGeometry(.18,.75,.18),M4(a,.38,b)]),[new THREE.BoxGeometry(.06,.6,.06),M4(0,1.1,-1.05,.3)]]);
+      const N=26,im=new THREE.InstancedMesh(cow,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.9}),N);const cc=new THREE.Color();
+      for(let i=0;i<N;i++){const x=PC.x+rand(-45,45),z=PC.z+rand(-35,35);_m.compose(_p.set(x,yy(x,z),z),_q.setFromAxisAngle(_up,rand(0,6.3)),_s.setScalar(rand(.9,1.1)));im.setMatrixAt(i,_m);im.setColorAt(i,cc.setHex(pick([0x3a2418,0x1a1410,0x6a3a22,0xd8d0c0,0x5a2a18])))}im.castShadow=true;B7.add(im);
+      const fp=[];for(let k=0;k<=40;k++){const t=k/40;for(const [x,z] of[[PC.x-50+100*t,PC.z-40],[PC.x-50+100*t,PC.z+40],[PC.x-50,PC.z-40+80*t],[PC.x+50,PC.z-40+80*t]])fp.push([x,z])}
+      const fm=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.07,1.4,5).translate(0,.7,0),SM(0x5a4a3a,.95),fp.length);fp.forEach(([x,z],n)=>{_m.compose(_p.set(x,yy(x,z),z),_q.identity(),_one);fm.setMatrixAt(n,_m)});B7.add(fm);
+      const wa=[];const seg=(a,b)=>{for(let k=0;k<40;k++){const t0=k/40,t1=(k+1)/40;for(const h of[.6,1.1]){const x0=a[0]+(b[0]-a[0])*t0,z0=a[1]+(b[1]-a[1])*t0,x1=a[0]+(b[0]-a[0])*t1,z1=a[1]+(b[1]-a[1])*t1;wa.push(x0,yy(x0,z0)+h,z0,x1,yy(x1,z1)+h,z1)}}};
+      seg([PC.x-50,PC.z-40],[PC.x+50,PC.z-40]);seg([PC.x-50,PC.z+40],[PC.x+50,PC.z+40]);seg([PC.x-50,PC.z-40],[PC.x-50,PC.z+40]);seg([PC.x+50,PC.z-40],[PC.x+50,PC.z+40]);
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(wa,3));B7.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x3a3a3a})))}
+    /* linha de transmissão: torres de treliça e cabos atravessando o campo */
+    {const tw=[],wires=[];const st=SM(0x9aa0a6,.4,.7);let prev=null;for(let x=-420;x<=520;x+=88){const z=-340+Math.sin(x*.004)*20,y=yy(x,z);const H=34;
+        for(let k=0;k<9;k++){const h=k*4,w=3.4-k*.32;for(const [a,b] of[[1,1],[1,-1],[-1,1],[-1,-1]])tw.push([x+a*w,y+h+2,z+b*w,.22,4.1,.22]);tw.push([x,y+h+4,z+w,w*2,.12,.12],[x,y+h+4,z-w,w*2,.12,.12],[x+w,y+h+4,z,.12,.12,w*2],[x-w,y+h+4,z,.12,.12,w*2])}
+        tw.push([x,y+H-2,z,1,.4,14],[x,y+H-8,z,1,.4,11]);const arms=[[y+H-2,-6.5],[y+H-2,6.5],[y+H-8,-5],[y+H-8,5]];
+        if(prev)prev.forEach((p,i)=>{const q=new V(x,arms[i][0]-1.5,z+arms[i][1]);for(let k=0;k<16;k++){const t0=k/16,t1=(k+1)/16,s0=Math.sin(t0*PI)*4,s1=Math.sin(t1*PI)*4;wires.push(p.x+(q.x-p.x)*t0,p.y+(q.y-p.y)*t0-s0,p.z+(q.z-p.z)*t0,p.x+(q.x-p.x)*t1,p.y+(q.y-p.y)*t1-s1,p.z+(q.z-p.z)*t1)}});
+        prev=arms.map(([ay,az])=>new V(x,ay-1.5,z+az))}
+      const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),st,tw.length);tw.forEach((a,i)=>{_m.compose(_p.set(a[0],a[1],a[2]),_q.identity(),_s.set(a[3],a[4],a[5]));im.setMatrixAt(i,_m)});B7.add(im);
+      const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));B7.add(new THREE.LineSegments(lg,new THREE.LineBasicMaterial({color:0x2a2a2e})))}
+    /* placa de boas-vindas na entrada da cidade */
+    {const x=T.x+235,z=T.z+14,y=yy(x,z),g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=-PI/2+.3;B7.add(g);for(const s2 of[-3.5,3.5])bx(g,.3,6,.3,SM(0x5a4030,.9),s2,3,0);
+      plane(g,9,3.6,new THREE.MeshStandardMaterial({map:TX(512,200,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#3a7ac8');gr.addColorStop(1,'#f0c060');c.fillStyle=gr;c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='bold 44px Georgia';c.textAlign='center';c.fillText('BEM-VINDO A',w/2,64);c.font='bold 74px Georgia';c.fillText('BROXTON',w/2,140);c.font='bold 26px Arial';c.fillText('OKLAHOMA · POP. 1.034',w/2,184)}),roughness:.6}),0,4.6,.2,0)}
+  }
   for(let i=0;i<5;i++){const x=rand(-160,160),z=rand(-160,160);if(Math.hypot(x-B7P.town.x,z-B7P.town.z)<70)continue;house(x,z,12,16,rand(0,3),true);const sx=x+10,sz=z+6;cy(B7,3,3,16,SM(0x9aa0a8,.4,.6),sx,hgt(sx,sz)+8,sz,16);const dm=new THREE.Mesh(sph(3,16,8,0,PI*2,0,PI/2),SM(0x9aa0a8,.4,.6));dm.position.set(sx,hgt(sx,sz)+16,sz);B7.add(dm)}
   /* moinho */
   {const x=B7P.town.x-145,z=B7P.town.z+55,y=hgt(x,z);cy(B7,.4,1.4,16,SM(0x6a6e74,.5,.6),x,y+8,z,4);const hub=new THREE.Group();hub.position.set(x,y+16,z+1);B7.add(hub);for(let k=0;k<8;k++){const bl=bx(hub,.6,5,.1,SM(0x9aa0a8,.4,.6),0,2.5,0);bl.geometry.translate(0,0,0);const p=new THREE.Group();p.rotation.z=k/8*PI*2;p.add(bl);hub.add(p)}B7.userData.mill=hub}
