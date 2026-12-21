@@ -3175,6 +3175,9 @@ const Bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
 const IMs=(geo,mat,arr,cast)=>{const im=new THREE.InstancedMesh(geo,mat,Math.max(1,arr.length));im.count=arr.length;
   arr.forEach((a,n)=>{_q.setFromAxisAngle(_up,a[3]||0);_m.compose(_p.set(a[0],a[1],a[2]),_q,a.length>4?_s.set(a[4],a[5],a[6]):_one);im.setMatrixAt(n,_m)});im.castShadow=!!cast;im.receiveShadow=true;CITY.add(im);return im};
 const colP=(x,z,w,d,h)=>{const b={x,z,w,d,h,x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,prop:true};CPROP.push(b);const k=ckey(x,z);if(!CBG.has(k))CBG.set(k,[]);CBG.get(k).push(b)};
+/* junta peças paradas do mesmo material numa malha só (menos chamadas de desenho) */
+const bakeG=G=>{G.updateMatrixWorld(true);const by=new Map(),rm=[];G.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||!o.geometry.attributes.normal)return;const k=o.material.uuid;if(!by.has(k))by.set(k,{m:o.material,p:[],sh:false});const e=by.get(k);e.p.push([o.geometry,o.matrixWorld.clone()]);e.sh=e.sh||o.castShadow;rm.push(o)});
+  rm.forEach(o=>o.parent.remove(o));const inv=new THREE.Matrix4().copy(G.matrixWorld).invert();for(const e of by.values()){const g=mergeG(e.p);g.applyMatrix4(inv);const m=new THREE.Mesh(g,e.m);m.castShadow=e.sh;m.receiveShadow=true;G.add(m)}return by.size};
 let sd=4711;const rr=(a,b)=>{sd=(sd*16807)%2147483647;return a+(b-a)*sd/2147483647};const rp=a=>a[Math.floor(rr(0,a.length))];
 const noiseTint=(mat,key,amt,sc)=>{mat.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vNT;').replace('#include <worldpos_vertex>',`#include <worldpos_vertex>
     { vec4 q=vec4(transformed,1.);
@@ -3270,7 +3273,8 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
         const d=new THREE.Mesh(Bx(.45,Math.hypot(12,H),.45),steel);d.position.set(x+6,Y+H/2,z+s*7.6);d.rotation.z=Math.atan2(12,H)*(Math.floor((x-600)/12)%2?1:-1);G.add(d)}}
     IMs(Bx(1,1,1),steel,tr,true);
     for(const px of[640,820,980]){const p=new THREE.Mesh(Bx(12,Y+6,24),stone);p.position.set(px,(Y+6)/2-6,z);p.castShadow=true;G.add(p)}
-    const lt=[];for(let x=560;x<1020;x+=18)for(const s of[-1,1])lt.push([x,prof(x)+2.4,z+s*7.4]);IMs(new THREE.SphereGeometry(.35,8,6),litM,lt,false)}}
+    const lt=[];for(let x=560;x<1020;x+=18)for(const s of[-1,1])lt.push([x,prof(x)+2.4,z+s*7.4]);IMs(new THREE.SphereGeometry(.35,8,6),litM,lt,false)}
+  try{bakeG(G)}catch(e){console.warn('pontes',e)}}
 
 /* ---------- barcos: balsa laranja, rebocador e barcaça subindo e descendo os rios ---------- */
 {const hullM=new THREE.MeshStandardMaterial({color:0x1c2228,roughness:.5,metalness:.4}),ora=new THREE.MeshStandardMaterial({color:0xe0701c,roughness:.5}),wh=new THREE.MeshStandardMaterial({color:0xe8e4dc,roughness:.6}),win=new THREE.MeshBasicMaterial({color:0xffe0a0});
@@ -3348,14 +3352,14 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
     const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(P,3));const pts=new THREE.Points(pg,new THREE.PointsMaterial({color:0xcfe6ff,size:.22,transparent:true,opacity:.75,depthWrite:false}));pts.position.copy(g.position);pts.frustumCulled=false;CITY.add(pts);
     MANH.spray={P,D,pg}}
   /* ponte em arco sobre o lago (ferro claro, com guarda-corpo trabalhado) */
-  {const iron=new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.5,metalness:.35}),wood=new THREE.MeshStandardMaterial({color:0x6a4a30,roughness:.8});const z0=LK.z-LK.rz*.52-6,z1=LK.z+LK.rz*.52+6;const N=18;
+  {const BB=new THREE.Group();CITY.add(BB);const iron=new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.5,metalness:.35}),wood=new THREE.MeshStandardMaterial({color:0x6a4a30,roughness:.8});const z0=LK.z-LK.rz*.52-6,z1=LK.z+LK.rz*.52+6;const N=18;
     for(let i=0;i<N;i++){const t0=i/N,t1=(i+1)/N,y0=.35+2.4*Math.sin(PI*t0),y1=.35+2.4*Math.sin(PI*t1),za=z0+(z1-z0)*t0,zb=z0+(z1-z0)*t1;const L=Math.hypot(zb-za,y1-y0),a=Math.atan2(y1-y0,zb-za);
-      const d=new THREE.Mesh(Bx(4.4,.25,L+.05),wood);d.position.set(LK.x,(y0+y1)/2,(za+zb)/2);d.rotation.x=-a;d.receiveShadow=true;d.castShadow=true;CITY.add(d);
-      const gird=new THREE.Mesh(Bx(4.6,.7,L+.05),iron);gird.position.set(LK.x,(y0+y1)/2-.45,(za+zb)/2);gird.rotation.x=-a;CITY.add(gird);
-      for(const s of[-1,1]){const r=new THREE.Mesh(Bx(.12,.12,L+.05),iron);r.position.set(LK.x+s*2.15,(y0+y1)/2+1.05,(za+zb)/2);r.rotation.x=-a;CITY.add(r);
-        const p=new THREE.Mesh(new THREE.TorusGeometry(.38,.06,5,12),iron);p.position.set(LK.x+s*2.15,(y0+y1)/2+.55,(za+zb)/2);p.rotation.y=PI/2;CITY.add(p);
-        const pp=new THREE.Mesh(Bx(.1,1.1,.1),iron);pp.position.set(LK.x+s*2.15,y0+.55,za);CITY.add(pp)}}
-    for(const z of[z0,z1])for(const s of[-1,1])cy(CITY,.18,.22,1.6,iron,LK.x+s*2.3,1.1,z,10)}
+      const d=new THREE.Mesh(Bx(4.4,.25,L+.05),wood);d.position.set(LK.x,(y0+y1)/2,(za+zb)/2);d.rotation.x=-a;d.receiveShadow=true;d.castShadow=true;BB.add(d);
+      const gird=new THREE.Mesh(Bx(4.6,.7,L+.05),iron);gird.position.set(LK.x,(y0+y1)/2-.45,(za+zb)/2);gird.rotation.x=-a;BB.add(gird);
+      for(const s of[-1,1]){const r=new THREE.Mesh(Bx(.12,.12,L+.05),iron);r.position.set(LK.x+s*2.15,(y0+y1)/2+1.05,(za+zb)/2);r.rotation.x=-a;BB.add(r);
+        const p=new THREE.Mesh(new THREE.TorusGeometry(.38,.06,5,12),iron);p.position.set(LK.x+s*2.15,(y0+y1)/2+.55,(za+zb)/2);p.rotation.y=PI/2;BB.add(p);
+        const pp=new THREE.Mesh(Bx(.1,1.1,.1),iron);pp.position.set(LK.x+s*2.15,y0+.55,za);BB.add(pp)}}
+    for(const z of[z0,z1])for(const s of[-1,1])cy(BB,.18,.22,1.6,iron,LK.x+s*2.3,1.1,z,10);try{bakeG(BB)}catch(e){console.warn('ponte do lago',e)}}
   /* coreto */
   {const g=new THREE.Group();g.position.set(GZ.x,0,GZ.z);CITY.add(g);const wd=new THREE.MeshStandardMaterial({color:0xe8e2d4,roughness:.6}),rf=new THREE.MeshStandardMaterial({color:0x3a4a3a,roughness:.5,metalness:.4});
     cy(g,6,6.4,.8,new THREE.MeshStandardMaterial({color:0x9a9080,roughness:.8}),0,.4,0,8);for(let i=0;i<8;i++){const a=i/8*PI*2;cy(g,.18,.18,4.2,wd,Math.cos(a)*5.4,2.9,Math.sin(a)*5.4,8)}
