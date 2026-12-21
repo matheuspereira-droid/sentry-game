@@ -3630,7 +3630,7 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
   }
 }
 }
-function cityTick(dt,t){if(!CITY.visible)return;MANH.wU.value=t;
+function cityTick(dt,t){MANH.wU.value=t;if(!CITY.visible)return;
   if(MANH.ppl)MANH.ppl.visible=!!LIFE.on;if(MANH.winU)MANH.winU.value=LOOK&&LOOK.win!=null?LOOK.win*3:1.1;
   const BC=MANH.brCars;if(BC){const {cars,parts,prof}=BC;const qa=cityTick.qa||(cityTick.qa=new THREE.Quaternion()),qb=cityTick.qb||(cityTick.qb=new THREE.Quaternion()),zA=cityTick.zA||(cityTick.zA=new V(0,0,1));
     for(let i=0;i<cars.length;i++){const c=cars[i];c.s+=c.v*dt;const u=((c.s%590)+590)%590,x=c.dir>0?470+u:1060-u,Y=c.b.Y,y=prof(Y,x)+.62,sl=Math.atan2(prof(Y,x+1)-prof(Y,x-1),2);
@@ -4333,7 +4333,7 @@ const R3=edGroup(3);const R3P={pad:new V(0,0,48),gate:new V(0,0,-6),yard:new V(-
 {
   const RW=160;
   const seaT=TX(256,256,(x,w,h)=>{x.fillStyle='#0a1622';x.fillRect(0,0,w,h);for(let i=0;i<700;i++){x.strokeStyle=pick(['#16283a','#0c1a28','#20384c','#2a4a62']);x.globalAlpha=rnd(.3,.8);x.lineWidth=rnd(1,3);const X=rnd(0,w),Y=rnd(0,h);x.beginPath();x.moveTo(X,Y);x.quadraticCurveTo(X+8,Y-3,X+18,Y);x.stroke()}},90);
-  const sea=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshStandardMaterial({map:seaT,color:0x8aa0b8,roughness:.12,metalness:.65}));sea.rotation.x=-PI/2;sea.position.y=-.6;sea.receiveShadow=true;R3.add(sea);R3.userData.seaT=seaT;
+  const sea=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshStandardMaterial({map:seaT,color:0x8aa0b8,roughness:.12,metalness:.65}));sea.rotation.x=-PI/2;sea.position.y=-.6;sea.receiveShadow=true;R3.add(sea);R3.userData.seaT=seaT;try{if(typeof MANH!=='undefined'&&MANH.wM){sea.material=MANH.wM;sea.geometry=new THREE.PlaneGeometry(5000,5000)}}catch(e){}
   /* ilha de rocha com penhascos */
   const rockT=TX(256,256,(x,w,h)=>{x.fillStyle='#3a3a3c';x.fillRect(0,0,w,h);blots(x,w,h,2200,['#2a2a2c','#4a4a4e','#323236','#56565a','#2e3a30'],1,6,.5);x.strokeStyle='#1e1e20';x.lineWidth=2;for(let i=0;i<20;i++){x.beginPath();let X=rnd(0,w),Y=rnd(0,h);x.moveTo(X,Y);for(let k=0;k<5;k++){X+=rnd(-20,20);Y+=rnd(5,25);x.lineTo(X,Y)}x.stroke()}},14,3);
   const rockM=new THREE.MeshStandardMaterial({map:rockT,roughness:1});
@@ -5135,6 +5135,20 @@ const DECO2={cops:[],spray:[],heli:null,fire:[],ff:null,FD:null};
       const pts=new THREE.Points(g,new THREE.PointsMaterial({map:ffT,size:.5,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,color:0xd8ff80}));pts.frustumCulled=false;FD.add(pts);DECO2.ff={pts,base}}
   }
 
+  /* ---------- #2 floresta, 2ª passada (21/12): cipós pendurados com folhas, raios de sol atravessando a copa e bolsões de névoa
+     (tudo repete junto com a floresta, que acompanha o jogador) ---------- */
+  {const FD=DECO2.FD;if(FD){const tiles=[];for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)tiles.push([a*PER,b*PER]);
+    const vine=(()=>{const pts=[];const L=rand(7,11);for(let k=0;k<=8;k++){const t=k/8;pts.push(new V(Math.sin(t*3)*.6*t,-L*t,Math.cos(t*2.3)*.4*t))}return{t:strand(pts,.06,16,5,.4),l:(()=>{const gs=[];for(let k=1;k<6;k++){const g=leafCanopy(.55,.7,.55,6,0);g.translate(pts[k].x,pts[k].y,pts[k].z);gs.push(g)}return merge(gs)})()}})();
+    const spots=[];let g2=0;while(spots.length<70&&g2<2000){g2++;const x=rand(-PER/2,PER/2),z=rand(-PER/2,PER/2),y=hgt(x,z);if(y<WATER+1)continue;spots.push([x,y+rand(11,16),z,rand(0,6.3),rand(.8,1.3)])}
+    const vt=new THREE.InstancedMesh(vine.t,SM(0x3a4a22,.9),spots.length*9),vl=new THREE.InstancedMesh(vine.l,leafMat(),spots.length*9);let i=0;
+    for(const [tx,tz] of tiles)for(const [x,y,z,r,s] of spots){_m.compose(_p.set(x+tx,y,z+tz),_q.setFromAxisAngle(_up,r),_s.set(s,s,s));vt.setMatrixAt(i,_m);vl.setMatrixAt(i,_m);i++}
+    vt.castShadow=vl.castShadow=false;FD.add(vt,vl);
+    const rayM=new THREE.MeshBasicMaterial({color:0xd8f0b0,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:true});const rg=new THREE.PlaneGeometry(3.5,30);rg.translate(0,-15,0);
+    const rs=[];for(let k=0;k<26;k++){const x=rand(-PER/2,PER/2),z=rand(-PER/2,PER/2);rs.push([x,hgt(x,z)+26,z,rand(0,6.3),rand(.7,1.6)])}
+    const ri=new THREE.InstancedMesh(rg,rayM,rs.length*9);i=0;for(const [tx,tz] of tiles)for(const [x,y,z,r,s] of rs){_q.setFromEuler(new THREE.Euler(.22,r,.12));_m.compose(_p.set(x+tx,y,z+tz),_q,_s.set(s,1,1));ri.setMatrixAt(i++,_m)}FD.add(ri);
+    const mg=new THREE.PlaneGeometry(26,10);const mm=new THREE.MeshBasicMaterial({map:(()=>{const t=txtTex(128,64,(x,w,h)=>{const g=x.createRadialGradient(64,32,4,64,32,62);g.addColorStop(0,'rgba(210,225,215,.55)');g.addColorStop(1,'rgba(210,225,215,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});return t})(),transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide});
+    const ms=[];for(let k=0;k<30;k++){const x=rand(-PER/2,PER/2),z=rand(-PER/2,PER/2);ms.push([x,hgt(x,z)+rand(1.5,4),z,rand(0,3)])}const mi=new THREE.InstancedMesh(mg,mm,ms.length*9);i=0;
+    for(const [tx,tz] of tiles)for(const [x,y,z,r] of ms){_m.compose(_p.set(x+tx,y,z+tz),_q.setFromAxisAngle(_up,r),_one);mi.setMatrixAt(i++,_m)}FD.add(mi)}}
   /* ---------- #3: o Raft na tempestade ---------- */
   {const Y=R3P.yard;
     for(let i=0;i<12;i++){const a=rand(0,7),r=rand(6,40),x=Y.x+Math.cos(a)*r,z=Y.z+Math.sin(a)*r;if(Math.hypot(x,z)<14){i--;continue}const g=new THREE.Group();g.position.set(x,0,z);R3.add(g);cy(g,.4,.4,1.1,SM(0x3a2e24,.6,.5),0,.55,0,12);for(const y of[.2,.9]){const t=new THREE.Mesh(new THREE.TorusGeometry(.41,.03,4,16),SM(0x2a2018,.5,.6));t.rotation.x=PI/2;t.position.y=y;g.add(t)}fireAt(R3,x,1.15,z,.7,true)}
