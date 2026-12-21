@@ -225,19 +225,90 @@ body.cine #skip{opacity:1}
 #fin8 .fw{text-align:center;color:#eee;font:600 18px system-ui;max-width:720px;padding:20px}#fin8 h2{font-family:Impact,sans-serif;letter-spacing:.12em;font-size:40px;color:#fff;margin:0 0 10px}
 #fin8 .fb{display:flex;gap:18px;justify-content:center;margin-top:22px}#fin8 button{background:#0c0c0c;border:2px solid #fff6;color:#fff;padding:16px 22px;font:800 18px system-ui;letter-spacing:.06em;cursor:pointer;min-width:230px}
 #fin8 button:hover{border-color:#ffd23a;color:#ffd23a}#fin8 button small{display:block;font-weight:500;font-size:13px;opacity:.7;margin-top:6px;letter-spacing:0}
+
+/* ---------- HUD 21/12: placa do herói com medalhão solar, barras com divisões, chefe com marcas de fase, tudo no azul da capa ---------- */
+:root{--ink:#0a1430;--ink2:#060b1c;--sun:#ffcc3a;--sun2:#c98a12;--sky:#8fdcff;--paper:#f4e7c4}
+#me{left:16px;top:14px;width:min(330px,40vw);display:grid;grid-template-columns:68px 1fr;gap:0 10px;align-items:center}
+#me>*:not(.medal){grid-column:2}
+#me .medal{grid-column:1;grid-row:1/span 7;align-self:start;margin-top:2px;width:68px;height:68px;position:relative;filter:drop-shadow(0 3px 0 #000) drop-shadow(0 0 calc(4px + var(--ult,0)*16px) rgba(255,200,60,calc(.25 + var(--ult,0)*.6)))}
+#me .medal svg{width:100%;height:100%;overflow:visible}
+#me .medal .rays{transform-origin:50% 50%;opacity:calc(.35 + var(--ult,0)*.65)}
+#me.full .medal .rays{animation:mray 6s linear infinite}@keyframes mray{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#me.full .medal .rays{animation:none}}
+#me>b{font-size:22px;line-height:1;color:var(--paper);letter-spacing:1px;margin-bottom:2px}
+#me .bar{position:relative;height:14px;margin:3px 0 4px;transform:none;border:0;background:var(--ink2);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%);box-shadow:inset 0 0 0 2px #000}
+#me .bar i{position:relative;z-index:1;background:linear-gradient(180deg,#fff2b8 0%,var(--sun) 45%,var(--sun2) 100%);transition:width .12s}
+#me .bar::after{content:"";position:absolute;inset:0;z-index:2;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0008 calc(10% - 2px) 10%);pointer-events:none}
+#me .bar #hpl{position:absolute;left:0;top:0;bottom:0;z-index:0;background:#ff4a3a;transition:none}
+#me .bar.en{height:9px}#me .bar.en i{background:linear-gradient(180deg,#e8fbff,var(--sky) 55%,#2a86b8)}
+#me .bar.ul i{background:linear-gradient(90deg,#fff,var(--sun))}
+#me .lab{font:600 12px/1 Barlow,system-ui,sans-serif;color:#d8d2c0;letter-spacing:.2px}
+#foc{gap:6px;margin:4px 0 0}
+#foc i{flex:0 0 26px;height:12px;transform:skewX(-24deg);background:var(--ink2);border:2px solid #000}
+#foc i::after{background:linear-gradient(#fff,var(--sun))}
+#foc i.full{box-shadow:0 0 0 1px var(--sun),0 0 10px #ffd86a}
+#boss{bottom:62px;width:min(620px,72vw)}
+#boss b{display:block;font-size:26px;color:var(--paper);letter-spacing:2px;margin-bottom:4px}
+#boss .bar{position:relative;height:18px;transform:none;border:0;background:#1a0408;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);box-shadow:inset 0 0 0 2px #000}
+#boss .bar i{background:linear-gradient(180deg,#ff8a6a,#c8163a 55%,#6a0614)}
+#boss .bar.bs i{background:linear-gradient(180deg,#d8ff9a,#5aa024 55%,#1f4a0c)}
+#boss .bar::before,#boss .bar::after{content:"";position:absolute;top:0;bottom:0;width:3px;background:#000;z-index:2}
+#boss .bar::before{left:33.3%}#boss .bar::after{left:66.6%}
+#obj{left:16px;top:184px;background:linear-gradient(90deg,#0a1430e8,#0a143099);border-left:0;padding:8px 14px 9px 30px;max-width:min(360px,42vw);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+#obj::before{content:"";position:absolute;left:11px;top:12px;width:10px;height:10px;border-radius:50%;background:var(--sun);box-shadow:0 0 0 3px #ffcc3a33,0 0 10px var(--sun)}
+#obj span{font:600 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.3px;color:#cdbf94}
+#obj p{font-size:15.5px;margin-top:3px}
+@keyframes objn{0%{background:#ffcc3a99;transform:translateX(-12px)}100%{transform:none}}
+#abil{background:linear-gradient(180deg,#0a1430dd,#060b1cdd);border-radius:0;border-top:2px solid var(--sun2);padding:8px 10px 6px}
+#abil h6{font:600 12px Barlow,system-ui,sans-serif;letter-spacing:.3px;color:#cdbf94;margin-bottom:6px}
+#abil kbd{background:#ffffff0d;border-color:#ffffff40;border-radius:2px}
+#abil .r.rdy span{color:var(--sun)}
+#toast{background:linear-gradient(90deg,#0a1430f0,#0a1430c0);border-left:3px solid var(--sun);top:120px}
+#comp{font:600 14px Barlow,system-ui,sans-serif}
+#arrow{border-bottom-color:var(--sun)}
+/* ---------- árvore de habilidades em forma de sol ---------- */
+#pause .sk{display:block}
+.skw{position:relative;width:100%;max-width:430px;margin:0 auto;aspect-ratio:1}
+#pause .sk>div{border:0;padding:0;background:none}
+.skw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.skw .ray{stroke:#2a3350;stroke-width:5;stroke-linecap:round}
+.skw .ray.on{stroke:var(--c);filter:drop-shadow(0 0 5px var(--c))}
+.skw .bn{font:400 15px Anton,Impact,sans-serif;letter-spacing:1px}
+.skw .core{position:absolute;left:50%;top:50%;width:17%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:grid;place-items:center;align-content:center;
+  background:radial-gradient(circle at 40% 35%,#fff6c8,#ffcc3a 45%,#b8740a 100%);box-shadow:0 0 0 4px #000,0 0 26px #ffb42a88;color:#1a1000;text-align:center}
+.skw .core b{font:400 clamp(26px,4.4vw,40px)/1 Anton,Impact,sans-serif;text-shadow:none;color:#1a1000}
+.skw .core small{font:700 10.5px/1.1 Barlow,system-ui,sans-serif;max-width:7em}
+#pause .skw .nd2{position:absolute;width:8.6%;min-height:0;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;border:3px solid #39415c;background:#0b1124;box-shadow:0 3px 0 #000;
+  color:#8a90a6;font:400 clamp(14px,2.2vw,19px)/1 Anton,Impact,sans-serif;cursor:pointer;display:grid;place-items:center;transition:transform .15s,border-color .15s}
+#pause .skw .nd2.own{background:radial-gradient(circle at 40% 35%,#fff,var(--c) 60%);border-color:#000;color:#0a0a0a;box-shadow:0 0 14px var(--c),0 3px 0 #000}
+#pause .skw .nd2.nx{border-color:var(--c);color:var(--c)}
+#pause .skw .nd2.nx.can{animation:skp 1.6s ease-in-out infinite}
+@keyframes skp{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent),0 3px 0 #000}}
+@media (prefers-reduced-motion:reduce){#pause .skw .nd2.nx.can{animation:none}}
+#pause .skw .nd2.sel{transform:translate(-50%,-50%) scale(1.16);outline:2px solid #fff;outline-offset:3px}
+#pause .skw .nd2:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.skw+.skd,#pause .sk>.skd{margin:6px auto 0;max-width:520px;background:#0b1124;border-left:4px solid var(--c,#555);padding:10px 14px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center}
+.skd h5{margin:0;font:400 21px/1.1 Anton,Impact,sans-serif;letter-spacing:.5px;color:#f4e7c4}
+.skd .br{font:600 12.5px Barlow,system-ui,sans-serif;color:var(--c)}
+.skd p{grid-column:1;margin:4px 0 0;font-size:14.5px;line-height:1.4;color:#d8d2c0}
+#pause .skd button{grid-row:1/span 3;grid-column:2;transform:none;box-shadow:0 4px 0 #000;font-size:19px;padding:9px 18px;background:var(--c);color:#0a0a0a}
+#pause .skd button:disabled{background:#1c2236;color:#7a8098;box-shadow:none;cursor:default}
+.skd .st{grid-row:1/span 3;grid-column:2;font:600 13px Barlow,system-ui,sans-serif;color:var(--c)}
+.skm{display:flex;gap:3px;max-width:520px;margin:10px auto 0}.skm i{flex:1;height:8px;background:#1c2236;transform:skewX(-20deg)}.skm i.e{background:#ffcc3a55;box-shadow:inset 0 0 0 1px #ffcc3a}.skm i.s{background:#ffcc3a}
+.skl{max-width:520px;margin:4px auto 0;font-size:12.5px;color:#a8a28e;display:flex;justify-content:space-between}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="fear"></div><div id="hurt"></div><div id="white"></div><div id="speed"></div><div id="pows"></div><div id="lb"><i></i><i></i></div><div id="cap"></div><div id="skip">Enter para pular</div><div id="fade"></div><div id="dlg"><b id="dlgn"></b><p id="dlgt"></p></div><div id="chap"><span id="chn"></span><b id="cht"></b><i id="chs"></i></div><div id="sense"></div><div id="choice" hidden><p>O Void sussurra. O que o Sentry faz?</p><button class="ch1" id="chH">1 · Poupar Banner</button><button class="ch2" id="chV">2 · Ouvir o Void</button></div>
 <div id="hud" hidden>
-  <div id="me"><b>Sentry</b><div class="bar"><i id="hp"></i></div>
+  <div id="me"><div class="medal" aria-hidden="true"><svg viewBox="-50 -50 100 100"><g class="rays"><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(0)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(30)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(60)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(90)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(120)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(150)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(180)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(210)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(240)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(270)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(300)"/><path d="M-4 -34 L0 -49 L4 -34Z" fill="#ffcc3a" transform="rotate(330)"/></g><circle r="32" fill="#0a1430" stroke="#000" stroke-width="3"/><circle r="27" fill="url(#mdg)" stroke="#ffcc3a" stroke-width="3"/><defs><radialGradient id="mdg" cx=".4" cy=".35"><stop offset="0" stop-color="#ff6a5a"/><stop offset=".55" stop-color="#c8163a"/><stop offset="1" stop-color="#5a0414"/></radialGradient></defs><text x="0" y="13" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="38" fill="#ffd86a" stroke="#3a0008" stroke-width="1.5">S</text></svg></div><b>Sentry</b><div class="bar"><i id="hpl"></i><i id="hp"></i></div>
     <span class="lab">Energia</span><div class="bar en"><i id="en"></i></div>
     <div id="ulw" hidden><span class="lab">Mil Sóis · R</span><div class="bar ul"><i id="ul"></i></div></div><span class="lab">Foco · X finalizador · G cura</span><div id="foc"><i></i><i></i><i></i></div></div>
   <div id="comp" hidden><div id="arrow"></div><span id="ctxt"></span></div>
   <div id="tot" hidden><b id="tn">0/5</b><span>totens do sol</span></div>
   <div id="boss" hidden><b id="bname">Hulk</b><div class="bar bs"><i id="bhp"></i></div></div>
-  <div id="toast"></div><div id="msg"></div><div id="obj" hidden><span>OBJETIVO</span><p id="objt"></p></div><div id="combo"><span id="cbl"></span><b id="cbn">0</b><span>COMBO</span></div><div id="lock"></div>
+  <div id="toast"></div><div id="msg"></div><div id="obj" hidden><span>Objetivo</span><p id="objt"></p></div><div id="combo"><span id="cbl"></span><b id="cbn">0</b><span>COMBO</span></div><div id="lock"></div>
   <div id="help">WASD andar e voar · Espaço decolar · C descer · Mouse mira · Esc pausa · os golpes ficam no canto da tela ←</div><div id="abil"></div>
   <svg id="cross" viewBox="0 0 46 46"><circle cx="23" cy="23" r="7" stroke="#fffa" stroke-width="2"/><circle id="prog" cx="23" cy="23" r="19" stroke="#f5b52a" stroke-dasharray="0 200" transform="rotate(-90 23 23)"/></svg>
 </div>
@@ -6466,6 +6537,64 @@ function floor8(p){if(ED!==8)return -1e9;const w=P8.wr;if(Z8.cur==='wr'&&p.y>w.y
    Cada parte acontece num lugar só (o herói é teleportado entre eles), então só o lugar onde a câmera está é desenhado.
    Antes os seis lugares (cemitério, quarto branco, laboratório, quartel, Nula, Terra) ficavam ligados ao mesmo tempo.
    No quarto branco e na Nula o campo, a água e a grama também somem. */
+/* ===================== capítulo 8 (21/12): lugares com entorno — capela e estrada no cemitério, quartel com alojamentos,
+   torre de rádio e radar, e a Dimensão Nula com anéis de runas, halo partido, escada flutuante e pedaços da cidade de cabeça para baixo ===================== */
+{const yy=(x,z)=>hgt(x,z);const tag=(o,k)=>{o.userData.z8=k;G8.add(o);return o};
+  /* ---------- CEMITÉRIO: estrada de cascalho até o portão, postes, carros do velório e capela de pedra atrás ---------- */
+  {const g=tag(new THREE.Group(),'cem');const G=P8.gate,C=C8;
+    const grav=TX(64,256,(x,w,h)=>{x.fillStyle='#6a6458';x.fillRect(0,0,w,h);blots(x,w,h,700,['#7a7466','#5a554a','#848072','#4e4a40'],1,2.4,.6);x.fillStyle='#3e4a2a';x.fillRect(0,0,5,h);x.fillRect(w-5,0,5,h)},1,10);
+    {const L=110,rg=new THREE.PlaneGeometry(5.5,L,1,60);rg.rotateX(-PI/2);const pa=rg.attributes.position;for(let i=0;i<pa.count;i++){const x=pa.getX(i)+G.x,z=pa.getZ(i)+G.z+2+L/2;pa.setX(i,pa.getX(i)+Math.sin((z-G.z)*.03)*6);pa.setY(i,yy(pa.getX(i)+G.x,z)+.06)}rg.computeVertexNormals();
+      const rd=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:grav,roughness:1,polygonOffset:true,polygonOffsetFactor:-1}));rd.position.set(G.x,0,G.z+2+L/2);rd.receiveShadow=true;g.add(rd);
+      for(let k=1;k<8;k++){const z=G.z+6+k*13,s2=k%2?1:-1,x=G.x+Math.sin((z-G.z)*.03)*6+s2*4.2,y=yy(x,z);cy(g,.07,.1,3.6,SM(0x141416,.5,.6),x,y+1.8,z,6);bx(g,.36,.46,.36,SM(0x141416,.5,.6),x,y+3.7,z);const l=glowSprite(0xffc878,2.6,.8);l.position.set(x,y+3.7,z);g.add(l)}}
+    /* carros do velório estacionados ao lado da estrada: carro funerário preto e três sedãs */
+    {const CS=carSet('sedan',false),M=carMats(),parts=['paint','glass','dark','chrome','head','tail'];const mats=c=>[new THREE.MeshStandardMaterial({color:c,roughness:.25,metalness:.6}),M.glass,M.dark,M.chrome,CARM.head,CARM.tail];
+      const car=(x,z,ry,c,sx)=>{const q=new THREE.Group();q.position.set(x,yy(x,z),z);q.rotation.y=ry;q.scale.set(1,1,sx||1);const mm=mats(c);parts.forEach((p,i)=>{if(CS[p])q.add(new THREE.Mesh(CS[p],mm[i]))});g.add(q);return q};
+      car(G.x+11,G.z+10,PI/2,0x08080a,1.35);car(G.x+11,G.z+17,PI/2,0x2a2c30);car(G.x+11,G.z+23,PI/2,0x5a1a1a);car(G.x-11,G.z+14,-PI/2,0x1c2a3a)}
+    /* capela de pedra atrás do cemitério, vitrais acesos */
+    {const x=C.x,z=C.z-36,y=yy(x,z),q=new THREE.Group();q.position.set(x,y,z);g.add(q);const st=new THREE.MeshStandardMaterial({map:TX(256,256,(c,w,h)=>{c.fillStyle='#6e6a62';c.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<5;k++){c.fillStyle=pick(['#7a756c','#625e56','#857f74','#5a564e']);c.fillRect(k*52+(r%2)*26-26+2,r*32+2,48,28)}},2,2),roughness:.92}),rf=SM(0x2a2c30,.8);
+      bx(q,11,1,19,st,0,-.3,0);bx(q,10,7.5,18,st,0,3.75,0);const r=new THREE.Mesh(new THREE.CylinderGeometry(0,8,5,4,1),rf);r.rotation.y=PI/4;r.scale.set(.95,1,1.75);r.position.y=10;r.castShadow=true;q.add(r);
+      bx(q,4.2,14,4.2,st,0,7,9.6);const sp=new THREE.Mesh(new THREE.ConeGeometry(3.2,9,4),rf);sp.rotation.y=PI/4;sp.position.set(0,18.5,9.6);sp.castShadow=true;q.add(sp);bx(q,.22,2.2,.22,SM(0x8a8a90,.4,.7),0,24,9.6);bx(q,1.3,.22,.22,SM(0x8a8a90,.4,.7),0,24.5,9.6);
+      const vit=new THREE.MeshBasicMaterial({map:TX(64,128,(c,w,h)=>{const cols=['#d84a3a','#3a6ad8','#e8c040','#3aa86a','#8a4ad8'];for(let i=0;i<40;i++){c.fillStyle=pick(cols);c.fillRect(rnd(0,w),rnd(0,h),rnd(8,22),rnd(8,22))}c.strokeStyle='#111';c.lineWidth=3;for(let i=0;i<6;i++){c.beginPath();c.moveTo(0,i*24);c.lineTo(w,i*24+rnd(-8,8));c.stroke()}})});
+      for(const s2 of[-1,1])for(let k=-1;k<=1;k++){const w=new THREE.Mesh(new THREE.PlaneGeometry(1.4,3.2),vit);w.position.set(s2*5.03,4,k*5);w.rotation.y=s2*PI/2;q.add(w);const gl=glowSprite(0xffc890,2.2,.45);gl.position.set(s2*5.3,4,k*5);q.add(gl)}
+      {const rose=new THREE.Mesh(new THREE.CircleGeometry(1.4,24),vit);rose.position.set(0,10.5,11.75);q.add(rose)}bx(q,2.4,3.6,.2,SM(0x3a2414,.7),0,1.8,11.75);edBox(8,x,z+1,12,22,y+10)}
+    /* cerca viva e fileira de árvores escuras do lado de fora do muro */
+    {const hed=[];for(let k=-6;k<=6;k++){hed.push([C.x+k*4.2,C.z-30]);if(Math.abs(k)>1)hed.push([C.x+k*4.2,G.z+5])}for(let k=-5;k<=5;k++){hed.push([C.x-30,C.z+k*4.6]);hed.push([C.x+30,C.z+k*4.6])}
+      const hg=new THREE.BoxGeometry(4.4,1.6,1.6);const hm=new THREE.InstancedMesh(hg,new THREE.MeshStandardMaterial({color:0x1e3018,roughness:.95}),hed.length);hed.forEach(([x,z],i)=>{const v=Math.abs(x-C.x)>28;_m.compose(_p.set(x,yy(x,z)+.7,z),_q.setFromAxisAngle(_up,v?PI/2:0),_one);hm.setMatrixAt(i,_m)});hm.castShadow=hm.receiveShadow=true;g.add(hm)}
+  }
+  /* ---------- QUARTEL: alojamentos em fila, estacionamento, torre de rádio, radar e estrada de entrada ---------- */
+  {const g=tag(new THREE.Group(),'hq');const Q=P8.hq;
+    const winT=TX(256,128,(c,w,h)=>{c.fillStyle='#c8ccd0';c.fillRect(0,0,w,h);for(let r=0;r<2;r++)for(let k=0;k<8;k++){c.fillStyle='#1a2430';c.fillRect(k*32+6,r*64+14,20,30);c.fillStyle='#3a5a7a';c.fillRect(k*32+7,r*64+15,18,10)}c.fillStyle='#2a3a6a';c.fillRect(0,h/2-3,w,6)},1,1);
+    for(let k=0;k<3;k++){const x=Q.x+66,z=Q.z-28+k*26,y=yy(x,z);const m=new THREE.MeshStandardMaterial({map:winT,roughness:.7});const b=bx(g,10,7,20,m,x,y+3.5,z);bx(g,10.6,.5,20.6,SM(0x3a3c40,.7),x,y+7.2,z);bx(g,1.6,2.6,.2,SM(0x2a3a5a,.6),x-5.05,y+1.3,z,PI/2);edBox(8,x,z,10.4,20.4,y+7.5)}
+    {const car=(x,z,ry,c)=>{const CS=carSet('suv',false),M=carMats(),q=new THREE.Group();q.position.set(x,yy(x,z),z);q.rotation.y=ry;const mm=[new THREE.MeshStandardMaterial({color:c,roughness:.3,metalness:.5}),M.glass,M.dark,M.chrome,CARM.head,CARM.tail];['paint','glass','dark','chrome','head','tail'].forEach((p,i)=>{if(CS[p])q.add(new THREE.Mesh(CS[p],mm[i]))});g.add(q)};
+      const lot=new THREE.Mesh(new THREE.PlaneGeometry(14,64),SM(0x2a2c30,.8));lot.rotation.x=-PI/2;lot.position.set(Q.x+52,yy(Q.x+52,Q.z)+.07,Q.z-2);lot.receiveShadow=true;g.add(lot);
+      for(let k=0;k<9;k++)if(k%3!==1)car(Q.x+48,Q.z-30+k*7,PI/2,pick([0x1a1c20,0x2a3a2a,0x3a3c40,0x101418]))}
+    /* torre de rádio em treliça com luz vermelha e domo do radar */
+    {const x=Q.x-62,z=Q.z-22,y=yy(x,z),H=48,tr=[];for(let k=0;k<12;k++){const h0=k*4,w=3-k*.2;for(const [a,b] of[[1,1],[1,-1],[-1,1],[-1,-1]])tr.push([x+a*w,y+h0+2,z+b*w,.18,4,.18]);tr.push([x,y+h0+4,z+w,w*2,.14,.14],[x,y+h0+4,z-w,w*2,.14,.14],[x+w,y+h0+4,z,.14,.14,w*2],[x-w,y+h0+4,z,.14,.14,w*2])}
+      const im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),SM(0xb8bcc0,.4,.7),tr.length);tr.forEach((a,i)=>{_m.compose(_p.set(a[0],a[1],a[2]),_q.identity(),_s.set(a[3],a[4],a[5]));im.setMatrixAt(i,_m)});im.castShadow=true;g.add(im);
+      const rl=glowSprite(0xff2a1a,3,.9);rl.position.set(x,y+H+1,z);g.add(rl);edBox(8,x,z,7,7,y+H)}
+    {const x=Q.x-62,z=Q.z+22,y=yy(x,z);cy(g,5,5.6,6,SM(0xc8ccd0,.6),x,y+3,z,24);const d=new THREE.Mesh(sph(7,28,14,0,PI*2,0,PI*.6),SM(0xf0f0ec,.5));d.position.set(x,y+5.4,z);d.castShadow=true;g.add(d);edBox(8,x,z,12,12,y+12)}
+    /* estrada de entrada até o portão do quartel */
+    {const L=44,rg=new THREE.PlaneGeometry(9,L,1,20);rg.rotateX(-PI/2);const pa=rg.attributes.position;for(let i=0;i<pa.count;i++)pa.setY(i,yy(pa.getX(i)+Q.x,pa.getZ(i)+Q.z+52+L/2)+.08);rg.computeVertexNormals();
+      const rd=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({map:TX(64,256,(c,w,h)=>{c.fillStyle='#3a3c40';c.fillRect(0,0,w,h);blots(c,w,h,400,['#44464a','#303236'],1,3,.5);c.fillStyle='#d8d4c8';c.fillRect(3,0,3,h);c.fillRect(w-6,0,3,h);c.fillStyle='#d8a820';for(let y=0;y<h;y+=40)c.fillRect(w/2-2,y,4,20)},1,8),roughness:.85,polygonOffset:true,polygonOffsetFactor:-1}));rd.position.set(Q.x,0,Q.z+52+L/2);rd.receiveShadow=true;g.add(rd)}
+  }
+  /* ---------- DIMENSÃO NULA: anéis de runas no chão, halo partido gigante, escada flutuante até o portal e a cidade de cabeça para baixo ---------- */
+  {const g=tag(new THREE.Group(),'nul');const N=P8.nul,ny=P8.nulY||yy(N.x,N.z);g.position.set(N.x,ny,N.z);
+    const runeM=new THREE.MeshBasicMaterial({color:0x9a6aff,transparent:true,opacity:.75,toneMapped:false,fog:false});
+    for(const r of[58,88,118]){const t=new THREE.Mesh(new THREE.RingGeometry(r-.35,r+.35,160),runeM);t.rotation.x=-PI/2;t.position.y=.06;g.add(t);
+      const n=Math.round(r*.9),dm=new THREE.InstancedMesh(new THREE.PlaneGeometry(1.2,1.2),runeM,n);for(let i=0;i<n;i++){const a=i/n*PI*2;_m.compose(_p.set(Math.cos(a)*(r+2.2),.07,Math.sin(a)*(r+2.2)),_q.setFromEuler(new THREE.Euler(-PI/2,0,a+PI/4)),_s.set(1,i%3?1:1.8,1));dm.setMatrixAt(i,_m)}g.add(dm)}
+    const obs=new THREE.MeshStandardMaterial({color:0x0c0814,roughness:.25,metalness:.8,emissive:0x2a0a5a,emissiveIntensity:.5});
+    /* halo partido: arcos enormes no céu, com rachaduras acesas */
+    {const h=new THREE.Group();h.position.set(0,92,-10);h.rotation.set(.32,0,.12);g.add(h);for(let k=0;k<7;k++){const a0=k/7*PI*2+.12,len=PI*2/7-.16-(k%3===0?.22:0);const m=new THREE.Mesh(new THREE.TorusGeometry(175,4.5,8,48,len),obs);m.rotation.z=a0;h.add(m);
+        const e=new THREE.Mesh(new THREE.TorusGeometry(175,.8,6,48,len),runeM);e.rotation.z=a0;e.position.z=4;h.add(e)}}
+    /* escada de pedras flutuando, do anel da arena até o portal */
+    {const P=new THREE.Vector3(0,70,-60);for(let k=0;k<26;k++){const t=k/25,a=-PI/2+PI*1.3*(1-t),r=46*(1-t)+8,x=Math.cos(a)*r+P.x*t,z=Math.sin(a)*r*.8+(P.z)*t,y=4+t*(P.y-6);
+        const st=new THREE.Mesh(new THREE.BoxGeometry(5,1.1,3.2),obs);st.position.set(x,y,z);st.rotation.y=-a;st.castShadow=true;g.add(st);const gl=new THREE.Mesh(new THREE.BoxGeometry(5.1,.12,3.3),runeM);gl.position.set(x,y-.6,z);gl.rotation.y=-a;g.add(gl)}}
+    /* pedaços da cidade (lembranças de Nova York) pendurados de cabeça para baixo */
+    {const wT=TX(128,256,(c,w,h)=>{c.fillStyle='#120c1e';c.fillRect(0,0,w,h);for(let r=0;r<16;r++)for(let k=0;k<8;k++)if(Math.random()<.4){c.fillStyle=pick(['#8a6aff','#c8a8ff','#4a3a8a'])+'';c.fillRect(k*16+3,r*16+4,10,9)}},1,1);const bm=new THREE.MeshStandardMaterial({color:0x1a1426,emissive:0xffffff,emissiveMap:wT,emissiveIntensity:.8,roughness:.6});
+      for(let k=0;k<16;k++){const a=k/16*PI*2+rnd(-.12,.12),r=rnd(165,230),w=rnd(10,22),h=rnd(30,80),x=Math.cos(a)*r,z=Math.sin(a)*r,y=rnd(70,150);const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w*rnd(.8,1.2)),bm);b.position.set(x,y+h/2,z);b.rotation.set(rnd(-.15,.15)+PI,rnd(0,3),rnd(-.15,.15));g.add(b);
+        const rk=new THREE.Mesh(new THREE.DodecahedronGeometry(w*.8,0),obs);rk.position.set(x,y+h+w*.3,z);rk.scale.y=.6;g.add(rk)}}
+  }
+}
 const Z8={G:null,C:null,cur:null,hid:false};
 setTimeout(()=>{try{const C={cem:C8.clone().setY(hgt(C8.x,C8.z)),wr:P8.wr.clone(),lab:P8.lab.clone().setY(hgt(P8.lab.x,P8.lab.z)),hq:P8.hq.clone().setY(hgt(P8.hq.x,P8.hq.z)),nul:P8.nul.clone().setY(P8.nulY||hgt(P8.nul.x,P8.nul.z)),earth:P8.earth.clone()};
   const G={};const kids=G8.children.slice();for(const k in C){G[k]=new THREE.Group();G[k].name='z8_'+k;G8.add(G[k])}
@@ -7140,9 +7269,10 @@ const ABL=[['KeyF','Soco','Clique / F',()=>1],['KeyF','Punho Solar','Segure F',(
   ['KeyG','Cura','G',()=>H.foc>=33.3&&H.hp<H.max],['KeyR','Mil Sóis','R',()=>H.ult>=100&&H.totems>=5,()=>1-H.ult/100,1,1]];
 let ablT=0,ablK='';
 function ablKey(a){const m=(window.SET&&SET.keys)||{},c=m[a[0]];if(!c)return a[2];const n=kName(c);return a[1]==='Soco'?'Clique / '+n:a[1]==='Punho Solar'?'Segure '+n:a[1]==='Raio'?'Dir. / '+n:a[1]==='Meteoro'?'No ar: '+n+'+F':n}
-function abilTick(){ablT-=.016;if(ablT>0)return;ablT=.1;const el=$('abil');if(!el)return;
+function hudTick(){const me=$('me');if(!me||state!=='play')return;const u=clamp((H.ult||0)/100,0,1);me.style.setProperty('--ult',u.toFixed(2));me.classList.toggle('full',u>=1);const hl=$('hpl');if(hl){const f=clamp(H.hp/(H.max||1),0,1)*100;hudTick.l=hudTick.l==null?f:(f>hudTick.l?f:Math.max(f,hudTick.l-.35));hl.style.width=hudTick.l.toFixed(1)+'%'}}
+function abilTick(){try{hudTick()}catch(e){}ablT-=.016;if(ablT>0)return;ablT=.1;const el=$('abil');if(!el)return;
   const show=state==='play'&&!H.bob;el.style.opacity=show?1:0;if(!show)return;
-  const k=ABL.map(ablKey).join('|');if(k!==ablK){ablK=k;el.innerHTML='<h6>GOLPES</h6>'+ABL.map((a,i)=>`<div class="r" data-i="${i}"><kbd>${ablKey(a)}</kbd><span>${a[1]}</span><i></i></div>`).join('')}
+  const k=ABL.map(ablKey).join('|');if(k!==ablK){ablK=k;el.innerHTML='<h6>Golpes</h6>'+ABL.map((a,i)=>`<div class="r" data-i="${i}"><kbd>${ablKey(a)}</kbd><span>${a[1]}</span><i></i></div>`).join('')}
   const rows=el.children;for(let i=0;i<ABL.length;i++){const a=ABL[i],r=rows[i+1];let ok=true;try{ok=!!a[3]()}catch(e){}if(a[5]&&H.noPow)ok=false;
     r.classList.toggle('off',!ok);r.classList.toggle('rdy',!!a[6]&&ok);if(a[4]){let f=0;try{f=clamp(a[4](),0,1)}catch(e){}r.lastChild.style.transform='scaleX('+(ok?0:f)+')'}}}
 function loop(){
@@ -7395,11 +7525,25 @@ function skDone(ed,i){if(!ed)return;const a=skDoneArr(ed);if(a.includes(i))retur
   if(skEarned()>e0)setTimeout(()=>{try{toast('Novo ponto de habilidade · Esc → Habilidades')}catch(e){}},1800)}
 try{$('sk_rs').onclick=()=>{for(const k of'scd')SKL[k]=0;skSave();skDraw()}}catch(e){}
 function skSave(){try{localStorage.setItem('sentry_skill2',JSON.stringify(SKL))}catch(e){}}
-function skDraw(){const f=skFree();$('sk_pts').innerHTML='Pontos disponíveis: <b style="color:#ffd23a">'+Math.max(0,f)+'</b> · ganhos: '+skEarned()+' de '+SKMAX;
-  $('sk_tree').innerHTML=SKT.map(([k,n,c,L])=>`<div><h4 style="color:${c}">${n}</h4>`+L.map(([t,d],i)=>{const own=SKL[k]>i,next=SKL[k]===i,can=next&&f>=SKCOST[i];
-    return `<div class="nd ${own?'own':next?'nx':'lk'}" style="--c:${c}"><b>${t}<i>${SKCOST[i]} pt</i></b><p>${d}</p>${next?`<button data-k="${k}" ${can?'':'disabled'}>${can?'Evoluir':'Faltam pontos'}</button>`:own?'<span>✓ Ativa</span>':'<span>Bloqueada</span>'}</div>`}).join('')+'</div>').join('');
-  for(const b of $('sk_tree').querySelectorAll('button[data-k]'))b.onclick=()=>{const k=b.dataset.k;if(SKL[k]<4&&skFree()>=SKCOST[SKL[k]]){SKL[k]++;skSave();skDraw()}}}
-{const st=document.createElement('style');st.textContent='#sk_tree{max-height:calc(100vh - 230px);overflow:auto;padding-right:4px}#pause .sk .nd{border-left:3px solid #3a3a3a;padding:6px 8px;margin:6px 0;background:#0b0b0b}#pause .sk .nd.own{border-color:var(--c);background:#16130a}#pause .sk .nd.nx{border-color:var(--c)}#pause .sk .nd.lk{opacity:.45}#pause .sk .nd b{display:flex;justify-content:space-between;gap:6px;font:600 14px Barlow,system-ui;color:#f4e7c4}#pause .sk .nd b i{font-style:normal;font-weight:400;color:#a8997a;font-size:12px}#pause .sk .nd p{min-height:0;margin:3px 0 5px;font-size:12.5px}#pause .sk .nd span{font-size:12px;color:var(--c)}#pause .sk .nd.lk span{color:#888}#pause .sk .nd button{padding:4px}#sk_rs{margin-top:10px;background:#111;color:#cfc3a6;border:1px solid #3a2e10;padding:6px 12px;cursor:pointer}';document.head.appendChild(st)}
+function skDraw(){const f=skFree(),E=skEarned(),SP=skSpent();
+  const ANG={s:-90,c:150,d:30},R0=68,ST=46,W=480,HH=480,Y0=-262;const pos=(k,i)=>{const a=ANG[k]*PI/180,r=R0+i*ST;return[Math.cos(a)*r,Math.sin(a)*r]};
+  if(!skDraw.sel)skDraw.sel=(()=>{for(const [k] of SKT){const i=SKL[k];if(i<4&&f>=SKCOST[i])return k+i}return 's'+Math.min(3,SKL.s)})();
+  let svg=`<svg viewBox="${-W/2} ${Y0} ${W} ${HH}" aria-hidden="true">`;
+  for(const [k,n,c] of SKT){const [x3,y3]=pos(k,3),[xe,ye]=pos(k,3.68);svg+=`<line class="ray" x1="0" y1="0" x2="${x3}" y2="${y3}"/>`;
+    for(let i=0;i<SKL[k];i++){const [xa,ya]=i?pos(k,i-1):[0,0],[xb,yb]=pos(k,i);svg+=`<line class="ray on" style="--c:${c}" x1="${xa}" y1="${ya}" x2="${xb}" y2="${yb}"/>`}
+    const ta=ANG[k]===-90?'middle':ANG[k]>90?'end':'start';svg+=`<text class="bn" x="${xe}" y="${ye+(ANG[k]===-90?-6:30)}" text-anchor="middle" fill="${c}">${n.charAt(0)+n.slice(1).toLowerCase()}</text>`}
+  svg+='</svg>';let nodes='';
+  for(const [k,n,c,L] of SKT)L.forEach(([t],i)=>{const [x,y]=pos(k,i),own=SKL[k]>i,nx=SKL[k]===i,can=nx&&f>=SKCOST[i];
+    nodes+=`<button class="nd2 ${own?'own':nx?'nx':''} ${can?'can':''} ${skDraw.sel===k+i?'sel':''}" style="--c:${c};left:${(50+x/W*100).toFixed(2)}%;top:${((y-Y0)/HH*100).toFixed(2)}%" data-s="${k}${i}" aria-label="${t}, ${own?'ativa':nx?(can?'pode evoluir':'faltam pontos'):'bloqueada'}">${['I','II','III','IV'][i]}</button>`});
+  const k=skDraw.sel[0],i=+skDraw.sel[1],B=SKT.find(q=>q[0]===k),[t,d]=B[3][i],own=SKL[k]>i,nx=SKL[k]===i,can=nx&&f>=SKCOST[i];
+  const act=own?'<span class="st">Ativa</span>':nx?`<button id="sk_up" ${can?'':'disabled'}>${can?'Evoluir · '+SKCOST[i]+' pt':'Faltam '+(SKCOST[i]-Math.max(0,f))+' pt'}</button>`:`<span class="st" style="color:#8a90a6">Evolua ${B[3][i-1][0]} antes</span>`;
+  $('sk_pts').innerHTML='';
+  $('sk_tree').innerHTML=`<div class="skw">${svg}<div class="core" style="top:${(-Y0/HH*100).toFixed(2)}%"><b>${Math.max(0,f)}</b><small>${f===1?'ponto livre':'pontos livres'}</small></div>${nodes}</div>
+    <div class="skd" style="--c:${B[2]}"><h5>${t}</h5>${act}<span class="br">${B[1].charAt(0)+B[1].slice(1).toLowerCase()} · nível ${i+1} de 4 · custa ${SKCOST[i]} pt</span><p>${d}</p></div>
+    <div class="skm" aria-label="${E} de ${SKMAX} pontos ganhos, ${SP} usados">${Array.from({length:SKMAX},(_,j)=>`<i class="${j<SP?'s':j<E?'e':''}"></i>`).join('')}</div>
+    <div class="skl"><span>${E} de ${SKMAX} pontos ganhos</span><span>${SP} usados</span></div>`;
+  for(const b of $('sk_tree').querySelectorAll('.nd2'))b.onclick=()=>{skDraw.sel=b.dataset.s;skDraw();const q=$('sk_tree').querySelector(`.nd2[data-s="${skDraw.sel}"]`);if(q)q.focus()};
+  const up=$('sk_up');if(up)up.onclick=()=>{if(SKL[k]===i&&SKL[k]<4&&skFree()>=SKCOST[i]){SKL[k]++;skSave();try{toast(t+' ativada')}catch(e){}skDraw.sel=k+Math.min(3,i+1);skDraw()}}}
 /* troca de teclas: cada ação pode ir para outra tecla; a tecla nova "vira" a original antes do jogo ler */
 const KACT=[['KeyW','Frente'],['KeyS','Trás'],['KeyA','Esquerda'],['KeyD','Direita'],['Space','Subir / pular'],['KeyC','Descer'],['KeyF','Soco'],['KeyQ','Onda solar'],['KeyE','Raio'],['KeyR','Mil Sóis'],['KeyV','Rajada'],['KeyZ','Lança de luz'],['KeyT','Agarrar'],['KeyX','Finalizador'],['KeyG','Cura'],['ShiftLeft','Esquiva']];
 if(!SET.keys)SET.keys={};let KWAIT=null;
