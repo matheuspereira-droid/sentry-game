@@ -3265,14 +3265,18 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
     const dk=[];for(let x=xa;x<xb;x+=6){const y0=prof(x),y1=prof(x+6);dk.push({x:x+3,y:(y0+y1)/2,a:Math.atan2(y1-y0,6)})}
     dk.forEach(d=>{const m=new THREE.Mesh(Bx(6.2,1.2,16),deckM);m.position.set(d.x,d.y,z);m.rotation.z=d.a;m.castShadow=m.receiveShadow=true;G.add(m);
       for(const s of[-1,1]){const r=new THREE.Mesh(Bx(6.2,.9,.25),steel);r.position.set(d.x,d.y+1,z+s*7.9);r.rotation.z=d.a;G.add(r)}});
-    for(const tx of[t1,t2]){for(const s of[-1,1]){const p=new THREE.Mesh(Bx(9,TH,7),stone);p.position.set(tx,TH/2-4,z+s*9);p.castShadow=true;G.add(p)}
-      const top=new THREE.Mesh(Bx(10,10,27),stone);top.position.set(tx,TH-6,z);G.add(top);const mid=new THREE.Mesh(Bx(9.4,6,27),stone);mid.position.set(tx,Y+16,z);G.add(mid);
-      const base=new THREE.Mesh(Bx(16,8,34),stone);base.position.set(tx,-3,z);G.add(base)}
-    const cab=(xs,ys,s)=>{const pts=xs.map((x,i)=>new V(x,ys[i],z+s*7.6));const c=new THREE.CatmullRomCurve3(pts);G.add(new THREE.Mesh(new THREE.TubeGeometry(c,80,.45,6,false),steel));return c};
+    {const sh=new THREE.Shape();const y0=-4,y1=TH;sh.moveTo(-14.5,y0);sh.lineTo(14.5,y0);sh.lineTo(12.5,y1-8);sh.lineTo(13.4,y1-7);sh.lineTo(13.4,y1-5.6);sh.lineTo(12.2,y1-5.6);sh.lineTo(12,y1);sh.lineTo(-12,y1);sh.lineTo(-12.2,y1-5.6);sh.lineTo(-13.4,y1-5.6);sh.lineTo(-13.4,y1-7);sh.lineTo(-12.5,y1-8);sh.lineTo(-14.5,y0);
+      for(const c of[-5,5]){const w=7.2,a0=Y-1,a1=Y+21;const h=new THREE.Path();h.moveTo(c-w/2,a0);h.lineTo(c-w/2,a1);h.quadraticCurveTo(c-w/2,a1+w*.75,c,a1+w*1.15);h.quadraticCurveTo(c+w/2,a1+w*.75,c+w/2,a1);h.lineTo(c+w/2,a0);h.lineTo(c-w/2,a0);sh.holes.push(h)}
+      for(const c of[-5,5])for(const yy of[Y+40,Y+52]){const w=2.6,h=new THREE.Path();h.moveTo(c-w/2,yy);h.lineTo(c-w/2,yy+6);h.quadraticCurveTo(c,yy+8.4,c+w/2,yy+6);h.lineTo(c+w/2,yy);h.lineTo(c-w/2,yy);sh.holes.push(h)}
+      const tg=new THREE.ExtrudeGeometry(sh,{depth:10,bevelEnabled:true,bevelThickness:.4,bevelSize:.4,bevelSegments:1,curveSegments:10});tg.translate(0,0,-5);tg.rotateY(PI/2);
+      for(const tx of[t1,t2]){const t=new THREE.Mesh(tg,stone);t.position.set(tx,0,z);t.castShadow=t.receiveShadow=true;G.add(t);const base=new THREE.Mesh(Bx(16,8,34),stone);base.position.set(tx,-3,z);G.add(base);
+        for(const s of[-1,1]){const sd=new THREE.Mesh(Bx(4,2.4,3),steel);sd.position.set(tx,TH+1,z+s*7.6);G.add(sd)}}}
+    const cab=(xs,ys,s)=>{const pts=xs.map((x,i)=>new V(x,ys[i],z+s*7.6));const c=new THREE.CatmullRomCurve3(pts);G.add(new THREE.Mesh(new THREE.TubeGeometry(c,120,.75,8,false),steel));return c};
     const catY=(x,x0,x1,y0,y1,sag)=>{const t=(x-x0)/(x1-x0);return y0+(y1-y0)*t-sag*4*t*(1-t)};
     for(const s of[-1,1]){
       const xs=[],ys=[];for(let x=560;x<=t1;x+=10){xs.push(x);ys.push(catY(x,560,t1,Y+1,TH-2,10))}for(let x=t1+10;x<=t2;x+=10){xs.push(x);ys.push(catY(x,t1,t2,TH-2,TH-2,58))}for(let x=t2+10;x<=1020;x+=10){xs.push(x);ys.push(catY(x,t2,1020,TH-2,Y+1,10))}
-      cab(xs,ys,s);const susp=[];xs.forEach((x,i)=>{if(i%1===0&&Math.abs(x-t1)>4&&Math.abs(x-t2)>4){const h=ys[i]-prof(x)-1;if(h>1)susp.push([x,prof(x)+1+h/2,z+s*7.6,0,.12,h,.12])}});IMs(Bx(1,1,1),steel,susp,false)}
+      cab(xs,ys,s);{const st=[];for(const tx of[t1,t2])for(const dir of[-1,1])for(let k=1;k<=9;k++){const x1=tx+dir*k*11;if(x1<560||x1>1020)continue;const p0=new V(tx,TH-6,z+s*7.6),p1=new V(x1,prof(x1)+1.2,z+s*7.6),d=p1.clone().sub(p0),L=d.length();
+        const m=new THREE.Mesh(Bx(.16,L,.16),steel);m.position.copy(p0).addScaledVector(d,.5);m.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());G.add(m)}}const susp=[];xs.forEach((x,i)=>{if(i%1===0&&Math.abs(x-t1)>4&&Math.abs(x-t2)>4){const h=ys[i]-prof(x)-1;if(h>1)susp.push([x,prof(x)+1+h/2,z+s*7.6,0,.12,h,.12])}});IMs(Bx(1,1,1),steel,susp,false)}
     const lt=[];for(let x=560;x<1020;x+=18)for(const s of[-1,1])lt.push([x,prof(x)+2.2,z+s*7.7]);IMs(new THREE.SphereGeometry(.35,8,6),litM,lt,false);
     const tl=[];for(const tx of[t1,t2])for(const s of[-1,1])tl.push([tx,TH+.6,z+s*9]);IMs(new THREE.SphereGeometry(.7,10,8),new THREE.MeshBasicMaterial({color:0xff3020}),tl,false)}
   /* 2) ponte de treliça de aço mais ao norte */
@@ -3420,9 +3424,10 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
     const ir=new THREE.MeshStandardMaterial({color:0x1c201c,roughness:.45,metalness:.7}),wd=new THREE.MeshStandardMaterial({color:0x5a3a20,roughness:.75});
     const bW=mergeG([...[0,1,2].map(k=>[Bx(1.9,.05,.14),M4(0,.45,.18-k*.17)]),...[0,1].map(k=>[Bx(1.9,.13,.04),M4(0,.68+k*.17,-.3,-.15)])]),bI=mergeG([[Bx(.06,.46,.5),M4(-.85,.23,0)],[Bx(.06,.46,.5),M4(.85,.23,0)],[Bx(.06,.5,.06),M4(-.85,.7,-.3,-.15)],[Bx(.06,.5,.06),M4(.85,.7,-.3,-.15)]]);
     IMs(bW,wd,bn,true);IMs(bI,ir,bn,false);
-    const pG=mergeG([[new THREE.CylinderGeometry(.07,.11,3.6,8),M4(0,1.8,0)],[new THREE.CylinderGeometry(.16,.12,.2,8),M4(0,3.65,0)]]);IMs(pG,ir,lp,true);
-    const hG=new THREE.SphereGeometry(.26,10,8);hG.translate(0,3.95,0);IMs(hG,new THREE.MeshBasicMaterial({color:0xfff0c8}),lp,false);
-    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp.flatMap(a=>[a[0],3.95,a[2]]),3));CITY.add(new THREE.Points(lg,new THREE.PointsMaterial({map:glowTex,color:0xffd89a,size:5,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false})))}
+    const pG=mergeG([[new THREE.CylinderGeometry(.2,.26,.7,12),M4(0,.35,0)],[new THREE.CylinderGeometry(.24,.24,.08,12),M4(0,.72,0)],[new THREE.CylinderGeometry(.06,.1,2.9,10),M4(0,2.2,0)],[new THREE.CylinderGeometry(.11,.08,.18,10),M4(0,3.65,0)],
+      [new THREE.CylinderGeometry(.02,.24,.32,6),M4(0,4.72,0)],[new THREE.SphereGeometry(.05,6,4),M4(0,4.92,0)],...[0,1,2,3,4,5].map(k=>[Bx(.025,.5,.025),M4(Math.cos(k*PI/3)*.2,4.27,Math.sin(k*PI/3)*.2)])]);IMs(pG,ir,lp,true);
+    const hG=new THREE.CylinderGeometry(.19,.14,.46,6);hG.translate(0,4.27,0);IMs(hG,new THREE.MeshBasicMaterial({color:0xfff0c8}),lp,false);
+    const lg=new THREE.BufferGeometry();lg.setAttribute('position',new THREE.Float32BufferAttribute(lp.flatMap(a=>[a[0],4.27,a[2]]),3));CITY.add(new THREE.Points(lg,new THREE.PointsMaterial({map:glowTex,color:0xffd89a,size:5,transparent:true,opacity:.75,blending:THREE.AdditiveBlending,depthWrite:false})))}
   /* placa na entrada sul */
   {const sT=txtTex(512,128,(x,w,h)=>{x.fillStyle='#1c3a22';x.fillRect(0,0,w,h);x.strokeStyle='#e8dcb0';x.lineWidth=5;x.strokeRect(6,6,w-12,h-12);x.fillStyle='#f0e6c0';x.font='bold 58px Georgia';x.textAlign='center';x.fillText('CENTRAL PARK',w/2,82)});
     for(const gx of[-32,32]){const m=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshStandardMaterial({map:sT,roughness:.6}));m.position.set(gx+(gx<0?-7:7),1.6,PK.z1-3.95);CITY.add(m)}}
@@ -3455,6 +3460,24 @@ wM.customProgramCacheKey=()=>'manhWater';MANH.wM=wM;
       const st=new THREE.MeshStandardMaterial({color:0xd8d0bc,roughness:.6});cy(g,3,3.6,3,st,0,1.5,0,16);cy(g,1.1,1.3,22,st,0,14,0,20);cy(g,1.8,1.4,1.4,st,0,25.6,0,16);
       const gb=new THREE.Mesh(new THREE.SphereGeometry(2,24,16),new THREE.MeshStandardMaterial({color:0xd8a840,metalness:.85,roughness:.25,emissive:0x3a2604,emissiveIntensity:.5}));gb.position.y=28.4;gb.castShadow=true;g.add(gb);
       const ring=new THREE.Mesh(new THREE.TorusGeometry(9,.45,8,64),st);ring.rotation.x=PI/2;ring.position.y=.8;g.add(ring);const wt=new THREE.Mesh(new THREE.RingGeometry(4,8.6,48),wM);wt.rotation.x=-PI/2;wt.position.y=.7;g.add(wt);colP(cx2,cz2,7,7,26)}}
+  /* barquinhos a remo no lago */
+  {const hp=[[0,0],[.75,.05],[.9,.35],[.85,.55],[0,.5]];const hull=new THREE.LatheGeometry(hp.map(([x,y])=>new THREE.Vector2(x,y)),14);hull.scale(1,1,2.6);
+    const bm=new THREE.MeshStandardMaterial({color:0x7a4a2a,roughness:.7}),bt=[];for(let k=0;k<9;k++){let x,z,tr=0;do{x=LK.x+rr(-LK.rx*.8,LK.rx*.8);z=LK.z+rr(-LK.rz*.6,LK.rz*.6)}while(++tr<40&&(!inLake(x,z,-2)||Math.abs(x-LK.x)<6));bt.push([x,.02,z,rr(0,6.3)])}
+    const bi=IMs(hull,bm,bt,true);bt.forEach((a,n)=>bi.setColorAt(n,_c1.setHex(rp([0xffffff,0xd8e8f0,0xc8302a,0x2a5a3a]))));IMs(Bx(1.5,.08,.35).translate(0,.4,0),new THREE.MeshStandardMaterial({color:0x8a6a40,roughness:.8}),bt,false);
+    MANH.boatsL=bt}
+  /* canteiros de flores em volta do terraço da fonte */
+  {const fl=[];for(let k=0;k<44;k++){const a=k/44*PI*2;if(Math.abs(Math.sin(a))>.92&&Math.cos(a)>-1)if(a>PI*.4&&a<PI*.6)continue;fl.push([FT.x+Math.cos(a)*(FT.r+2.6),.2,FT.z+Math.sin(a)*(FT.r+2.6),rr(0,6),1.3,.9,1.3])}
+    const flM=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.clearRect(0,0,256,256);for(let i=0;i<70;i++){const X=rr(20,236),Y=rr(20,236);x.fillStyle='hsl(100,40%,'+rr(18,30)+'%)';x.beginPath();x.ellipse(X,Y,rr(6,12),rr(3,5),rr(0,3),0,7);x.fill()}
+      for(let i=0;i<46;i++){const X=rr(18,238),Y=rr(18,238),r=rr(6,11);x.fillStyle='#fff';for(let k=0;k<5;k++){const a=k/5*PI*2;x.beginPath();x.ellipse(X+Math.cos(a)*r*.6,Y+Math.sin(a)*r*.6,r*.55,r*.32,a,0,7);x.fill()}x.fillStyle='#f0c020';x.beginPath();x.arc(X,Y,r*.28,0,7);x.fill()}
+      const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return new THREE.MeshStandardMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,roughness:.8})})();
+    const fi=IMs(leafCanopy(.9,.45,.9,12,.5),flM,fl,false);fl.forEach((a,n)=>fi.setColorAt(n,_c1.setHSL(rp([0,.95,.12,.75,.58]),.85,.62)));
+    const ed=new THREE.Mesh(new THREE.TorusGeometry(FT.r+4,.18,6,96),new THREE.MeshStandardMaterial({color:0x8a8478,roughness:.8}));ed.rotation.x=PI/2;ed.position.set(FT.x,.28,FT.z);CITY.add(ed)}
+  /* grama alta de verdade perto da câmera (usa o mesmo sistema da grama de Broxton): máscara de 1 m sem trilhas, lago, fonte e coreto */
+  {const PM={x0:PK.x0,z0:PK.z0,w:Math.ceil(PK.x1-PK.x0),h:Math.ceil(PK.z1-PK.z0)};PM.m=new Uint8Array(PM.w*PM.h);
+    const mark=(x,z,r)=>{for(let i=Math.floor(x-r-PM.x0);i<=Math.ceil(x+r-PM.x0);i++)for(let j=Math.floor(z-r-PM.z0);j<=Math.ceil(z+r-PM.z0);j++){if(i<0||j<0||i>=PM.w||j>=PM.h)continue;if(Math.hypot(i+.5+PM.x0-x,j+.5+PM.z0-z)<=r)PM.m[j*PM.w+i]=1}};
+    pathPts.forEach(([x,z,hw])=>mark(x,z,hw+.7));mark(FT.x,FT.z,FT.r+5);mark(GZ.x,GZ.z,8);
+    for(let j=0;j<PM.h;j++)for(let i=0;i<PM.w;i++){const x=i+.5+PM.x0,z=j+.5+PM.z0;if(inLake(x,z,1.2)||x<PK.x0+5.5||x>PK.x1-5.5||z<PK.z0+5.5||z>PK.z1-5.5)PM.m[j*PM.w+i]=1}
+    MANH.grassOK=(x,z)=>{const i=Math.floor(x-PM.x0),j=Math.floor(z-PM.z0);return i>=0&&j>=0&&i<PM.w&&j<PM.h&&!PM.m[j*PM.w+i]}}
   MANH.park={inLake,inLawn,LK,FT};
   /* ===================== detalhes de Nova York (21/12, 2ª passada): pedra de verdade nas pontes, treliça embaixo do deque, faixas e carros
      andando nas pontes, porto com guindastes e contêineres no Brooklyn, a Estátua da Liberdade na baía, píeres com guarda-corpo, cabeços,
@@ -7131,6 +7154,7 @@ const GRASS=(()=>{
   const _gm=new THREE.Matrix4(),_gp=new V(),_gq=new THREE.Quaternion(),_gs=new V(),_gy=new V(0,1,0),_gz=new THREE.Matrix4().makeScale(0,0,0);
   const T7=()=>{try{return B7P.town}catch(e){return null}};
   function blocked(x,z,y){
+    if(WORLD==='city')return !MANH.grassOK(x,z);
     if(typeof WATER!=='undefined'&&y<WATER+.35)return true;
     for(const b of EDB)if(!b.off&&x>b.x0-.6&&x<b.x1+.6&&z>b.z0-.6&&z<b.z1+.6)return true;
     if(ED===7){const t=T7();if(t){if(Math.abs(z-t.z)<8.5&&Math.abs(x-(t.x+60))<300)return true;if(Math.abs(x-(t.x-20))<6.5&&Math.abs(z-(t.z-30))<120)return true}
@@ -7140,7 +7164,8 @@ const GRASS=(()=>{
     return false}
   const hf=typeof hgtMesh==='function'?hgtMesh:hgt;
   function tick(dt){
-    const on=WORLD!=='city'&&GROUNDS[0].visible&&GROUNDS[0].material===grassMat.m&&(ED===7||ED===8)&&!(ED===8&&Z8.cur==='lab')&&(window.QLIFE==null||window.QLIFE>0);
+    const cityG=WORLD==='city'&&CITY.visible&&typeof MANH!=='undefined'&&MANH.grassOK&&inPark(cam.position.x,cam.position.z,45)&&cam.position.y<60;
+    const on=(cityG||WORLD!=='city'&&GROUNDS[0].visible&&GROUNDS[0].material===grassMat.m&&(ED===7||ED===8)&&!(ED===8&&Z8.cur==='lab'))&&(window.QLIFE==null||window.QLIFE>0);
     im.count=window.QLIFE==null?N:Math.round(N*[0,.4,.7,1][Math.max(0,Math.min(3,window.QLIFE))]);
     im.visible=on;if(!on){for(let i=0;i<N;i++)cx[i]=1e9;return}
     U.gT.value+=dt;
@@ -7149,7 +7174,7 @@ const GRASS=(()=>{
     let ch=false;
     for(let i=0;i<N;i++){const nx=ox[i]+T*Math.ceil((px-ox[i])/T),nz=oz[i]+T*Math.ceil((pz-oz[i])/T);
       if(nx===cx[i]&&nz===cz[i])continue;cx[i]=nx;cz[i]=nz;ch=true;
-      const y=hf(nx,nz);
+      const y=WORLD==='city'?.21:hf(nx,nz);
       if(blocked(nx,nz,y)){im.setMatrixAt(i,_gz);continue}
       _gm.compose(_gp.set(nx,y-.03,nz),_gq.setFromAxisAngle(_gy,ry[i]),_gs.setScalar(sc[i]));im.setMatrixAt(i,_gm)}
     if(ch)im.instanceMatrix.needsUpdate=true}
