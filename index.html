@@ -3787,58 +3787,59 @@ const TW=new THREE.Group();TW.visible=false;E1.add(TW);const TWB=[];let TWP=new 
   for(let i=0;i<3;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(2.1+i*.35,.03,6,64),new THREE.MeshBasicMaterial({color:0x8ae8ff,transparent:true,opacity:.7,fog:false}));t.rotation.set(rand(0,3),rand(0,3),0);holo.add(t)}
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.7,2.4,2.4,32,1,true),new THREE.MeshBasicMaterial({color:0x6ad8ff,transparent:true,opacity:.12,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));beam.position.y=D+2.2;TW.add(beam);
   TW.userData.holo=holo;TW.userData.cloc=glowSprite(0x80e0ff,4.2,.9);TW.userData.cloc.position.set(0,D+3.6,0);TW.add(TW.userData.cloc);
-  /* corpo da torre: janelas, aletas e o S gigante */
-  const shaft=new THREE.Mesh(new THREE.CylinderGeometry(11.5,14.6,SH,48,1,true),new THREE.MeshStandardMaterial({map:winT,emissiveMap:emT,emissive:0xffffff,emissiveIntensity:1.1,metalness:.3,roughness:.4}));shaft.position.y=D+AH+SH/2;shaft.castShadow=true;TW.add(shaft);
-  {const cap=new THREE.Mesh(new THREE.RingGeometry(14.6,RW+.9,64),gold);cap.rotation.x=-PI/2;cap.position.y=D+AH+.02;TW.add(cap)}
-  for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8;const f=new THREE.Mesh(new THREE.BoxGeometry(1,SH+AH,3.4),gold);f.position.set(Math.sin(a)*15.2,D+(SH+AH)/2,Math.cos(a)*15.2);f.rotation.y=a;f.castShadow=true;TW.add(f)}
-  for(let k=0;k<6;k++){const t=new THREE.Mesh(new THREE.TorusGeometry(14.2-k*.38,.3,8,64),gold);t.rotation.x=PI/2;t.position.y=D+AH+6+k*13;TW.add(t)}
-  const bigS=new THREE.Mesh(new THREE.CircleGeometry(7,48),new THREE.MeshStandardMaterial({map:sT,transparent:true,emissive:0xffffff,emissiveMap:sT,emissiveIntensity:.9}));bigS.position.set(0,D+AH+SH*.55,13.3);bigS.rotation.x=-.03;TW.add(bigS);
-  /* coroa, cúpula e antena */
-  const crown=new THREE.Mesh(new THREE.CylinderGeometry(16.5,12,6,64),gold);crown.position.y=TOPY+3;crown.castShadow=true;TW.add(crown);
-  const deck=new THREE.Mesh(new THREE.CircleGeometry(16.5,64),new THREE.MeshStandardMaterial({map:padT,metalness:.5,roughness:.4}));deck.rotation.x=-PI/2;deck.position.y=TOPY+6.02;TW.add(deck);
-  {const t=new THREE.Mesh(new THREE.TorusGeometry(16.5,.35,8,96),goldB);t.rotation.x=PI/2;t.position.y=TOPY+6.4;TW.add(t)}
-  const dome=new THREE.Mesh(new THREE.SphereGeometry(8.5,40,20,0,PI*2,0,PI/2),new THREE.MeshStandardMaterial({color:0xfff0c0,metalness:.6,roughness:.15,emissive:0xffb040,emissiveIntensity:.35,transparent:true,opacity:.92}));dome.position.y=TOPY+6;TW.add(dome);
-  cy(TW,.3,1.6,34,gold,0,TOPY+14+17,0,12);const bc=glowSprite(0xffe08a,22,1);bc.position.y=TOPY+50;TW.add(bc);const bl=new THREE.PointLight(0xffd070,6,180,1.4);bl.position.y=TOPY+40;TW.add(bl);
-  TW.userData.rings=[17.5,20,22.5].map((r,i)=>{const m=new THREE.Mesh(new THREE.TorusGeometry(r,.35,10,96),new THREE.MeshStandardMaterial({color:0xffd060,emissive:0xffb020,emissiveIntensity:1.4,metalness:.8,roughness:.3}));m.userData.y0=D+AH+16+i*22;m.position.y=m.userData.y0;m.rotation.x=PI/2;TW.add(m);return m});
+  /* ===== parte de cima (21/12, desenho próprio): a Lança Solar. Uma agulha hexagonal branca e dourada que afina até a ponta
+     (a torre passa de 400 m e vira o ponto mais alto da cidade), três lâminas verticais presas nela, dois anéis-mirante flutuando
+     em volta (dá para pousar neles), uma estrela de raios na ponta e um farol de luz subindo para o céu ===== */
+  const SPB=D+AH,SPH=232,SPR=14.6,rAt=y=>SPR*(1-y/SPH)+.45;
+  {const cap=new THREE.Mesh(new THREE.RingGeometry(SPR,RW+.9,64),gold);cap.rotation.x=-PI/2;cap.position.y=SPB+.02;TW.add(cap)}
+  for(let i=0;i<8;i++){const a=i/8*PI*2+PI/8;const f=new THREE.Mesh(new THREE.BoxGeometry(1,AH,3.4),gold);f.position.set(Math.sin(a)*15.2,D+AH/2,Math.cos(a)*15.2);f.rotation.y=a;f.castShadow=true;TW.add(f)}
+  const spT=txtTex(256,512,(x,w,h)=>{x.fillStyle='#f0ece2';x.fillRect(0,0,w,h);for(let r=0;r<8;r++){x.fillStyle='#1c2028';x.fillRect(18,r*64+10,w-36,40);for(let k=0;k<6;k++){x.fillStyle='#283040';x.fillRect(22+k*36,r*64+12,30,36)}}x.fillStyle='#e0b050';x.fillRect(w/2-3,0,6,h);x.fillStyle='#c89a40';x.fillRect(0,0,12,h);x.fillRect(w-12,0,12,h);blots(x,w,h,200,['#fbf8f0','#ddd6c6'],1,3,.2)});
+  const spE=txtTex(256,512,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);for(let r=0;r<8;r++)for(let k=0;k<6;k++)if(Math.random()<.72){x.fillStyle=pick(['#ffd070','#ffe8b0','#fff4d8','#ffc860']);x.fillRect(22+k*36,r*64+12,30,36)}x.fillStyle='#ffb020';x.fillRect(0,0,8,h);x.fillRect(w-8,0,8,h);x.fillStyle='#ffe08a';x.fillRect(w/2-3,0,6,h)});
+  for(const t of[spT,spE]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,SPH/14)}
+  const spire=new THREE.Mesh(new THREE.CylinderGeometry(.45,SPR,SPH,6,1,true),new THREE.MeshStandardMaterial({map:spT,emissiveMap:spE,emissive:0xffffff,emissiveIntensity:1.8,metalness:.35,roughness:.32,flatShading:true}));
+  spire.position.y=SPB+SPH/2;spire.castShadow=spire.receiveShadow=true;TW.add(spire);
+  /* nervuras douradas nas seis quinas, da base até a ponta */
+  const rib=(p0,p1,w,m)=>{const d=p1.clone().sub(p0),L=d.length();const r=new THREE.Mesh(new THREE.BoxGeometry(w,L,w),m);r.position.copy(p0).addScaledVector(d,.5);r.quaternion.setFromUnitVectors(new V(0,1,0),d.normalize());r.castShadow=true;TW.add(r);return r};
+  for(let k=0;k<6;k++){const a=k/6*PI*2;rib(new V(Math.sin(a)*(SPR+.2),SPB,Math.cos(a)*(SPR+.2)),new V(0,SPB+SPH,0),.9,goldB)}
+  /* três lâminas: sobem da cobertura do salão, abrem para fora e fecham colando na agulha lá em cima */
+  {const bladeM=new THREE.MeshStandardMaterial({color:0xc9a04a,metalness:.85,roughness:.28,emissive:0x5a3a08,emissiveIntensity:.6});const edgeM=new THREE.MeshStandardMaterial({color:0xffd060,metalness:.8,roughness:.25,emissive:0xffa820,emissiveIntensity:1.4,fog:false});
+    const out=[[rAt(0)-1,0],[rAt(0)+7,3],[rAt(18)+15,26],[rAt(70)+13,70],[rAt(125)+7,125],[rAt(168)+2,168],[rAt(180)-.6,182]];
+    const shp=new THREE.Shape();out.forEach(([x,y],i)=>i?shp.lineTo(x,y):shp.moveTo(x,y));for(let y=180;y>=0;y-=8)shp.lineTo(rAt(y)-1,y);shp.closePath();
+    const bg=new THREE.ExtrudeGeometry(shp,{depth:1.6,bevelEnabled:true,bevelThickness:.35,bevelSize:.35,bevelSegments:1});bg.translate(0,0,-.8);
+    const ePts=out.map(([x,y])=>new V(x,y,0));const eg=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(ePts),60,.55,6,false);
+    for(let k=0;k<3;k++){const g=new THREE.Group();g.position.y=SPB;g.rotation.y=k/3*PI*2+PI/2;TW.add(g);const m=new THREE.Mesh(bg,bladeM);m.castShadow=m.receiveShadow=true;g.add(m);g.add(new THREE.Mesh(eg,edgeM));
+      for(let j=0;j<6;j++){const y=14+j*26,x=rAt(y)+3+(j<3?j*3:(6-j)*3);const l=new THREE.Mesh(new THREE.BoxGeometry(Math.max(2,x-rAt(y)-2),.5,2.2),edgeM);l.position.set((x+rAt(y))/2,y,0);g.add(l)}}}
+  /* S gigante no alto do corpo de baixo, virado para a rua da entrada */
+  {const bigS=new THREE.Mesh(new THREE.CircleGeometry(7,48),new THREE.MeshStandardMaterial({map:sT,transparent:true,emissive:0xffffff,emissiveMap:sT,emissiveIntensity:.9}));bigS.position.set(0,-18,tb.d/2+.75);TW.add(bigS)}
+  /* anéis-mirante flutuando: placas em anel com borda de luz; giram devagar e dá para pousar em cima */
+  const ringDef=[[SPB+72,30,8],[SPB+142,23,6.5]];const ringM=new THREE.MeshStandardMaterial({color:0xe8e2d4,metalness:.45,roughness:.3}),ringU=new THREE.MeshBasicMaterial({color:0xffd27a,fog:false});
+  TW.userData.rings=ringDef.map(([y,r,w])=>{const sh=new THREE.Shape();sh.absarc(0,0,r+w/2,0,PI*2,false);const hl=new THREE.Path();hl.absarc(0,0,r-w/2,0,PI*2,true);sh.holes.push(hl);
+    const g=new THREE.ExtrudeGeometry(sh,{depth:1.4,bevelEnabled:false,curveSegments:72});g.translate(0,0,-.7);const m=new THREE.Mesh(g,ringM);m.rotation.x=PI/2;m.position.y=y;m.castShadow=m.receiveShadow=true;m.userData.y0=y;TW.add(m);
+    for(const rr2 of[r+w/2,r-w/2]){const t=new THREE.Mesh(new THREE.TorusGeometry(rr2,.32,8,128),goldB);m.add(t)}
+    const u=new THREE.Mesh(new THREE.RingGeometry(r-w/2+.6,r+w/2-.6,96),ringU);u.position.z=.72;m.add(u);
+    for(let k=0;k<12;k++){const a=k/12*PI*2;const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,1.4,2.2),goldB);p.position.set(Math.cos(a)*r,Math.sin(a)*r,-1.1);m.add(p)}
+    /* raios finos ligando o anel à agulha */
+    for(let k=0;k<6;k++){const a=k/6*PI*2+PI/6;const sp=new THREE.Mesh(new THREE.BoxGeometry(r-w/2-rAt(y-SPB)+.4,.35,.35),goldB);sp.position.set(Math.cos(a)*(r-w/2+rAt(y-SPB))/2,Math.sin(a)*(r-w/2+rAt(y-SPB))/2,0);sp.rotation.z=a;m.add(sp)}
+    return m});
+  /* ponta: cristal de luz, estrela de raios girando e farol para o céu */
+  const TIP=SPB+SPH;const star=new THREE.Group();star.position.y=TIP;TW.add(star);
+  const cry=new THREE.Mesh(new THREE.OctahedronGeometry(4.2,0),new THREE.MeshBasicMaterial({color:0xfff6d8,toneMapped:false,fog:false}));cry.scale.y=1.8;star.add(cry);
+  const rayM=new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,fog:false,toneMapped:false});
+  for(let k=0;k<16;k++){const a=k/16*PI*2,L=k%2?20:38;const r=new THREE.Mesh(new THREE.BoxGeometry(L,.35,.35),rayM);r.geometry.translate(L/2+3,0,0);r.rotation.y=a;r.rotation.z=(k%4-1.5)*.08;star.add(r)}
+  const og=glowSprite(0xffe08a,60,.9);og.position.y=TIP;TW.add(og);const bl=new THREE.PointLight(0xffd070,6,220,1.3);bl.position.y=TIP-10;TW.add(bl);
+  const skyB=new THREE.Mesh(new THREE.CylinderGeometry(7,2.2,900,24,1,true),new THREE.MeshBasicMaterial({color:0xfff0c0,transparent:true,opacity:.1,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}));skyB.position.y=TIP+450;TW.add(skyB);
+  const beams=new THREE.Group();beams.position.y=SPB+74;TW.add(beams);const bmM=new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  for(let i=0;i<3;i++){const p=new THREE.Group();p.rotation.y=i/3*PI*2;beams.add(p);const cn=new THREE.Mesh(new THREE.CylinderGeometry(10,.8,240,20,1,true),bmM);cn.geometry.translate(0,120,0);cn.position.x=26;cn.rotation.z=-.55;p.add(cn)}
   const pl=new THREE.PointLight(0xffe2b0,4,46,1.3);pl.position.y=D+14;TW.add(pl);
-  /* coroa solar (21/12, desenho próprio): lâminas douradas abrem em volta da cúpula e seguram a esfera de luz; um halo duplo gira em volta
-     e quatro holofotes varrem o céu. Saíram os chifres negros e as garras */
-  {
-    const blk=null;
-    const bladeM=new THREE.MeshStandardMaterial({color:0xffd070,metalness:.85,roughness:.22,emissive:0xffa820,emissiveIntensity:.9,fog:false});
-    for(let i=0;i<12;i++){const a=i/12*PI*2,c=Math.cos(a),s2=Math.sin(a),lg=i%2===0;
-      const pts=[new V(c*14,TOPY+4,s2*14),new V(c*19,TOPY+14,s2*19),new V(c*23.5,TOPY+(lg?30:24),s2*23.5),new V(c*(lg?27:25),TOPY+(lg?50:36),s2*(lg?27:25))];
-      const m=new THREE.Mesh(strand(pts,lg?1.5:1.05,24,6,.92),bladeM);m.castShadow=true;TW.add(m)}
-    const ringA=new THREE.Mesh(new THREE.TorusGeometry(20.6,.55,10,120),bladeM);ringA.position.y=TOPY+16;ringA.rotation.x=PI/2;TW.add(ringA);
-    const ringB=new THREE.Mesh(new THREE.TorusGeometry(15.2,.4,10,96),goldB);ringB.position.y=TOPY+5;ringB.rotation.x=PI/2;TW.add(ringB);
-    const OY=TOPY+40;
-    const orbT=txtTex(512,256,(x,w,h)=>{x.fillStyle='#ffd860';x.fillRect(0,0,w,h);blots(x,w,h,400,['#ffeca8','#e8a830','#fff6d0'],6,30,.35);x.globalAlpha=.25;for(let i=0;i<14;i++){x.fillStyle=i%2?'#c88a20':'#fff0b0';x.fillRect(0,rnd(0,h),w,rnd(3,10))}});
-    const orb=new THREE.Mesh(new THREE.SphereGeometry(9,40,24),new THREE.MeshStandardMaterial({map:orbT,emissive:0xffffff,emissiveMap:orbT,emissiveIntensity:1.3,roughness:.4,fog:false}));orb.position.y=OY;TW.add(orb);
-    const sh=new THREE.Mesh(new THREE.SphereGeometry(10.8,32,20),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:.22,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));sh.position.y=OY;TW.add(sh);
-    const og=glowSprite(0xffe08a,70,.85);og.position.y=OY;TW.add(og);
-    /* halo duplo em volta da esfera e holofotes varrendo o céu */
-    const haloM=new THREE.MeshBasicMaterial({color:0xffe6a0,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false,fog:false});
-    const halo=new THREE.Group();halo.position.y=OY;TW.add(halo);const h1=new THREE.Mesh(new THREE.TorusGeometry(15,.28,8,120),haloM);h1.rotation.x=PI/2;halo.add(h1);const h2b=new THREE.Mesh(new THREE.TorusGeometry(17.5,.18,8,120),haloM);h2b.rotation.x=PI/2-.35;halo.add(h2b);
-    const beams=new THREE.Group();beams.position.y=TOPY+6;TW.add(beams);const bmM=new THREE.MeshBasicMaterial({color:0xfff0c8,transparent:true,opacity:.06,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
-    for(let i=0;i<4;i++){const p=new THREE.Group();p.rotation.y=i/4*PI*2;beams.add(p);const cn=new THREE.Mesh(new THREE.CylinderGeometry(9,.8,220,20,1,true),bmM);cn.geometry.translate(0,110,0);cn.position.x=14;cn.rotation.z=-.42;p.add(cn)}
-    /* estilhaços dourados flutuando */
-    const shG=new THREE.TetrahedronGeometry(1,0),shM=new THREE.MeshStandardMaterial({color:0xffd060,emissive:0xffb020,emissiveIntensity:1.6,metalness:.8,roughness:.3});
-    const NSH=90,shI=new THREE.InstancedMesh(shG,shM,NSH);shI.instanceMatrix.setUsage(THREE.DynamicDrawUsage);TW.add(shI);
-    const SHD=[];for(let i=0;i<NSH;i++)SHD.push({a:rand(0,7),r:rand(16,60),y:rand(D+10,TOPY+40),s:rand(.4,1.4),w:rand(.05,.25)*(Math.random()<.5?-1:1),ph:rand(0,7)});
-    const _m=new THREE.Matrix4(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_p=new V(),_sc=new V();let zT=0;
-    TW.userData.fx=(dt,t)=>{for(let i=0;i<NSH;i++){const d=SHD[i];d.a+=d.w*dt;_p.set(Math.cos(d.a)*d.r,d.y+Math.sin(t*.7+d.ph)*2,Math.sin(d.a)*d.r);_e.set(t*d.w*4+d.ph,t*.5+d.ph,0);_q.setFromEuler(_e);_sc.set(d.s*.5,d.s*1.3,d.s*.5);_m.compose(_p,_q,_sc);shI.setMatrixAt(i,_m)}shI.instanceMatrix.needsUpdate=true;
-      orb.rotation.y+=dt*.08;halo.rotation.y+=dt*.35;h2b.rotation.z+=dt*.5;beams.rotation.y+=dt*.22;sh.material.opacity=(.18+Math.sin(t*3)*.06)*(TW.userData.k==null?1:TW.userData.k);
-      zT-=dt;if(zT<=0){zT=rand(.12,.45);const c=TW.localToWorld(new V(0,OY,0));const d=new V(rand(-1,1),rand(-.5,.7),rand(-1,1)).normalize();bolt(c.clone().addScaledVector(d,9.5),c.clone().addScaledVector(d,rand(30,85)),0xfff3c0,.25)}};
-  }
+  TW.userData.fx=(dt,t)=>{star.rotation.y+=dt*.25;cry.rotation.y-=dt*.8;beams.rotation.y+=dt*.18;const k=TW.userData.k==null?1:TW.userData.k;skyB.material.opacity=(.08+Math.sin(t*1.7)*.025)*(STORY.twK!=null?Math.min(1,STORY.twK):1)};
   /* colisão: plataforma (caixa), parede do salão com porta e teto, corpo, coroa e telhado */
   const add=(w,d,h)=>{const b={x:tb.x,z:tb.z,w,d,h,x0:tb.x-w/2,x1:tb.x+w/2,z0:tb.z-d/2,z1:tb.z+d/2,tw:true,off:true};addB(b);TWB.push(b)};
   add(tb.w+1.2,tb.d+1.2,H0+D);
   const on=()=>TW.visible&&!(TWB[0]&&TWB[0].off);
   RINGC.push({x:tb.x,z:tb.z,r:RW+.3,th:.9,h:H0+D+AH,y0:H0+D-1,gA:PI/2,gW:GW-.04,gT:H0+D+GH,ceil:H0+D+AH-.3,on},
-    {x:tb.x,z:tb.z,r:13.1,th:1.8,h:H0+TOPY,y0:H0+D+AH+.6,on},
-    {x:tb.x,z:tb.z,r:16.2,th:.7,h:H0+TOPY+7,y0:H0+TOPY-1,on},
-    {x:tb.x,z:tb.z,r:8.4,th:1.2,h:H0+TOPY+14,y0:H0+TOPY+5,on});
-  RFLOOR.push({x:tb.x,z:tb.z,r0:0,r1:16.4,minY:H0+TOPY+4.5,h:()=>H0+TOPY+6,on},{x:tb.x,z:tb.z,r0:0,r1:24,minY:H0+D-1.4,h:()=>H0+D,on});
+    ...Array.from({length:10},(_,k)=>{const y0=k*SPH/10,R=rAt(y0);return{x:tb.x,z:tb.z,r:R/2,th:R/2,h:H0+SPB+y0+SPH/10,y0:H0+SPB+y0-.2,on}}));
+  RFLOOR.push({x:tb.x,z:tb.z,r0:0,r1:24,minY:H0+D-1.4,h:()=>H0+D,on},{x:tb.x,z:tb.z,r0:0,r1:RW+.9,minY:H0+SPB-1,h:()=>H0+SPB,on});
+  TW.userData.rings.forEach((m,i)=>{const [y,r,w]=ringDef[i];RFLOOR.push({x:tb.x,z:tb.z,r0:r-w/2,r1:r+w/2,minY:H0+y-1.2,h:()=>H0+m.position.y+.7,on})});
   RINGC.push({x:tb.x,z:tb.z,r:2.2,th:.9,h:H0+D+1.3,y0:H0+D-1,on});
   TW.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>{if(m.userData.tr0==null)m.userData.tr0=m.transparent;m.transparent=true;m.userData.op=m.opacity})});
 }
