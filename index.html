@@ -5782,7 +5782,7 @@ function update(dt){
     if(H.slam)meteorHit(fp);
     if(imp>13){H.landT=.6;crater(fp,3.6);rocks(fp,9,12);dust(fp,10,3);sfx.slam(fp);sfx.boom(fp);shake=Math.max(shake,1);heavy(.1,0,0,6)}else{H.landT=.3;dust(fp,4,1.6);sfx.step(fp)}}
   if(H.ground){H.pos.y=floor+1.86;H.vel.y=0}else H.pos.y=Math.max(H.pos.y,floor+2);
-  const CEIL=WORLD==='city'?380:ED===8?700:26;if(H.pos.y>gy+CEIL){H.pos.y=gy+CEIL;H.ceilT-=dt;if(H.ceilT<=0){H.ceilT=6;msg(WORLD==='city'?'A tempestade não deixa você subir mais.':'A tempestade não deixa você subir acima das árvores.',2.5);const p=H.pos.clone();bolt(p.clone().add(new V(0,60,0)),p,0xd8e4ff,.25,.05);flashL=1;sfx.thunder(1);hurtHero(8)}}
+  const CEIL=WORLD==='city'?380:WORLD==='forest'?26:700;/* teto baixo só na floresta (cap. 2); Broxton e cap. 8 têm céu aberto para os anéis de Asgard */if(H.pos.y>gy+CEIL){H.pos.y=gy+CEIL;H.ceilT-=dt;if(H.ceilT<=0){H.ceilT=6;msg(WORLD==='city'?'A tempestade não deixa você subir mais.':'A tempestade não deixa você subir acima das árvores.',2.5);const p=H.pos.clone();bolt(p.clone().add(new V(0,60,0)),p,0xd8e4ff,.25,.05);flashL=1;sfx.thunder(1);hurtHero(8)}}
   near(H.pos.x,H.pos.z,t=>{if(t.ang>.3||H.pos.y>t.base.y+t.h)return;const dx=H.pos.x-t.x,dz=H.pos.z-t.z,d=Math.hypot(dx,dz),m=t.r+.9;if(d<m&&d>0&&H.tumble>0&&!t.falling&&H.vel.length()>22){const v=H.vel.clone().setY(0).normalize();t.falling=true;t.axis.set(v.z,0,-v.x);t.fv=1.4;sfx.crack(H.pos);dust(H.pos,5,3);rocks(H.pos,3,8);pow('KRASH!',H.pos.clone(),0);heavy(.06,0,0,4);H.vel.multiplyScalar(.7)}else if(d<m&&d>0){H.pos.x=t.x+dx/d*m;H.pos.z=t.z+dz/d*m}});
   if(BS.alive&&inBeast(H.pos,.4)){const dx=H.pos.x-BS.pos.x,dz=H.pos.z-BS.pos.z,d=Math.hypot(dx,dz)||1;H.pos.x=BS.pos.x+dx/d*3.9;H.pos.z=BS.pos.z+dz/d*3.9}
 
