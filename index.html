@@ -1342,7 +1342,7 @@ pbrGround(cityGround.material,'asph',1200,{pud:1,mac:.4,ns:1.1,col:0x6a6a70});pb
 /* Manhattan em bairros (21/12): Midtown e Downtown com os arranha-céus, o Village baixo entre eles, Central Park ao norte
    e rios em volta (Hudson a oeste, East River a leste e a baía ao sul). A cidade deixa de ser uma mancha igual para todo lado */
 const PARK={x0:-87,x1:87,z0:-663,z1:-297};
-const SPECB={'2,-8':'museum','-2,2':'deco','0,8':'wtc'};
+const SPECB={'2,-8':'museum','-2,2':'deco','0,8':'wtc','1,-4':'tower'};
 function inPark(x,z,m){m=m||0;return x>PARK.x0-m&&x<PARK.x1+m&&z>PARK.z0-m&&z<PARK.z1+m}
 const RIV={x:554,z:618};
 function inRiver(x,z,m){m=m||0;return Math.abs(x)>RIV.x-m||z>RIV.z-m}
@@ -3941,10 +3941,8 @@ function updE1(dt,t){
 const TW=new THREE.Group();TW.visible=false;E1.add(TW);const TWB=[];let TWP=new V(),TWC=new V();
 {
   const crowned=new Set(CROWN.map(c=>c.x+','+c.z)),tiered=new Set(TIER.flat().map(t=>t.x+','+t.z)),inBL=new Set(BL.flat());
-  const TWT=new V(70,0,-250),dT=b=>Math.hypot(b.x-TWT.x,b.z-TWT.z);
-  const cand=CB.filter(b=>!b.tier&&inBL.has(b)&&!crowned.has(b.x+','+b.z)&&!tiered.has(b.x+','+b.z)&&b.w>=15&&b.d>=15&&b.h<150&&dT(b)<150).sort((a,b)=>dT(a)-dT(b));const tb=cand[0]||CB.slice().sort((a,b)=>b.h-a.h)[0];
-  /* a torre fica sempre em Midtown, perto da Times Square, com a mesma altura: o prédio do lote vira a base dela */
-  if(cand[0])tb.h=150;
+  /* a torre tem a quadra inteira só para ela (quadra '1,-4' em SPECB, de frente para o parque): nenhum prédio vizinho tampa a entrada */
+  const tb={x:CP,z:-4*CP,w:40,d:40,h:150};Object.assign(tb,{x0:tb.x-20,x1:tb.x+20,z0:tb.z-20,z1:tb.z+20});addB(tb);
   const H0=tb.h,D=6.2,AH=24,SH=80,TOPY=D+AH+SH;TW.position.set(tb.x,H0,tb.z);TWC=new V(tb.x,H0+D,tb.z);TWP=new V(tb.x,H0+D,tb.z+20);
   const GW=.21,GH=10;/* porta: meia-largura (radianos) e altura */
   const gold=new THREE.MeshStandardMaterial({color:0xd8a840,metalness:.85,roughness:.28,emissive:0x3a2604,emissiveIntensity:.6});
