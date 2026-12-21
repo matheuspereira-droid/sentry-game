@@ -2,6 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
+<script>
+/* versão velha no cache: compara a data desta página com a do site e recarrega uma vez se saiu versão nova */
+if(location.protocol.indexOf('http')===0)fetch(location.pathname,{method:'HEAD',cache:'no-store'}).then(function(r){
+  var h=r.ok&&r.headers.get('last-modified');if(!h)return;
+  var novo=Date.parse(h),meu=Date.parse(document.lastModified);
+  if(novo-meu>2000&&sessionStorage.getItem('sentry_reload')!==h){sessionStorage.setItem('sentry_reload',h);location.reload()}
+}).catch(function(){});
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <title>The Sentry: The Game</title>
 <meta name="claude:search" content="Jogo de fã para trabalho escolar: ação e terror 3D no navegador, na floresta amazônica à noite sob tempestade. Você é o Sentry, de traje dourado e capa azul, e precisa achar sobreviver e derrotar o Hulk, que anda pela mata derrubando árvores e caçando você. Chefe muito difícil, com socos, rajadas, esquiva e ataque final. Parecido com jogos de super-herói em terceira pessoa misturados com survival horror.">

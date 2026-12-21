@@ -82,7 +82,8 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - cidade em bairros: `cityBoost`/`cityLow` (Midtown e Downtown altos, Village baixo), Central Park em `PARK`/`inPark` (lago, ponte em arco, fonte, coreto, trilhas, ~700 árvores), rios em `RIV`/`inRiver` (o asfalto `cityGround` acaba no cais; água com ondas `MANH.wM`), píeres, 2 pontes, margens do outro lado (prédios entram em `BIM`), barcos em `cityTick`;
   - Broadway: calçadão em diagonal `BWY`/`onBwy` (lotes cortados vão para `BWFREE` e viram pracinhas), círculo com coluna na esquina do parque; trânsito some no parque, no Broadway e no círculo;
   - `riverClean()` no fim do carregamento esconde enfeites dos caps. 1, 4, 5 e 6 que caíram na água;
-  - Torre do Sentinela: fica sempre em Midtown (perto de `TWT`=(70,-250)); o prédio do lote some do `BIM` e a torre sobe da rua (corpo próprio, pódio com portal, coroa solar, halo, holofotes). Altura da base fixa em 150;
+  - Torre do Sentinela: tem a quadra `'1,-4'` inteira só para ela (`SPECB`), centro em (64,-256), de frente para o parque; nenhum prédio nasce ali. A torre sobe da rua (corpo próprio, pódio com portal, coroa solar, halo, holofotes). Altura da base fixa em 150;
+  - versão velha no cache: o script no `<head>` compara `document.lastModified` com o `Last-Modified` do site e recarrega uma vez;
   - Broxton em quadras: `RD7` (ruas novas, também usadas para desviar árvores), `SHOP7` (lojas da rua principal com colisão), praça do tribunal, ferrovia, estação, silos, caixa d'água no oeste;
   - cap. 8: bloco "lugares com entorno" antes de `Z8` (grupos com `userData.z8` para cair na zona certa): estrada, carros e capela no cemitério; alojamentos, radar, torre de rádio no quartel; runas, halo partido, escada flutuante e prédios invertidos na Nula;
   - HUD: medalhão solar em `#me` (`hudTick`: `--ult` e barra de dano atrasada `#hpl`); árvore de habilidades desenhada como sol em `skDraw` (`.skw`, `.nd2`, `.skd`).
