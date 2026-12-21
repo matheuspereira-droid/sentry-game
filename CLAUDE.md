@@ -78,5 +78,15 @@ O dono escreve em português do Brasil, informal. Responda sempre em português.
   - cidade (caps. 3-6): `startEd` junta as decorações do capítulo com `bakeZones` (deixa de fora `DECO`, `FLOATS`, o que está no `userData` dos grupos e qualquer objeto com `userData` próprio, exceto as marcações de `BAKE_IGN`). Ao criar algo novo que se mexe num mapa, guarde a referência no `userData` ou em `DECO`, senão ele é congelado na junção. Floresta: cogumelos e galhos sem sombra, árvores até onde a neblina deixa ver.
   - trilha sonora gerada por código (`MOODS`, `MUS`, `musStep`, `musPick`): 8 climas (menu, calm, hero, tense, boss, sad, void, forest) escolhidos pelo clima/chefe/estado, volume em `SET.mus`. Cuidado: as funções ficam no mesmo bloco do resto, nomes repetidos se sobrescrevem (já existe `env` dos efeitos; a da música é `menv`).
 
+- **Novidades de 21/12/2026 (mapas reformulados):**
+  - cidade em bairros: `cityBoost`/`cityLow` (Midtown e Downtown altos, Village baixo), Central Park em `PARK`/`inPark` (lago, ponte em arco, fonte, coreto, trilhas, ~700 árvores), rios em `RIV`/`inRiver` (o asfalto `cityGround` acaba no cais; água com ondas `MANH.wM`), píeres, 2 pontes, margens do outro lado (prédios entram em `BIM`), barcos em `cityTick`;
+  - Broadway: calçadão em diagonal `BWY`/`onBwy` (lotes cortados vão para `BWFREE` e viram pracinhas), círculo com coluna na esquina do parque; trânsito some no parque, no Broadway e no círculo;
+  - `riverClean()` no fim do carregamento esconde enfeites dos caps. 1, 4, 5 e 6 que caíram na água;
+  - Torre do Sentinela: fica sempre em Midtown (perto de `TWT`=(70,-250)); o prédio do lote some do `BIM` e a torre sobe da rua (corpo próprio, pódio com portal, coroa solar, halo, holofotes). Altura da base fixa em 150;
+  - Broxton em quadras: `RD7` (ruas novas, também usadas para desviar árvores), `SHOP7` (lojas da rua principal com colisão), praça do tribunal, ferrovia, estação, silos, caixa d'água no oeste;
+  - cap. 8: bloco "lugares com entorno" antes de `Z8` (grupos com `userData.z8` para cair na zona certa): estrada, carros e capela no cemitério; alojamentos, radar, torre de rádio no quartel; runas, halo partido, escada flutuante e prédios invertidos na Nula;
+  - HUD: medalhão solar em `#me` (`hudTick`: `--ult` e barra de dano atrasada `#hpl`); árvore de habilidades desenhada como sol em `skDraw` (`.skw`, `.nd2`, `.skd`).
+  - Teste: no Chrome sem placa de vídeo a cidade com sombras estoura a memória; para fotos, renderize sem sombra e sem pós-processamento (`R.render(S,cam)`), um navegador por foto.
+
 ## Testes
 Não há suíte automática no repositório. Faça uma cópia de teste com um gancho `window.__T` (expõe `goStep`, `ORDER`, `H`, `BS`, `startEd`, `skip`), abra no Chrome headless com Playwright e passe pelas partes, verificando erros de página e o objetivo de cada parte.
